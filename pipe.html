@@ -1442,8 +1442,9 @@ function drawMiter(c){
 
   /* 관 본체 */
   for(var i3=0;i3<polys.length;i3++){
+    var fillI = (i3 % 2 === 0) ? "#5aa0ff" : "#4b8ee6";
     s += '<polygon points="' + fs(polys[i3][0]) + ' ' + fs(polys[i3][1]) + ' ' + fs(polys[i3][2]) + ' ' + fs(polys[i3][3]) +
-         '" fill="#5aa0ff" stroke="#152a49" stroke-width="1.7" stroke-linejoin="round"/>';
+         '" fill="' + fillI + '" stroke="#152a49" stroke-width="1.8" stroke-linejoin="round"/>';
   }
   s += '<polygon points="' + fs(stubA[0]) + ' ' + fs(stubA[1]) + ' ' + fs(stubA[2]) + ' ' + fs(stubA[3]) +
        '" fill="#4a8fe8" stroke="#152a49" stroke-width="1.7" stroke-linejoin="round"/>';
@@ -1464,7 +1465,7 @@ function drawMiter(c){
   for(var q2=1;q2<nV-1;q2++){
     s += '<line x1="' + T(cOut[q2])[0].toFixed(1) + '" y1="' + T(cOut[q2])[1].toFixed(1) +
          '" x2="' + T(cIn[q2])[0].toFixed(1) + '" y2="' + T(cIn[q2])[1].toFixed(1) +
-         '" stroke="#ff9540" stroke-width="2.2" stroke-linecap="round"/>';
+         '" stroke="#ffa657" stroke-width="2.8" stroke-linecap="round"/>';
   }
   /* 양 끝 사각 컷 */
   s += '<line x1="' + T(cOut[0])[0].toFixed(1) + '" y1="' + T(cOut[0])[1].toFixed(1) +
