@@ -467,10 +467,6 @@
             <label for="inRollAngle">각도(°)</label>
             <div class="inwrap"><input type="number" id="inRollAngle" inputmode="decimal" step="0.5" min="5" max="89" value="45"><span class="unit">deg</span></div>
           </div>
-          <div class="field">
-            <label for="inRollRun">Run(자동)</label>
-            <div class="inwrap"><input type="number" id="inRollRun" inputmode="decimal" step="1" min="0" value="350"><span class="unit">mm</span></div>
-          </div>
         </div>
         <p class="hint" id="rollHint">실제편차 = √(Roll²+Set²) ・ Travel = √(실제편차²+Run²)</p>
       </div>
@@ -669,11 +665,11 @@
       <div class="tablewrap">
         <div class="scroll">
           <table>
-            <colgroup><col style="width:23%"><col style="width:16%"><col style="width:16%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup>
+            <colgroup><col style="width:22%"><col style="width:15%"><col style="width:15%"><col style="width:16%"><col style="width:16%"><col style="width:16%"></colgroup>
             <thead>
               <tr>
                 <th>호칭</th><th>JIS<br>외경</th><th>ANSI<br>외경</th>
-                <th>90° 롱</th><th>90° 숏</th><th>45° 롱</th>
+                <th>90°<br>롱</th><th>90°<br>숏</th><th>45°<br>롱</th>
               </tr>
             </thead>
             <tbody id="tbPipe"></tbody>
@@ -1085,7 +1081,7 @@ function renderRoll(){
 
   /* 입력 동기화 */
   if(document.activeElement !== $("inRollAngle")) $("inRollAngle").value = fmt(ang, 1).replace(/,/g,"");
-  var rr = $("inRollRun");
+  var rr = $("rollZ");
   if(document.activeElement !== rr) rr.value = fmt(rn, 1).replace(/,/g,"");
   if(R3.src === "angle"){
     rr.disabled = true;
@@ -1896,9 +1892,10 @@ function bind(){
     renderRoll();
   });
   $("rollZ").addEventListener("input", function(){
+    if(R3.src !== "run") return;
     var v = num(this.value);
     R3.run = (v >= 0 && isFinite(v)) ? v : 0;
-    if(R3.src === "run") renderRoll();
+    renderRoll();
   });
   $("rollModeChips").addEventListener("click", function(e){
     var b = e.target.closest("button");
@@ -1922,12 +1919,6 @@ function bind(){
   $("inRollAngle").addEventListener("input", function(){
     var v = num(this.value);
     if(v > 1 && v < 89.9){ R3.angle = v; renderRoll(); }
-  });
-  $("inRollRun").addEventListener("input", function(){
-    if(R3.src !== "run") return;
-    var v = num(this.value);
-    R3.run = (v >= 0 && isFinite(v)) ? v : 0;
-    renderRoll();
   });
 
   /* 마이터 */
