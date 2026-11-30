@@ -3,7 +3,7 @@
    · index.html(공수 앱)·sw.js·manifest.json 은 손대지 않습니다. 요청 가로채기 없이 그대로 네트워크로 보냅니다.
    · 캐시 우선 + 백그라운드 갱신 → 선체 내부/데이터 음영에서도 즉시 실행.
 */
-var CACHE = "pipe-pro-v1";
+var CACHE = "pipe-pro-v2";
 var ASSETS = [
   "./pipe.html",
   "./pipe-manifest.json",
@@ -12,22 +12,25 @@ var ASSETS = [
 ];
 var OWN = ["pipe.html", "pipe-manifest.json", "pipe-icon-192.png", "pipe-icon-512.png"];
 
+/* 한 파일이 실패해도 나머지는 반드시 저장 (개별 처리) */
 self.addEventListener("install", function(e){
-  e.waitUntil(
-    caches.open(CACHE).then(function(c){
-      return c.addAll(ASSETS).catch(function(){});
-    }).then(function(){ return self.skipWaiting(); })
-  );
+  e.waitUntil((async function(){
+    var c = await caches.open(CACHE);
+    await Promise.all(ASSETS.map(function(u){
+      return c.add(new Request(u, {cache: "reload"})).catch(function(){});
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", function(e){
-  e.waitUntil(
-    caches.keys().then(function(keys){
-      return Promise.all(keys.map(function(k){
-        if(k.indexOf("pipe-pro-") === 0 && k !== CACHE) return caches.delete(k);
-      }));
-    }).then(function(){ return self.clients.claim(); })
-  );
+  e.waitUntil((async function(){
+    var keys = await caches.keys();
+    await Promise.all(keys.map(function(k){
+      if(k.indexOf("pipe-pro-") === 0 && k !== CACHE) return caches.delete(k);
+    }));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", function(e){
