@@ -1201,7 +1201,7 @@ function drawRoll3D(){
   var tx = mA[0] + (mG[0]-mA[0])*0.52, ty = mA[1] + (mG[1]-mA[1])*0.52;
   var nx = (mG[1]-mA[1]), ny = -(mG[0]-mA[0]);
   var nl = Math.sqrt(nx*nx+ny*ny)||1;
-  tx += nx/nl*13; ty += ny/nl*13;
+  tx += nx/nl*19; ty += ny/nl*19;
   s += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" fill="#3ddc97" font-size="11.5" font-weight="800" transform="rotate(' + angT.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')"' + halo + '>TRAVEL ' + fmt(rollTravelCalc(),0) + '</text>';
 
   svg.innerHTML = s;
@@ -1427,14 +1427,14 @@ function drawMiter(c){
   var C0 = T([0,0]);
   var endArc = T([R*Math.cos(a0+c.D*D2R), R*Math.sin(a0+c.D*D2R)]);
   var arcRef = '<path d="M ' + C0[0].toFixed(1) + ' ' + (C0[1]+R*k).toFixed(1) +
-       ' A ' + (R*k).toFixed(1) + ' ' + (R*k).toFixed(1) + ' 0 0 1 ' +
+       ' A ' + (R*k).toFixed(1) + ' ' + (R*k).toFixed(1) + ' 0 0 0 ' +
        endArc[0].toFixed(1) + ' ' + endArc[1].toFixed(1) +
        '" fill="none" stroke="#7ef0bd" stroke-width="1.1" stroke-dasharray="6 4" opacity=".85"/>';
   s += '<line x1="' + C0[0].toFixed(1) + '" y1="' + C0[1].toFixed(1) + '" x2="' + fs(Tp[0]) +
        '" stroke="#3ddc97" stroke-width="1" stroke-dasharray="4 3" opacity=".6"/>';
   var rr = R*0.42;
   var arcPath = 'M ' + fs([rr*Math.cos(a0), rr*Math.sin(a0)]) + ' A ' + (rr*k).toFixed(1) + ' ' + (rr*k).toFixed(1) +
-    ' 0 0 1 ' + fs([rr*Math.cos(a0+c.D*D2R), rr*Math.sin(a0+c.D*D2R)]);
+    ' 0 0 0 ' + fs([rr*Math.cos(a0+c.D*D2R), rr*Math.sin(a0+c.D*D2R)]);
   s += '<path d="' + arcPath + '" fill="none" stroke="#3ddc97" stroke-width="1.2" opacity=".85"/>';
   var amid = a0 + (c.D/2)*D2R;
   var ap = T([rr*1.15*Math.cos(amid), rr*1.15*Math.sin(amid)]);
@@ -1490,7 +1490,6 @@ function drawMiter(c){
   var rs = [0.58*R*Math.cos(a0), 0.58*R*Math.sin(a0)];
   var rdir = [Math.cos(a0+Math.PI/2), Math.sin(a0+Math.PI/2)];
   s += lab(rs, rdir, 12, "R " + fmt(R,0), "#3ddc97", 10);
-  s += lab([startStub[0]*0.5, startStub[1]*0.5], NR[0], pxH+20, "OD " + fmt(od,1), "#8ea6c9", 9.5);
 
   s += '<text x="' + ap[0].toFixed(1) + '" y="' + (ap[1]+4).toFixed(1) + '" text-anchor="middle" fill="#3ddc97" font-size="11.5" font-weight="800"' + halo + '>' + fmt(c.D,0) + '°</text>';
 
