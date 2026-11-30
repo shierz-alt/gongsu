@@ -189,7 +189,10 @@
   }
   .scroll{max-height:min(58vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;}
   table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed;}
-  .tablewrap .scroll{padding-right:2px;}
+  .tablewrap .scroll{padding-right:10px;}
+  .tablewrap .scroll::-webkit-scrollbar{width:9px;height:9px;}
+  .tablewrap .scroll::-webkit-scrollbar-thumb{background:#2c4470;border-radius:9px;}
+  .tablewrap .scroll::-webkit-scrollbar-track{background:transparent;}
   thead th{
     position:sticky;top:0;z-index:2;
     background:#122039;color:var(--muted);
@@ -467,7 +470,7 @@
       <div class="tablewrap">
         <div class="scroll">
           <table>
-            <colgroup><col style="width:25%"><col style="width:15%"><col style="width:14%"><col style="width:24%"><col style="width:22%"></colgroup>
+            <colgroup><col style="width:27%"><col style="width:16%"><col style="width:16%"><col style="width:23%"><col style="width:18%"></colgroup>
             <thead>
               <tr><th>호칭</th><th>볼트</th><th>개수</th><th>복스·스패너</th><th>PCD</th></tr>
             </thead>
