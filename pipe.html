@@ -45,7 +45,7 @@
     border-bottom:1px solid rgba(38,56,90,.8);
     padding:10px 14px 9px;
   }
-  .hrow{display:flex; align-items:center; gap:10px;}
+  .hrow{display:flex; align-items:center; gap:10px; max-width:640px; margin:0 auto;}
   .logo{
     width:34px;height:34px;border-radius:10px;flex:0 0 auto;
     background:linear-gradient(160deg,#2b6fd6,#123a75);
@@ -168,7 +168,7 @@
     background:radial-gradient(120% 120% at 50% 0%,#14243c,#0b1424 70%);
     border:1px solid var(--line);border-radius:14px;overflow:hidden;
   }
-  svg#diag{display:block;width:100%;height:auto;aspect-ratio:340/200;}
+  svg#diag{display:block;width:100%;height:auto;aspect-ratio:340/210;}
 
   /* ── 표 ───────────────────────────────────── */
   .search{
@@ -358,7 +358,7 @@
     <div class="card tight">
       <div class="ctitle"><span class="dot o"></span>도면<span class="r" id="diagMode">오프셋 45°</span></div>
       <div class="diagwrap">
-        <svg id="diag" viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg" aria-label="배관 오프셋 도면"></svg>
+        <svg id="diag" viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg" aria-label="배관 오프셋 도면"></svg>
       </div>
       <div class="legend">
         <span><i style="background:#ff9540"></i>Set</span>
@@ -825,7 +825,7 @@ function isPreset(a){
    도면
    ══════════════════════════════════════════════ */
 function drawDiagram(){
-  var W = 340, H = 200;
+  var W = 340, H = 210;
   var svg = $("diag");
   var ang = S.angle;
   var corner = isCorner();
@@ -841,77 +841,79 @@ function drawDiagram(){
 
   if(!(r > 0) || (!corner && !(s > 0))){
     svg.innerHTML = defs +
-      '<text x="170" y="100" text-anchor="middle" fill="#6d84a8" font-size="13" font-weight="700">값을 입력하세요</text>';
+      '<text x="170" y="105" text-anchor="middle" fill="#6d84a8" font-size="13" font-weight="700">값을 입력하세요</text>';
     return;
   }
 
-  var padL = 22, padR = 22, yb = H - 52, topPad = 30;
-  var maxW = W - padL - padR - 76;
+  var padL = 24, padR = 24, yb = 148, topPad = 24;
+  var maxW = W - padL - padR - 96;
   var maxH = yb - topPad;
 
+  /* ── 90° 코너 ── */
   if(corner){
-    var kc = Math.min(maxH / Math.max(r, 1), 2.0);
-    var wC = Math.min(r * kc, maxW);
-    var hC = Math.min(wC * 0.9, maxH);
-    var x0 = (W - wC) / 2 - 10;
-    var xc = x0 + wC;
+    var kc = Math.min(maxH / Math.max(r, 1), 1.6);
+    var wC = Math.max(Math.min(r * kc, maxW), 60);
+    var hC = Math.max(Math.min(wC * 0.8, maxH), 46);
+    var xc = padL + 24 + wC;
+    if(xc > W - padR - 44) xc = W - padR - 44;
     var yc = yb - hC;
 
-    /* 위로 뻗는 직관 */
-    var dC = 'M ' + padL + ' ' + yb + ' L ' + xc + ' ' + yb + ' L ' + xc + ' ' + Math.max(yc, 14);
+    var dC = 'M ' + padL + ' ' + yb + ' L ' + xc + ' ' + yb + ' L ' + xc + ' ' + yc;
 
     svg.innerHTML = defs +
       '<path d="' + dC + '" fill="none" stroke="#152a49" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>' +
       '<path d="' + dC + '" fill="none" stroke="#5aa0ff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>' +
       '<circle cx="' + xc + '" cy="' + yb + '" r="5" fill="#ff6b78"/>' +
-      dimH(padL, xc, yb + 22, 'RUN ' + fmt(r,1)) +
-      '<text x="' + (xc + 10) + '" y="' + (yb - hC/2) + '" fill="#ff9540" font-size="12" font-weight="800">90°</text>' +
-      '<text x="' + (xc + 10) + '" y="' + (yb - hC/2 + 15) + '" fill="#8ea6c9" font-size="10.5" font-weight="600">엘보 2개</text>';
+      dimH(padL, xc, yb + 24, 'RUN ' + fmt(r,1)) +
+      '<text x="' + (xc + 12) + '" y="' + (yb - hC/2 - 2) + '" fill="#ff9540" font-size="13" font-weight="800">90°</text>' +
+      '<text x="' + (xc + 12) + '" y="' + (yb - hC/2 + 14) + '" fill="#8ea6c9" font-size="10.5" font-weight="600">엘보 2개</text>';
     return;
   }
 
+  /* ── 오프셋 ── */
   var kW = maxW / Math.max(r, 1);
   var kH = maxH / Math.max(s, 1);
-  var k = Math.min(kW, kH, 2.0);
+  var k = Math.min(kW, kH, 1.6);
   var w = r * k, h = s * k;
 
-  var stub = 30;
+  var stub = 26;
   var xb = padL + stub;
   var xa = xb + w;
   var yt = yb - h;
-  /* 도면이 오른쪽으로 넘치지 않게 중심 이동 */
-  var shift = 0;
-  if(xa + stub > W - padR){ shift = (xa + stub) - (W - padR); xb -= shift; xa -= shift; }
+  if(xa > W - padR - 76){ xa = W - padR - 76; xb = xa - w; }
+  if(xb < padL + 12){ xb = padL + 12; xa = xb + w; }
 
-  var path = 'M ' + padL + ' ' + yb + ' L ' + xb + ' ' + yb + ' L ' + xa + ' ' + yt + ' L ' + (W - padR) + ' ' + yt;
+  var endX = W - padR - 40;
+  var path = 'M ' + padL + ' ' + yb + ' L ' + xb + ' ' + yb + ' L ' + xa + ' ' + yt + ' L ' + endX + ' ' + yt;
 
   var angDeg = Math.atan2(-h, w) * 180 / Math.PI;
   var mx = (xb + xa)/2, my = (yb + yt)/2;
-  /* 사선 라벨은 선 위쪽 법선 방향으로 */
   var nx = Math.sin(-angDeg*Math.PI/180), ny = -Math.cos(-angDeg*Math.PI/180);
-  var lx = mx + nx*16, ly = my + ny*16;
+  var lx = mx + nx*19, ly = my + ny*19;
 
   var out = defs;
   out += '<path d="' + path + '" fill="none" stroke="#152a49" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>';
   out += '<path d="' + path + '" fill="none" stroke="#5aa0ff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>';
 
-  /* 엘보 중심 */
   out += '<circle cx="' + xb + '" cy="' + yb + '" r="4.5" fill="#ff6b78"/>';
   out += '<circle cx="' + xa + '" cy="' + yt + '" r="4.5" fill="#ff6b78"/>';
 
-  /* Set 수직 치수 */
-  var dx = W - padR - 8;
-  out += '<line x1="' + dx + '" y1="' + yt + '" x2="' + dx + '" y2="' + yb + '" stroke="#ff9540" stroke-width="1.2" stroke-dasharray="4 3" marker-start="url(#arw)" marker-end="url(#arw)"/>';
-  out += '<line x1="' + xa + '" y1="' + yt + '" x2="' + (dx+2) + '" y2="' + yt + '" stroke="rgba(255,149,64,.28)" stroke-width="1" stroke-dasharray="2 3"/>';
-  out += '<line x1="' + (xb) + '" y1="' + yb + '" x2="' + (dx+2) + '" y2="' + yb + '" stroke="rgba(255,149,64,.28)" stroke-width="1" stroke-dasharray="2 3"/>';
-  out += '<text x="' + (dx-7) + '" y="' + ((yt+yb)/2 - 2) + '" text-anchor="end" fill="#ff9540" font-size="12.5" font-weight="800">SET ' + fmt(s,1) + '</text>';
+  /* Set 세로 치수 */
+  var dx = W - padR - 12;
+  out += '<line x1="' + dx + '" y1="' + yt + '" x2="' + dx + '" y2="' + yb + '" stroke="#ff9540" stroke-width="1.3" stroke-dasharray="4 3" marker-start="url(#arw)" marker-end="url(#arw)"/>';
+  out += '<line x1="' + xa + '" y1="' + yt + '" x2="' + (dx-3) + '" y2="' + yt + '" stroke="rgba(255,149,64,.3)" stroke-width="1" stroke-dasharray="2 3"/>';
+  out += '<line x1="' + xb + '" y1="' + yb + '" x2="' + (dx-3) + '" y2="' + yb + '" stroke="rgba(255,149,64,.3)" stroke-width="1" stroke-dasharray="2 3"/>';
+  out += '<text x="' + (dx-8) + '" y="' + ((yt+yb)/2 + 4) + '" text-anchor="end" fill="#ff9540" font-size="13" font-weight="800">SET ' + fmt(s,1) + '</text>';
 
-  /* Run 수평 치수 */
-  out += dimH(xb, xa, yb + 24, 'RUN ' + fmt(r,1));
+  /* Run 가로 치수 */
+  out += dimH(xb, xa, yb + 26, 'RUN ' + fmt(r,1));
+
   /* 각도 */
-  var ar = 22;
-  out += '<path d="M ' + (xb + ar) + ' ' + yb + ' A ' + ar + ' ' + ar + ' 0 0 0 ' + (xb + ar*Math.cos(ang*Math.PI/180)) + ' ' + (yb - ar*Math.sin(ang*Math.PI/180)) + '" fill="none" stroke="#3ddc97" stroke-width="1.4" opacity=".8"/>';
-  out += '<text x="' + (xb + 26) + '" y="' + (yb - 10) + '" fill="#3ddc97" font-size="11.5" font-weight="800">' + fmt(ang,1) + '°</text>';
+  var ar = 24;
+  out += '<path d="M ' + (xb + ar) + ' ' + yb + ' A ' + ar + ' ' + ar + ' 0 0 0 ' +
+    (xb + ar*Math.cos(ang*Math.PI/180)) + ' ' + (yb - ar*Math.sin(ang*Math.PI/180)) +
+    '" fill="none" stroke="#3ddc97" stroke-width="1.5" opacity=".85"/>';
+  out += '<text x="' + (xb + 28) + '" y="' + (yb - 9) + '" fill="#3ddc97" font-size="12" font-weight="800">' + fmt(ang,1) + '°</text>';
 
   /* Travel 라벨 */
   out += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" fill="#3ddc97" font-size="12.5" font-weight="800" transform="rotate(' + angDeg + ' ' + lx + ' ' + ly + ')">TRAVEL ' + fmt(S.travel,1) + '</text>';
