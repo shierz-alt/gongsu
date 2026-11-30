@@ -256,7 +256,7 @@
   .seg button{min-height:44px;border-radius:10px;font-size:14.5px;font-weight:700;color:var(--muted);}
   .seg button.sel{background:linear-gradient(180deg,#2a6fd0,#17458f);color:#fff;box-shadow:0 2px 10px rgba(29,108,224,.35);}
   .seg.seg3{grid-template-columns:repeat(3,1fr);}
-  .seg.seg3 button{font-size:13px;letter-spacing:-.4px;min-height:43px;padding:0 2px;}
+  .seg.seg3 button{font-size:12.5px;letter-spacing:-.4px;min-height:43px;padding:0 2px;white-space:nowrap;}
   .pane{display:none;}
   .pane.on{display:block;animation:fin .18s ease-out;}
 
@@ -556,7 +556,7 @@
       <div class="card">
         <div class="ctitle"><span class="dot o"></span>계산 결과<span class="r" id="mTotShow">90° / 2컷</span></div>
         <div class="bigres blue" id="mCutBox">
-          <div class="k">1컷 절단 각도 (정사각 기준)</div>
+          <div class="k">1컷 절단 각도 (직각 기준)</div>
           <div class="row"><div class="v" id="mCutAngle">22.5</div><div class="u">°</div></div>
           <div class="f" id="mCutFormula">총 90° ÷ (2 × 컷 2회)</div>
         </div>
@@ -1139,7 +1139,7 @@ function drawRoll3D(){
   }
 
   var CX = 0.62, CY = -0.34;              /* z축(깊이) 투영 벡터 */
-  var stub = Math.max(ro, se, rn, 60) * 0.34;
+  var stub = Math.max(ro, se, rn, 60) * 0.26;
   var pj = function(x,y,z){ return [x + z*CX, -y + z*CY]; };
 
   var A  = pj(0,0,0),      B  = pj(ro,0,0),   Cc = pj(ro,se,0), D = pj(0,se,0);
@@ -1192,7 +1192,11 @@ function drawRoll3D(){
   var mA = T(A), mG = T(G), mC = T(Cc);
   s += '<text x="' + ((mA[0]+mC[0])/2 - 8).toFixed(1) + '" y="' + ((mA[1]+mC[1])/2 + 13).toFixed(1) +
        '" text-anchor="end" fill="#8ec2ff" font-size="11" font-weight="800"' + halo + '>편차 ' + fmt(rollTrue(),0) + '</text>';
-  s += '<text x="' + ((mA[0]+mG[0])/2 + 2).toFixed(1) + '" y="' + ((mA[1]+mG[1])/2 - 12).toFixed(1) +
+  var midAG = [(mA[0]+mG[0])/2, (mA[1]+mG[1])/2];
+  var dvx = mG[0]-mA[0], dvy = mG[1]-mA[1], dvl = Math.sqrt(dvx*dvx+dvy*dvy)||1;
+  var nvx = dvy/dvl, nvy = -dvx/dvl;
+  var lx = midAG[0] + nvx*15, ly = midAG[1] + nvy*15;
+  s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) +
        '" text-anchor="middle" fill="#3ddc97" font-size="12" font-weight="800"' + halo + '>TRAVEL ' + fmt(rollTravelCalc(),0) + '</text>';
 
   svg.innerHTML = s;
@@ -1324,163 +1328,155 @@ function drawMiter(c){
     return;
   }
 
-  var R = c.R, od = c.od, N = c.N, off = c.off;
+  var R = c.R, od = c.od, N = c.N, half = od/2;
   var a0 = -90*D2R;
   var delta = (c.D/N)*D2R;
   var th = (c.D/(2*N))*D2R;
 
-  var T2 = [], V = [];
+  /* 접점 · 정점(조인트 중심) */
+  var Tp = [], V = [];
   for(var i=0;i<=N;i++){
     var a = a0 + i*delta;
-    T2.push([R*Math.cos(a), R*Math.sin(a)]);
+    Tp.push([R*Math.cos(a), R*Math.sin(a)]);
   }
-  V.push(T2[0]);
+  V.push(Tp[0]);
   var rv = R/Math.cos(th);
   for(var j=1;j<=N-1;j++){
     var aj = a0 + j*delta - th;
     V.push([rv*Math.cos(aj), rv*Math.sin(aj)]);
   }
-  V.push(T2[N]);
+  V.push(Tp[N]);
 
-  /* 조각 폴리곤 */
-  var polys = [], cuts = [], squares = [];
+  /* 조각별 축 · 바깥 법선 */
+  var AX = [], NR = [], MD = [];
   for(var p=0;p<N;p++){
     var v0 = V[p], v1 = V[p+1];
     var dx = v1[0]-v0[0], dy = v1[1]-v0[1];
-    var len = Math.sqrt(dx*dx+dy*dy) || 1;
-    var d = [dx/len, dy/len];
-    var n = [-d[1], d[0]];
+    var ln = Math.sqrt(dx*dx+dy*dy) || 1;
+    var d = [dx/ln, dy/ln], n = [-dy/ln, dx/ln];
     var mid = [(v0[0]+v1[0])/2, (v0[1]+v1[1])/2];
-    if(n[0]*mid[0] + n[1]*mid[1] < 0) n = [-n[0], -n[1]];  /* 바깥쪽 */
-    var half = od/2;
-
-    var os, oe, is_, ie;
-    if(p === 0){ os = [v0[0]+n[0]*half, v0[1]+n[1]*half]; is_ = [v0[0]-n[0]*half, v0[1]-n[1]*half]; }
-    else { os = [v0[0]-d[0]*off+n[0]*half, v0[1]-d[1]*off+n[1]*half];
-           is_ = [v0[0]+d[0]*off-n[0]*half, v0[1]+d[1]*off-n[1]*half]; }
-    if(p === N-1){ oe = [v1[0]+n[0]*half, v1[1]+n[1]*half]; ie = [v1[0]-n[0]*half, v1[1]-n[1]*half]; }
-    else { oe = [v1[0]+d[0]*off+n[0]*half, v1[1]+d[1]*off+n[1]*half];
-           ie = [v1[0]-d[0]*off-n[0]*half, v1[1]-d[1]*off-n[1]*half]; }
-
-    polys.push([os, oe, ie, is_]);
-    if(p > 0) cuts.push([os, is_]);
-    if(p === 0) squares.push([os, is_]);
-    if(p === N-1) squares.push([oe, ie]);
+    if(n[0]*mid[0] + n[1]*mid[1] < 0) n = [-n[0], -n[1]];
+    AX.push(d); NR.push(n); MD.push(mid);
   }
 
-  /* 스텁(양쪽 직관) */
-  var stub = R*0.42;
-  var d0v = [V[1][0]-V[0][0], V[1][1]-V[0][1]];
-  var l0 = Math.sqrt(d0v[0]*d0v[0]+d0v[1]*d0v[1])||1;
-  d0v = [d0v[0]/l0, d0v[1]/l0];
-  var dNv = [V[N][0]-V[N-1][0], V[N][1]-V[N-1][1]];
-  var lN = Math.sqrt(dNv[0]*dNv[0]+dNv[1]*dNv[1])||1;
-  dNv = [dNv[0]/lN, dNv[1]/lN];
-  var startStub = [V[0][0]-d0v[0]*stub, V[0][1]-d0v[1]*stub];
-  var endStub   = [V[N][0]+dNv[0]*stub, V[N][1]+dNv[1]*stub];
+  /* 조인트 코너 — 두 조각이 같은 점을 공유 (컷면 = 중심을 지나는 방사면) */
+  var cOut = [], cIn = [];
+  var sOff = half/Math.cos(th);
+  for(var q=0;q<=N;q++){
+    var vv = V[q];
+    if(q === 0){
+      var n0 = NR[0];
+      cOut.push([vv[0]+n0[0]*half, vv[1]+n0[1]*half]);
+      cIn.push([vv[0]-n0[0]*half, vv[1]-n0[1]*half]);
+    } else if(q === N){
+      var nN = NR[N-1];
+      cOut.push([vv[0]+nN[0]*half, vv[1]+nN[1]*half]);
+      cIn.push([vv[0]-nN[0]*half, vv[1]-nN[1]*half]);
+    } else {
+      var rl = Math.sqrt(vv[0]*vv[0]+vv[1]*vv[1]) || 1;
+      var ux = vv[0]/rl, uy = vv[1]/rl;
+      cOut.push([vv[0]+ux*sOff, vv[1]+uy*sOff]);
+      cIn.push([vv[0]-ux*sOff, vv[1]-uy*sOff]);
+    }
+  }
+
+  /* 조각 폴리곤 + 양쪽 직관 스텁 */
+  var polys = [];
+  for(var p2=0;p2<N;p2++) polys.push([cOut[p2], cOut[p2+1], cIn[p2+1], cIn[p2]]);
+
+  var stub = R*0.40;
+  var startStub = [V[0][0]-AX[0][0]*stub, V[0][1]-AX[0][1]*stub];
+  var endStub   = [V[N][0]+AX[N-1][0]*stub, V[N][1]+AX[N-1][1]*stub];
+  var nS = NR[0], nE = NR[N-1];
+  var stubA = [[startStub[0]+nS[0]*half, startStub[1]+nS[1]*half], cOut[0], cIn[0], [startStub[0]-nS[0]*half, startStub[1]-nS[1]*half]];
+  var stubB = [cOut[N], [endStub[0]+nE[0]*half, endStub[1]+nE[1]*half], [endStub[0]-nE[0]*half, endStub[1]-nE[1]*half], cIn[N]];
 
   /* bbox */
-  var pts = [[0,0],[T2[0][0],T2[0][1]],[T2[N][0],T2[N][1]],startStub,endStub];
-  for(var q=0;q<polys.length;q++) for(var w=0;w<4;w++) pts.push(polys[q][w]);
+  var pts = [[0,0], Tp[0], Tp[N], startStub, endStub];
+  for(var s1=0;s1<polys.length;s1++) for(var w=0;w<4;w++) pts.push(polys[s1][w]);
+  for(var s2=0;s2<4;s2++){ pts.push(stubA[s2]); pts.push(stubB[s2]); }
 
   var minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
   for(var k2=0;k2<pts.length;k2++){
-    var pp = [pts[k2][0], -pts[k2][1]];
-    if(pp[0]<minx) minx=pp[0]; if(pp[0]>maxx) maxx=pp[0];
-    if(pp[1]<miny) miny=pp[1]; if(pp[1]>maxy) maxy=pp[1];
+    var px = pts[k2][0], py = -pts[k2][1];
+    if(px<minx) minx=px; if(px>maxx) maxx=px;
+    if(py<miny) miny=py; if(py>maxy) maxy=py;
   }
-  var bw = Math.max(maxx-minx, 1), bh = Math.max(maxy-miny, 1);
-  var k = Math.min((W-2*22)/bw, (H-2*20)/bh);
+  var bw = Math.max(maxx-minx,1), bh = Math.max(maxy-miny,1);
+  var k = Math.min((W-2*26)/bw, (H-2*24)/bh);
   var ox = (W-bw*k)/2 - minx*k, oy = (H-bh*k)/2 - miny*k;
   var T = function(p){ return [p[0]*k+ox, (-p[1])*k+oy]; };
   var fs = function(p){ return T(p)[0].toFixed(1) + "," + T(p)[1].toFixed(1); };
-
-  var s = defs;
   var halo = ' stroke="#0b1424" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"';
 
-  /* 기준 원 */
-  s += '<circle cx="' + T([0,0])[0].toFixed(1) + '" cy="' + T([0,0])[1].toFixed(1) + '" r="' + (R*k).toFixed(1) +
-       '" fill="none" stroke="#2f6b53" stroke-width="1" stroke-dasharray="5 4" opacity=".75"/>';
-  s += '<line x1="' + T([0,0])[0].toFixed(1) + '" y1="' + T([0,0])[1].toFixed(1) + '" x2="' + T(T2[0])[0].toFixed(1) + '" y2="' + T(T2[0])[1].toFixed(1) +
-       '" stroke="#3ddc97" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>';
-  s += '<line x1="' + T([0,0])[0].toFixed(1) + '" y1="' + T([0,0])[1].toFixed(1) + '" x2="' + T(T2[N])[0].toFixed(1) + '" y2="' + T(T2[N])[1].toFixed(1) +
-       '" stroke="#3ddc97" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>';
+  var s = defs;
+
+  /* 기준 원 · 반경 */
+  var C0 = T([0,0]);
+  s += '<circle cx="' + C0[0].toFixed(1) + '" cy="' + C0[1].toFixed(1) + '" r="' + (R*k).toFixed(1) +
+       '" fill="none" stroke="#2f6b53" stroke-width="1" stroke-dasharray="5 4" opacity=".7"/>';
+  s += '<line x1="' + C0[0].toFixed(1) + '" y1="' + C0[1].toFixed(1) + '" x2="' + fs(Tp[0]) +
+       '" stroke="#3ddc97" stroke-width="1" stroke-dasharray="4 3" opacity=".65"/>';
 
   /* 각도 호 */
-  var rr = R*0.42;
-  var pa = [rr*Math.cos(a0+delta*c.N*0), rr*Math.sin(a0)];
+  var rr = R*0.40;
   var arcPath = 'M ' + fs([rr*Math.cos(a0), rr*Math.sin(a0)]) + ' A ' + (rr*k).toFixed(1) + ' ' + (rr*k).toFixed(1) +
-    ' 0 ' + (c.D > 180 ? 1 : 0) + ' 1 ' + fs([rr*Math.cos(a0+c.D*D2R), rr*Math.sin(a0+c.D*D2R)]);
+    ' 0 0 1 ' + fs([rr*Math.cos(a0+c.D*D2R), rr*Math.sin(a0+c.D*D2R)]);
   s += '<path d="' + arcPath + '" fill="none" stroke="#3ddc97" stroke-width="1.2" opacity=".9"/>';
   var amid = a0 + (c.D/2)*D2R;
-  s += '<text x="' + T([rr*1.18*Math.cos(amid), rr*1.18*Math.sin(amid)])[0].toFixed(1) + '" y="' + T([rr*1.18*Math.cos(amid), rr*1.18*Math.sin(amid)])[1].toFixed(1) +
-       '" text-anchor="middle" fill="#3ddc97" font-size="11.5" font-weight="800"' + halo + '>' + fmt(c.D,0) + '°</text>';
+  var ap = T([rr*1.16*Math.cos(amid), rr*1.16*Math.sin(amid)]);
+  s += '<text x="' + ap[0].toFixed(1) + '" y="' + (ap[1]+4).toFixed(1) + '" text-anchor="middle" fill="#3ddc97" font-size="11.5" font-weight="800"' + halo + '>' + fmt(c.D,0) + '°</text>';
 
   /* 관 본체 */
-  var pipe = '';
-  for(var i2=0;i2<polys.length;i2++){
-    pipe += '<polygon points="' + fs(polys[i2][0]) + ' ' + fs(polys[i2][1]) + ' ' + fs(polys[i2][2]) + ' ' + fs(polys[i2][3]) +
-            '" fill="#5aa0ff" stroke="#152a49" stroke-width="1.6" stroke-linejoin="round"/>';
+  for(var i3=0;i3<polys.length;i3++){
+    s += '<polygon points="' + fs(polys[i3][0]) + ' ' + fs(polys[i3][1]) + ' ' + fs(polys[i3][2]) + ' ' + fs(polys[i3][3]) +
+         '" fill="#5aa0ff" stroke="#152a49" stroke-width="1.7" stroke-linejoin="round"/>';
   }
-  /* 스텁 */
-  var halfw = od/2;
-  var n0 = [-d0v[1], d0v[0]];
-  var nN = [-dNv[1], dNv[0]];
-  pipe += '<polygon points="' + fs([startStub[0]+n0[0]*halfw, startStub[1]+n0[1]*halfw]) + ' ' +
-          fs([V[0][0]-d0v[0]*off+n0[0]*halfw, V[0][1]-d0v[1]*off+n0[1]*halfw]) + ' ' +
-          fs([V[0][0]-d0v[0]*off-n0[0]*halfw, V[0][1]-d0v[1]*off-n0[1]*halfw]) + ' ' +
-          fs([startStub[0]-n0[0]*halfw, startStub[1]-n0[1]*halfw]) +
-          '" fill="#5aa0ff" stroke="#152a49" stroke-width="1.6" stroke-linejoin="round"/>';
-  pipe += '<polygon points="' + fs([V[N][0]+dNv[0]*off+nN[0]*halfw, V[N][1]+dNv[1]*off+nN[1]*halfw]) + ' ' +
-          fs([endStub[0]+nN[0]*halfw, endStub[1]+nN[1]*halfw]) + ' ' +
-          fs([endStub[0]-nN[0]*halfw, endStub[1]-nN[1]*halfw]) + ' ' +
-          fs([V[N][0]+dNv[0]*off-nN[0]*halfw, V[N][1]+dNv[1]*off-nN[1]*halfw]) +
-          '" fill="#5aa0ff" stroke="#152a49" stroke-width="1.6" stroke-linejoin="round"/>';
-  s += pipe;
+  s += '<polygon points="' + fs(stubA[0]) + ' ' + fs(stubA[1]) + ' ' + fs(stubA[2]) + ' ' + fs(stubA[3]) +
+       '" fill="#4a8fe8" stroke="#152a49" stroke-width="1.7" stroke-linejoin="round"/>';
+  s += '<polygon points="' + fs(stubB[0]) + ' ' + fs(stubB[1]) + ' ' + fs(stubB[2]) + ' ' + fs(stubB[3]) +
+       '" fill="#4a8fe8" stroke="#152a49" stroke-width="1.7" stroke-linejoin="round"/>';
 
-  /* 하이라이트 라인 */
+  /* 바깥 모서리 하이라이트 */
   for(var h2=0;h2<polys.length;h2++){
     var a0p = polys[h2][0], a1p = polys[h2][1];
     s += '<line x1="' + T(a0p)[0].toFixed(1) + '" y1="' + T(a0p)[1].toFixed(1) + '" x2="' + T(a1p)[0].toFixed(1) + '" y2="' + T(a1p)[1].toFixed(1) +
-         '" stroke="#9dcbff" stroke-width="1.3" opacity=".55"/>';
+         '" stroke="#9dcbff" stroke-width="1.3" opacity=".5"/>';
   }
 
-  /* 컷·용접선 */
-  for(var c2=0;c2<cuts.length;c2++){
-    s += '<line x1="' + T(cuts[c2][0])[0].toFixed(1) + '" y1="' + T(cuts[c2][0])[1].toFixed(1) +
-         '" x2="' + T(cuts[c2][1])[0].toFixed(1) + '" y2="' + T(cuts[c2][1])[1].toFixed(1) +
-         '" stroke="#ff9540" stroke-width="2" stroke-linecap="round"/>';
+  /* 컷 · 용접선 */
+  for(var q2=1;q2<N;q2++){
+    s += '<line x1="' + T(cOut[q2])[0].toFixed(1) + '" y1="' + T(cOut[q2])[1].toFixed(1) +
+         '" x2="' + T(cIn[q2])[0].toFixed(1) + '" y2="' + T(cIn[q2])[1].toFixed(1) +
+         '" stroke="#ff9540" stroke-width="2.2" stroke-linecap="round"/>';
   }
   /* 양 끝 사각 컷 */
-  for(var s2=0;s2<squares.length;s2++){
-    s += '<line x1="' + T(squares[s2][0])[0].toFixed(1) + '" y1="' + T(squares[s2][0])[1].toFixed(1) +
-         '" x2="' + T(squares[s2][1])[0].toFixed(1) + '" y2="' + T(squares[s2][1])[1].toFixed(1) +
-         '" stroke="#cfe3ff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>';
+  s += '<line x1="' + T(cOut[0])[0].toFixed(1) + '" y1="' + T(cOut[0])[1].toFixed(1) +
+       '" x2="' + T(cIn[0])[0].toFixed(1) + '" y2="' + T(cIn[0])[1].toFixed(1) +
+       '" stroke="#cfe3ff" stroke-width="1.6" stroke-linecap="round"/>';
+  s += '<line x1="' + T(cOut[N])[0].toFixed(1) + '" y1="' + T(cOut[N])[1].toFixed(1) +
+       '" x2="' + T(cIn[N])[0].toFixed(1) + '" y2="' + T(cIn[N])[1].toFixed(1) +
+       '" stroke="#cfe3ff" stroke-width="1.6" stroke-linecap="round"/>';
+
+  /* 라벨 (화면 기준 바깥쪽으로 밀기) */
+  function lab(pm, nm, dist, txt, fill, size){
+    var a2 = T(pm), b2 = T([pm[0]+nm[0], pm[1]+nm[1]]);
+    var vx = b2[0]-a2[0], vy = b2[1]-a2[1];
+    var vl = Math.sqrt(vx*vx+vy*vy) || 1;
+    var lx = a2[0] + vx/vl*dist, ly = a2[1] + vy/vl*dist + size*0.35;
+    return '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" fill="' + fill + '" font-size="' + size + '" font-weight="800"' + halo + '>' + txt + '</text>';
   }
 
-  /* 조각 라벨 */
-  if(N > 1){
-    var pm = [(V[1][0]+V[2][0])/2, (V[1][1]+V[2][1])/2];
-    var dd = [V[2][0]-V[1][0], V[2][1]-V[1][1]];
-    var ld = Math.sqrt(dd[0]*dd[0]+dd[1]*dd[1])||1;
-    var nn = [-dd[1]/ld, dd[0]/ld];
-    if(nn[0]*pm[0]+nn[1]*pm[1] < 0) nn = [-nn[0],-nn[1]];
-    var lp = [pm[0]+nn[0]*od*0.62, pm[1]+nn[1]*od*0.62];
-    s += '<text x="' + T(lp)[0].toFixed(1) + '" y="' + T(lp)[1].toFixed(1) + '" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800"' + halo + '>L1 ' + fmt(c.L1,0) + '</text>';
-  }
-  var pm0 = [(V[0][0]+V[1][0])/2, (V[0][1]+V[1][1])/2];
-  var dd0 = [V[1][0]-V[0][0], V[1][1]-V[0][1]];
-  var ld0 = Math.sqrt(dd0[0]*dd0[0]+dd0[1]*dd0[1])||1;
-  var nn0 = [-dd0[1]/ld0, dd0[0]/ld0];
-  if(nn0[0]*pm0[0]+nn0[1]*pm0[1] < 0) nn0 = [-nn0[0],-nn0[1]];
-  var lp0 = [pm0[0]+nn0[0]*od*0.62, pm0[1]+nn0[1]*od*0.62];
-  s += '<text x="' + T(lp0)[0].toFixed(1) + '" y="' + T(lp0)[1].toFixed(1) + '" text-anchor="middle" fill="#eaf1ff" font-size="10.5" font-weight="800"' + halo + '>L2 ' + fmt(c.L2,0) + '</text>';
+  var pxH = half*k + 11;
+  if(N > 1) s += lab(MD[1], NR[1], pxH, "L1 " + fmt(c.L1,0), "#ffffff", 10.5);
+  s += lab(MD[0], NR[0], pxH, "L2 " + fmt(c.L2,0), "#eaf1ff", 10.5);
 
-  /* R, OD 라벨 */
-  var rlab = [R*0.55*Math.cos(a0), R*0.55*Math.sin(a0)];
-  s += '<text x="' + T(rlab)[0].toFixed(1) + '" y="' + T(rlab)[1].toFixed(1) + '" text-anchor="middle" fill="#3ddc97" font-size="10.5" font-weight="800"' + halo + '>R ' + fmt(R,0) + '</text>';
-  var odlab = [startStub[0]-d0v[0]*stub*0.45 + n0[0]*od*0.95, startStub[1]-d0v[1]*stub*0.45 + n0[1]*od*0.95];
-  s += '<text x="' + T(odlab)[0].toFixed(1) + '" y="' + T(odlab)[1].toFixed(1) + '" text-anchor="middle" fill="#8ea6c9" font-size="10" font-weight="700"' + halo + '>OD ' + fmt(od,1) + '</text>';
+  var rs = [0.55*R*Math.cos(a0), 0.55*R*Math.sin(a0)];
+  var rr2 = [Math.cos(a0+Math.PI/2), Math.sin(a0+Math.PI/2)];
+  s += lab(rs, rr2, 13, "R " + fmt(R,0), "#3ddc97", 10);
+
+  var odMid = [startStub[0]*0.45, startStub[1]*0.45];
+  s += lab(odMid, NR[0], pxH, "OD " + fmt(od,1), "#8ea6c9", 9.5);
 
   s += '<text x="8" y="' + (H-8) + '" fill="#6d84a8" font-size="9.5" font-weight="600">컷 ' + N + '회 · 조각 ' + (N+1) + '개 · 1컷 ' + fmt(c.th,1) + '°</text>';
 
