@@ -189,7 +189,7 @@
   }
   .scroll{max-height:min(58vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;}
   table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed;}
-  .tablewrap .scroll{padding-right:10px;}
+  .tablewrap .scroll{padding-right:10px;scrollbar-width:thin;scrollbar-color:#33507f #0b1424;}
   .tablewrap .scroll::-webkit-scrollbar{width:9px;height:9px;}
   .tablewrap .scroll::-webkit-scrollbar-thumb{background:#2c4470;border-radius:9px;}
   .tablewrap .scroll::-webkit-scrollbar-track{background:transparent;}
@@ -443,7 +443,7 @@
             <colgroup><col style="width:23%"><col style="width:16%"><col style="width:16%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup>
             <thead>
               <tr>
-                <th>호칭</th><th>JIS 외경</th><th>ANSI 외경</th>
+                <th>호칭</th><th>JIS<br>외경</th><th>ANSI<br>외경</th>
                 <th>90° 롱</th><th>90° 숏</th><th>45° 롱</th>
               </tr>
             </thead>
@@ -1040,7 +1040,7 @@ function showFrac(f){
   var mmTxt = mm.toFixed(2);
   if(mmTxt.indexOf(".") >= 0) mmTxt = mmTxt.replace(/0+$/,"").replace(/\.$/,"");
   $("cMm").innerHTML = mmTxt + '<span>mm</span>';
-  $("cAlt").textContent = inch.toFixed(4) + "″ · 25.4 × " + inch.toFixed(4);
+  $("cAlt").textContent = "소수 " + inch.toFixed(4) + "″ · " + Math.round(inch*16) + "/16";
   var btns = document.querySelectorAll("#fracs .fbtn");
   for(var i=0;i<btns.length;i++) btns[i].classList.toggle("sel", btns[i].getAttribute("data-f") === f);
   $("inMm").value = mm.toFixed(2);
