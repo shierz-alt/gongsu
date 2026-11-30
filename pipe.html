@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#080e1a">
 <meta name="format-detection" content="telephone=no">
 <style>
+  /* 표 고정 레이아웃 */
   :root{
     --bg:#080e1a; --bg2:#0c1424;
     --panel:#101a2e; --card:#152238; --card2:#1a2a44; --card3:#0d1728;
@@ -187,19 +188,20 @@
     border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card3);
   }
   .scroll{max-height:min(58vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;}
-  table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed;}
+  .tablewrap .scroll{padding-right:2px;}
   thead th{
     position:sticky;top:0;z-index:2;
     background:#122039;color:var(--muted);
     font-size:10.5px;font-weight:700;letter-spacing:.2px;
-    padding:9px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;
+    padding:9px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  thead th:first-child{text-align:left;padding-left:12px;}
+  thead th:first-child{text-align:left;padding-left:10px;}
   tbody td{
-    padding:11px 6px;text-align:right;border-bottom:1px solid rgba(38,56,90,.55);
+    padding:11px 4px;text-align:right;border-bottom:1px solid rgba(38,56,90,.55);overflow:hidden;
     white-space:nowrap;
   }
-  tbody td:first-child{text-align:left;padding-left:12px;font-weight:800;color:#fff;}
+  tbody td:first-child{text-align:left;padding-left:10px;font-weight:800;color:#fff;}
   tbody td .b{display:block;font-size:10.5px;color:var(--muted2);font-weight:600;}
   tbody tr:last-child td{border-bottom:0;}
   tbody tr:active{background:rgba(77,155,255,.1);}
@@ -435,6 +437,7 @@
       <div class="tablewrap">
         <div class="scroll">
           <table>
+            <colgroup><col style="width:23%"><col style="width:16%"><col style="width:16%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup>
             <thead>
               <tr>
                 <th>호칭</th><th>JIS 외경</th><th>ANSI 외경</th>
@@ -464,6 +467,7 @@
       <div class="tablewrap">
         <div class="scroll">
           <table>
+            <colgroup><col style="width:25%"><col style="width:15%"><col style="width:14%"><col style="width:24%"><col style="width:22%"></colgroup>
             <thead>
               <tr><th>호칭</th><th>볼트</th><th>개수</th><th>복스·스패너</th><th>PCD</th></tr>
             </thead>
@@ -478,6 +482,7 @@
       <div class="ctitle"><span class="dot"></span>볼트 → 스패너 빠른 변환<span class="r">대변 AF</span></div>
       <div class="tablewrap">
         <table>
+          <colgroup><col style="width:26%"><col style="width:24%"><col style="width:24%"><col style="width:26%"></colgroup>
           <thead><tr><th>볼트</th><th>JIS·DIN</th><th>ISO</th><th>고장력 F10T</th></tr></thead>
           <tbody id="tbBolt"></tbody>
         </table>
@@ -489,7 +494,8 @@
       <div class="ctitle"><span class="dot o"></span>인치 볼트(ANSI 플랜지)<span class="r">복스</span></div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>볼트</th><th>복스(인치)</th><th>mm 환산</th><th>쓸 만한 mm 복스</th></tr></thead>
+          <colgroup><col style="width:24%"><col style="width:26%"><col style="width:23%"><col style="width:27%"></colgroup>
+          <thead><tr><th>볼트</th><th>복스(인치)</th><th>mm 환산</th><th>mm 복스</th></tr></thead>
           <tbody id="tbInch"></tbody>
         </table>
       </div>
@@ -1010,6 +1016,7 @@ var curFrac = "1/2";
 
 function fracVal(f){
   var p = f.split("/");
+  if(p.length < 2) return parseInt(p[0],10);
   return parseInt(p[0],10) / parseInt(p[1],10);
 }
 function renderFracs(){
@@ -1033,6 +1040,8 @@ function showFrac(f){
   $("cAlt").textContent = inch.toFixed(4) + "″ · 25.4 × " + inch.toFixed(4);
   var btns = document.querySelectorAll("#fracs .fbtn");
   for(var i=0;i<btns.length;i++) btns[i].classList.toggle("sel", btns[i].getAttribute("data-f") === f);
+  $("inMm").value = mm.toFixed(2);
+  mmChange();
 }
 function toFraction(mm){
   var total16 = Math.round(mm/25.4*16);
