@@ -897,8 +897,8 @@ function drawDiagram(){
 
   var angDeg = Math.atan2(-h, w) * 180 / Math.PI;
   var mx = (xb + xa)/2, my = (yb + yt)/2;
-  var nx = Math.sin(-angDeg*Math.PI/180), ny = -Math.cos(-angDeg*Math.PI/180);
-  var lx = mx + nx*19, ly = my + ny*19;
+  var nx = Math.sin(angDeg*Math.PI/180), ny = -Math.cos(angDeg*Math.PI/180);
+  var lx = mx + nx*20, ly = my + ny*20;
 
   var out = defs;
   out += '<path d="' + path + '" fill="none" stroke="#152a49" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>';
