@@ -101,7 +101,7 @@
     border-color:#4d9bff;color:#fff;
     box-shadow:0 0 0 1px rgba(77,155,255,.35), 0 4px 14px rgba(29,108,224,.35);
   }
-  .chip.sm{min-height:44px;font-size:15px;}
+  .chip.sm{min-height:44px;font-size:15px;white-space:nowrap;}
 
   /* ── 입력 ──────────────────────────────────── */
   .fields{display:grid;gap:9px;}
@@ -388,14 +388,14 @@
         <div class="field">
           <label for="selSize">관경</label>
           <div class="inwrap">
-            <select id="selSize" style="width:100%;height:52px;background:var(--card3);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:18px;font-weight:700;text-align:right;appearance:none;-webkit-appearance:none;"></select>
+            <select id="selSize" style="width:100%;height:52px;background:var(--card3);border:1px solid var(--line);border-radius:12px;padding:0 28px 0 12px;font-size:18px;font-weight:700;text-align:right;appearance:none;-webkit-appearance:none;"></select>
             <span class="unit" style="right:8px">▾</span>
           </div>
         </div>
         <div class="field">
           <label for="selElbow">엘보</label>
           <div class="inwrap">
-            <select id="selElbow" style="width:100%;height:52px;background:var(--card3);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:17px;font-weight:700;text-align:right;appearance:none;-webkit-appearance:none;"></select>
+            <select id="selElbow" style="width:100%;height:52px;background:var(--card3);border:1px solid var(--line);border-radius:12px;padding:0 28px 0 12px;font-size:17px;font-weight:700;text-align:right;appearance:none;-webkit-appearance:none;"></select>
             <span class="unit" style="right:8px">▾</span>
           </div>
         </div>
@@ -405,11 +405,11 @@
         </div>
         <div class="field">
           <label for="inGap">용접 갭</label>
-          <div class="inwrap"><input type="number" id="inGap" inputmode="decimal" step="0.5" min="0" value="0"><span class="unit">mm/쪽</span></div>
+          <div class="inwrap"><input type="number" id="inGap" inputmode="decimal" step="0.5" min="0" value="0"><span class="unit">mm</span></div>
         </div>
       </div>
       <div class="chips" style="margin-top:9px;grid-template-columns:repeat(4,1fr)">
-        <button class="chip sm sel" data-gap="0">갭 0</button>
+        <button class="chip sm sel" data-gap="0">0</button>
         <button class="chip sm" data-gap="2">2mm</button>
         <button class="chip sm" data-gap="3">3mm</button>
         <button class="chip sm" data-gap="5">5mm</button>
