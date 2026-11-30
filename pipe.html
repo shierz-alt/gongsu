@@ -1121,7 +1121,6 @@ function drawRoll3D(){
   var defs = '<defs>' +
     '<marker id="a3o" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7z" fill="#ff9540"/></marker>' +
     '<marker id="a3b" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7z" fill="#4d9bff"/></marker>' +
-    '<marker id="a3g" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7z" fill="#3ddc97"/></marker>' +
     '</defs>';
   var halo = ' stroke="#0b1424" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round"';
 
@@ -1134,7 +1133,7 @@ function drawRoll3D(){
     return;
   }
 
-  var CX = 0.62, CY = -0.34;              /* z축(깊이) 투영 벡터 */
+  var CX = 0.58, CY = -0.40;              /* z축(깊이) 투영 벡터 */
   var stub = Math.max(ro, se, rn, 60) * 0.26;
   var pj = function(x,y,z){ return [x + z*CX, -y + z*CY]; };
 
@@ -1142,7 +1141,6 @@ function drawRoll3D(){
   var E  = pj(0,0,rn),     F  = pj(ro,0,rn),  G  = pj(ro,se,rn), Hh = pj(0,se,rn);
   var In = pj(0,0,-stub),  Ou = pj(ro,se,rn+stub);
 
-  /* 좌표 맞춤 */
   var all = [A,B,Cc,D,E,F,G,Hh,In,Ou];
   var minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
   for(var i=0;i<all.length;i++){
@@ -1151,49 +1149,60 @@ function drawRoll3D(){
     if(p[1]<miny) miny=p[1]; if(p[1]>maxy) maxy=p[1];
   }
   var bw = Math.max(maxx-minx,1), bh = Math.max(maxy-miny,1);
-  var k = Math.min((W-2*30)/bw, (H-2*34)/bh);
+  var k = Math.min((W-2*32)/bw, (H-2*36)/bh);
   var ox = (W-bw*k)/2 - minx*k, oy = (H-bh*k)/2 - miny*k;
   var T = function(p){ return [p[0]*k+ox, p[1]*k+oy]; };
-  var pt = function(p){ return T(p)[0].toFixed(1) + "," + T(p)[1].toFixed(1); };
+  var fsx = function(p){ var q=T(p); return q[0].toFixed(1) + "," + q[1].toFixed(1); };
 
   var s = defs;
-  /* 상자 12모서리 */
-  var edges = [[A,B],[B,Cc],[Cc,D],[D,A],[E,F],[F,G],[G,Hh],[Hh,E],[A,E],[B,F],[Cc,G],[D,Hh]];
-  for(var e=0;e<edges.length;e++){
-    var back = (edges[e][0] !== A && edges[e][0] !== B && edges[e][0] !== Cc && edges[e][0] !== D) ||
-               (edges[e][1] !== A && edges[e][1] !== B && edges[e][1] !== Cc && edges[e][1] !== D);
-    s += '<line x1="' + T(edges[e][0])[0].toFixed(1) + '" y1="' + T(edges[e][0])[1].toFixed(1) +
-         '" x2="' + T(edges[e][1])[0].toFixed(1) + '" y2="' + T(edges[e][1])[1].toFixed(1) +
-         '" stroke="' + (back ? "#2a4470" : "#35558a") + '" stroke-width="1.1" stroke-dasharray="4 3"/>';
+
+  /* 상자 12모서리 — 앞면은 진하게, 나머지는 가늘게 */
+  var front = [[A,B],[B,Cc],[Cc,D],[D,A]];
+  var back  = [[E,F],[F,G],[G,Hh],[Hh,E]];
+  var conn  = [[A,E],[B,F],[Cc,G],[D,Hh]];
+  var g1 = '', g2 = '';
+  for(var e=0;e<4;e++){
+    g1 += '<line x1="' + T(front[e][0])[0].toFixed(1) + '" y1="' + T(front[e][0])[1].toFixed(1) +
+          '" x2="' + T(front[e][1])[0].toFixed(1) + '" y2="' + T(front[e][1])[1].toFixed(1) + '"/>';
+    g2 += '<line x1="' + T(back[e][0])[0].toFixed(1) + '" y1="' + T(back[e][0])[1].toFixed(1) +
+          '" x2="' + T(back[e][1])[0].toFixed(1) + '" y2="' + T(back[e][1])[1].toFixed(1) + '"/>';
+    g2 += '<line x1="' + T(conn[e][0])[0].toFixed(1) + '" y1="' + T(conn[e][0])[1].toFixed(1) +
+          '" x2="' + T(conn[e][1])[0].toFixed(1) + '" y2="' + T(conn[e][1])[1].toFixed(1) + '"/>';
   }
-  /* 실제편차(바닥 대각) */
+  s += '<g stroke="#33538a" stroke-width="1.35" stroke-dasharray="5 3.5">' + g1 + '</g>';
+  s += '<g stroke="#27406b" stroke-width="1" stroke-dasharray="4 4">' + g2 + '</g>';
+
+  /* 실제편차 (Roll-Set 평면 대각) */
   s += '<line x1="' + T(A)[0].toFixed(1) + '" y1="' + T(A)[1].toFixed(1) +
        '" x2="' + T(Cc)[0].toFixed(1) + '" y2="' + T(Cc)[1].toFixed(1) +
-       '" stroke="#8ec2ff" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a3b)"/>';
+       '" stroke="#8ec2ff" stroke-width="1.4" stroke-dasharray="5 4" opacity=".9" marker-end="url(#a3b)"/>';
 
-  /* 배관: 들어오는 / Travel / 나가는 */
-  var pipeD = 'M ' + pt(In) + ' L ' + pt(A) + ' L ' + pt(G) + ' L ' + pt(Ou);
-  s += '<path d="M ' + pt(In) + ' L ' + pt(A) + ' L ' + pt(G) + ' L ' + pt(Ou) + '" fill="none" stroke="#0a1a30" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>';
-  s += '<path d="M ' + pt(In) + ' L ' + pt(A) + '" fill="none" stroke="#4d9bff" stroke-width="6.5" stroke-linecap="round"/>';
-  s += '<path d="M ' + pt(G) + ' L ' + pt(Ou) + '" fill="none" stroke="#4d9bff" stroke-width="6.5" stroke-linecap="round"/>';
-  s += '<path d="M ' + pt(A) + ' L ' + pt(G) + '" fill="none" stroke="#3ddc97" stroke-width="7" stroke-linecap="round"/>';
-  s += '<circle cx="' + T(A)[0].toFixed(1) + '" cy="' + T(A)[1].toFixed(1) + '" r="5" fill="#ff9540" stroke="#0b1424" stroke-width="2"/>';
-  s += '<circle cx="' + T(G)[0].toFixed(1) + '" cy="' + T(G)[1].toFixed(1) + '" r="5" fill="#ff9540" stroke="#0b1424" stroke-width="2"/>';
+  /* 배관 경로 */
+  var dIn = 'M ' + fsx(In) + ' L ' + fsx(A);
+  var dOut = 'M ' + fsx(G) + ' L ' + fsx(Ou);
+  var dTr = 'M ' + fsx(A) + ' L ' + fsx(G);
+  s += '<path d="' + dIn + '" fill="none" stroke="#0a1a30" stroke-width="12.5" stroke-linecap="round"/>';
+  s += '<path d="' + dOut + '" fill="none" stroke="#0a1a30" stroke-width="12.5" stroke-linecap="round"/>';
+  s += '<path d="' + dTr + '" fill="none" stroke="#0a1a30" stroke-width="13" stroke-linecap="round"/>';
+  s += '<path d="' + dIn + '" fill="none" stroke="#4d9bff" stroke-width="6" stroke-linecap="round"/>';
+  s += '<path d="' + dOut + '" fill="none" stroke="#4d9bff" stroke-width="6" stroke-linecap="round"/>';
+  s += '<path d="' + dTr + '" fill="none" stroke="#3ddc97" stroke-width="6.5" stroke-linecap="round"/>';
+  s += '<circle cx="' + T(A)[0].toFixed(1) + '" cy="' + T(A)[1].toFixed(1) + '" r="4.8" fill="#ff9540" stroke="#0b1424" stroke-width="2"/>';
+  s += '<circle cx="' + T(G)[0].toFixed(1) + '" cy="' + T(G)[1].toFixed(1) + '" r="4.8" fill="#ff9540" stroke="#0b1424" stroke-width="2"/>';
 
   /* 치수 */
-  s += dim2(T(A),T(B), "ROLL " + fmt(ro,0), "#ff9540", 0, 15, "a3o");
-  s += dim2(T(B),T(Cc), "SET " + fmt(se,0), "#ff9540", 15, 0, "a3o");
-  s += dim2(T(Cc),T(G), "RUN " + fmt(rn,0), "#4d9bff", 15, 0, "a3b");
+  s += dim2(T(A),T(B), "ROLL " + fmt(ro,0), "#ff9540", 0, 16, "a3o");
+  s += dim2(T(B),T(Cc), "SET " + fmt(se,0), "#ff9540", 17, 0, "a3o");
+  s += dim2(T(D),T(Hh), "RUN " + fmt(rn,0), "#4d9bff", -15, 0, "a3b");
 
-  var mA = T(A), mG = T(G), mC = T(Cc);
-  s += '<text x="' + ((mA[0]+mC[0])/2 - 8).toFixed(1) + '" y="' + ((mA[1]+mC[1])/2 + 13).toFixed(1) +
-       '" text-anchor="end" fill="#8ec2ff" font-size="11" font-weight="800"' + halo + '>편차 ' + fmt(rollTrue(),0) + '</text>';
-  var midAG = [(mA[0]+mG[0])/2, (mA[1]+mG[1])/2];
-  var dvx = mG[0]-mA[0], dvy = mG[1]-mA[1], dvl = Math.sqrt(dvx*dvx+dvy*dvy)||1;
-  var nvx = dvy/dvl, nvy = -dvx/dvl;
-  var lx = midAG[0] + nvx*15, ly = midAG[1] + nvy*15;
-  s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) +
-       '" text-anchor="middle" fill="#3ddc97" font-size="12" font-weight="800"' + halo + '>TRAVEL ' + fmt(rollTravelCalc(),0) + '</text>';
+  /* TRAVEL — 대각선 위에 회전 라벨 */
+  var mA = T(A), mG = T(G);
+  var angT = Math.atan2(mG[1]-mA[1], mG[0]-mA[0]) * 180 / Math.PI;
+  var tx = mA[0] + (mG[0]-mA[0])*0.52, ty = mA[1] + (mG[1]-mA[1])*0.52;
+  var nx = (mG[1]-mA[1]), ny = -(mG[0]-mA[0]);
+  var nl = Math.sqrt(nx*nx+ny*ny)||1;
+  tx += nx/nl*13; ty += ny/nl*13;
+  s += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" fill="#3ddc97" font-size="11.5" font-weight="800" transform="rotate(' + angT.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')"' + halo + '>TRAVEL ' + fmt(rollTravelCalc(),0) + '</text>';
 
   svg.innerHTML = s;
 }
