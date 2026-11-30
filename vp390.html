@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>390 viewport frame</title>
+<style>html,body{margin:0;background:#05080f}.wrap{display:flex;justify-content:center;padding:10px}
+iframe{width:390px;height:846px;border:0;display:block;background:#080e1a}</style></head>
+<body><div class="wrap"><iframe id="fr"></iframe></div>
+<script>
+var fr=document.getElementById('fr');
+fr.src='./pipe.html?v='+Date.now();
+fr.addEventListener('load',function(){try{var d=fr.contentDocument,s=d.createElement('style');
+s.textContent='html,body{scrollbar-width:none!important}::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}';
+d.head.appendChild(s);}catch(e){}});
+</script></body></html>
