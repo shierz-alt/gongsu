@@ -1481,17 +1481,19 @@ function drawMiter(c){
     var vx = b2[0]-a2[0], vy = b2[1]-a2[1];
     var vl = Math.sqrt(vx*vx+vy*vy) || 1;
     var lx = a2[0] + vx/vl*dist, ly = a2[1] + vy/vl*dist + size*0.35;
+    lx = Math.max(24, Math.min(lx, W-24));
+    ly = Math.max(11, Math.min(ly, H-7));
     return '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" fill="' + fill + '" font-size="' + size + '" font-weight="800"' + halo + '>' + txt + '</text>';
   }
 
-  var pxH = half*k + 10;
+  var pxH = half*k + 7;
   var midIdx = Math.floor(nP/2);
   if(nP >= 3) s += lab(MD[midIdx], NR[midIdx], pxH, "L1 " + fmt(c.L1,0), "#ffffff", 10.5);
   s += lab(MD[0], NR[0], pxH, "L2 " + fmt(c.L2,0), "#eaf1ff", 10.5);
 
   var rs = [0.58*R*Math.cos(a0), 0.58*R*Math.sin(a0)];
   var rdir = [Math.cos(a0+Math.PI/2), Math.sin(a0+Math.PI/2)];
-  s += lab(rs, rdir, 12, "R " + fmt(R,0), "#3ddc97", 10);
+  s += lab(rs, rdir, -13, "R " + fmt(R,0), "#3ddc97", 10);
 
   s += '<text x="' + ap[0].toFixed(1) + '" y="' + (ap[1]+4).toFixed(1) + '" text-anchor="middle" fill="#3ddc97" font-size="11.5" font-weight="800"' + halo + '>' + fmt(c.D,0) + '°</text>';
 
