@@ -437,16 +437,16 @@
         <div class="ctitle"><span class="dot g"></span>3D 편차 입력<span class="r">Roll·Set·Run</span></div>
         <div class="fields">
           <div class="field hl">
-            <label for="rRoll">Roll 좌우</label>
-            <div class="inwrap"><input type="number" id="rRoll" inputmode="decimal" step="1" min="0" value="200"><span class="unit">mm</span></div>
+            <label for="rollX">Roll 좌우</label>
+            <div class="inwrap"><input type="number" id="rollX" inputmode="decimal" step="1" min="0" value="200"><span class="unit">mm</span></div>
           </div>
           <div class="field hl">
-            <label for="rSet">Set 상하</label>
-            <div class="inwrap"><input type="number" id="rSet" inputmode="decimal" step="1" min="0" value="150"><span class="unit">mm</span></div>
+            <label for="rollY">Set 상하</label>
+            <div class="inwrap"><input type="number" id="rollY" inputmode="decimal" step="1" min="0" value="150"><span class="unit">mm</span></div>
           </div>
           <div class="field">
-            <label for="rRun">Run 진행</label>
-            <div class="inwrap"><input type="number" id="rRun" inputmode="decimal" step="1" min="0" value="300"><span class="unit">mm</span></div>
+            <label for="rollZ">Run 진행</label>
+            <div class="inwrap"><input type="number" id="rollZ" inputmode="decimal" step="1" min="0" value="300"><span class="unit">mm</span></div>
           </div>
         </div>
         <div class="seg" id="rollModeChips" style="margin-top:10px;margin-bottom:9px">
@@ -1129,8 +1129,8 @@ function drawRoll3D(){
     '</defs>';
   var halo = ' stroke="#0b1424" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round"';
 
-  var ro = Math.max(num($("rRoll").value), 0);
-  var se = Math.max(num($("rSet").value), 0);
+  var ro = Math.max(R3.roll, 0);
+  var se = Math.max(R3.set, 0);
   var rn = Math.max(rollRunCalc(), 0);
 
   if(!(ro > 0 || se > 0)){
@@ -1880,17 +1880,17 @@ function bind(){
   $("inTravel").addEventListener("input", function(){ recompute("travel"); });
 
   /* 롤링 */
-  $("rRoll").addEventListener("input", function(){
+  $("rollX").addEventListener("input", function(){
     var v = num(this.value);
     R3.roll = (v >= 0 && isFinite(v)) ? v : 0;
     renderRoll();
   });
-  $("rSet").addEventListener("input", function(){
+  $("rollY").addEventListener("input", function(){
     var v = num(this.value);
     R3.set = (v >= 0 && isFinite(v)) ? v : 0;
     renderRoll();
   });
-  $("rRun").addEventListener("input", function(){
+  $("rollZ").addEventListener("input", function(){
     var v = num(this.value);
     R3.run = (v >= 0 && isFinite(v)) ? v : 0;
     if(R3.src === "run") renderRoll();
