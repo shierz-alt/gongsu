@@ -1,0 +1,35 @@
+{
+  "name": "배관 Pro · 한화오션",
+  "short_name": "배관Pro",
+  "description": "오프셋·롤링 3D·마이터 컷·관경/플랜지/인치 계산 — 선체 내부 오프라인 사용",
+  "lang": "ko",
+  "start_url": "./pipe.html",
+  "scope": "./",
+  "id": "./pipe.html",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#080e1a",
+  "theme_color": "#080e1a",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./pipe-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pipe-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pipe-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

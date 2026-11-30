@@ -3,14 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>배관 계산기 · 오프셋·절단·규격</title>
+<title>배관 Pro · 오프셋·롤링·마이터·규격</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="배관계산기">
+<meta name="apple-mobile-web-app-title" content="배관Pro">
 <meta name="theme-color" content="#080e1a">
 <meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./pipe-manifest.json">
+<link rel="apple-touch-icon" href="./pipe-icon-192.png">
+<link rel="icon" href="./pipe-icon-192.png">
 <style>
-  /* 표 고정 레이아웃 */
   :root{
     --bg:#080e1a; --bg2:#0c1424;
     --panel:#101a2e; --card:#152238; --card2:#1a2a44; --card3:#0d1728;
@@ -44,23 +46,32 @@
     backdrop-filter:saturate(150%) blur(14px);
     -webkit-backdrop-filter:saturate(150%) blur(14px);
     border-bottom:1px solid rgba(38,56,90,.8);
-    padding:10px 14px 9px;
+    padding:10px 12px 9px;
   }
-  .hrow{display:flex; align-items:center; gap:10px; max-width:640px; margin:0 auto;}
+  .hrow{display:flex; align-items:center; gap:9px; max-width:640px; margin:0 auto;}
   .logo{
     width:34px;height:34px;border-radius:10px;flex:0 0 auto;
     background:linear-gradient(160deg,#2b6fd6,#123a75);
     display:flex;align-items:center;justify-content:center;font-size:17px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.4);
   }
-  h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.2px;}
-  .sub{font-size:11px;color:var(--muted2);margin-top:1px;letter-spacing:.2px;}
-  .spacer{flex:1;}
+  h1{font-size:15.5px;margin:0;font-weight:700;letter-spacing:-.2px;white-space:nowrap;}
+  .sub{font-size:10.5px;color:var(--muted2);margin-top:1px;letter-spacing:.1px;white-space:nowrap;}
+  .spacer{flex:1;min-width:4px;}
   .sizebadge{
     font-size:12px;font-weight:700;color:var(--blue-l);
     background:rgba(77,155,255,.12);border:1px solid rgba(77,155,255,.35);
-    padding:6px 10px;border-radius:999px;white-space:nowrap;
+    padding:6px 9px;border-radius:999px;white-space:nowrap;
   }
+  .offbadge{
+    display:flex;align-items:center;gap:4px;
+    font-size:10px;font-weight:800;letter-spacing:-.2px;
+    padding:5px 7px;border-radius:999px;white-space:nowrap;
+    color:#7ef0bd;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.32);
+  }
+  .offbadge i{width:6px;height:6px;border-radius:50%;background:#3ddc97;box-shadow:0 0 6px #3ddc97;flex:0 0 auto;}
+  .offbadge.waiting{color:#ffc79a;background:rgba(255,149,64,.1);border-color:rgba(255,149,64,.35);}
+  .offbadge.waiting i{background:#ff9540;box-shadow:none;}
 
   main{padding:12px 12px 6px; max-width:640px; margin:0 auto;}
   .tab{display:none;}
@@ -79,13 +90,14 @@
   .ctitle{
     display:flex;align-items:center;gap:7px;
     font-size:12px;font-weight:700;color:var(--muted);
-    letter-spacing:.4px;text-transform:none;margin:0 0 10px;
+    letter-spacing:.4px;margin:0 0 10px;
   }
-  .ctitle .dot{width:6px;height:6px;border-radius:2px;background:var(--blue);}
+  .ctitle .dot{width:6px;height:6px;border-radius:2px;background:var(--blue);flex:0 0 auto;}
   .ctitle .dot.o{background:var(--orange);}
-  .ctitle .r{margin-left:auto;font-weight:600;color:var(--muted2);font-size:11px;letter-spacing:0;}
+  .ctitle .dot.g{background:var(--green);}
+  .ctitle .r{margin-left:auto;font-weight:600;color:var(--muted2);font-size:11px;letter-spacing:0;white-space:nowrap;}
 
-  /* ── 각도 칩 ───────────────────────────────── */
+  /* ── 칩 ────────────────────────────────────── */
   .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
   .chip{
     min-height:52px;border-radius:12px;
@@ -106,10 +118,8 @@
   /* ── 입력 ──────────────────────────────────── */
   .fields{display:grid;gap:9px;}
   .field{display:flex;align-items:center;gap:10px;}
-  .field label{
-    width:78px;flex:0 0 auto;font-size:14px;color:var(--muted);font-weight:600;
-  }
-  .field .inwrap{position:relative;flex:1;}
+  .field label{width:78px;flex:0 0 auto;font-size:14px;color:var(--muted);font-weight:600;}
+  .field .inwrap{position:relative;flex:1;min-width:0;}
   .field input[type=number]{
     width:100%;height:52px;
     background:var(--card3);border:1px solid var(--line);border-radius:12px;
@@ -120,26 +130,41 @@
   .field input[type=number]::-webkit-outer-spin-button,
   .field input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
   .field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(77,155,255,.16);}
-  .field input:disabled{opacity:.4;}
+  .field input:disabled{opacity:.45;}
   .unit{
     position:absolute;right:12px;top:50%;transform:translateY(-50%);
     font-size:12px;color:var(--muted2);font-weight:700;pointer-events:none;
   }
   .field.hl input{color:var(--orange-l);border-color:rgba(255,149,64,.45);}
+  .field.hl label{color:var(--orange-l);}
+  .selwrap{position:relative;flex:1;min-width:0;}
+  select.selin{
+    width:100%;height:52px;background:var(--card3);border:1px solid var(--line);
+    border-radius:12px;padding:0 30px 0 12px;font-size:17px;font-weight:700;
+    text-align:right;appearance:none;-webkit-appearance:none;color:#fff;outline:none;
+  }
+  select.selin:focus{border-color:var(--blue);}
+  #mSize{font-size:14.5px;padding-left:10px;}
+  .selwrap:after{
+    content:"▾";position:absolute;right:11px;top:50%;transform:translateY(-50%);
+    font-size:11px;color:var(--muted2);pointer-events:none;
+  }
   .hint{font-size:11.5px;color:var(--muted2);margin:9px 0 0;line-height:1.5;}
   .hint b{color:var(--muted);}
+  .hint.warn{color:#ffb3ba;}
 
   /* ── 결과 ──────────────────────────────────── */
   .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
   .tile{
     background:var(--card3);border:1px solid var(--line);border-radius:13px;
-    padding:10px 10px 11px;text-align:center;
+    padding:10px 8px 11px;text-align:center;min-width:0;
   }
-  .tile .k{font-size:11px;color:var(--muted2);font-weight:700;letter-spacing:.3px;}
-  .tile .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;letter-spacing:-.5px;}
+  .tile .k{font-size:10.5px;color:var(--muted2);font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+  .tile .v{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;letter-spacing:-.5px;line-height:1.15;}
   .tile .u{font-size:10px;color:var(--muted2);font-weight:600;}
   .tile.blue .v{color:var(--blue-l);}
   .tile.orange .v{color:var(--orange);}
+  .tile.green .v{color:var(--green);}
 
   .bigres{
     margin-top:10px;border-radius:14px;padding:13px 14px;
@@ -153,6 +178,8 @@
   .bigres .f{font-size:11.5px;color:#c9d8ee;margin-top:5px;font-variant-numeric:tabular-nums;}
   .bigres.warn{background:linear-gradient(150deg,rgba(255,107,120,.18),rgba(255,107,120,.05));border-color:rgba(255,107,120,.5);}
   .bigres.warn .k,.bigres.warn .u{color:#ffb3ba;}
+  .bigres.blue{background:linear-gradient(150deg,rgba(77,155,255,.18),rgba(77,155,255,.05));border-color:rgba(77,155,255,.45);}
+  .bigres.blue .k,.bigres.blue .u{color:var(--blue-l);}
 
   .btn{
     min-height:50px;border-radius:12px;font-size:15px;font-weight:700;
@@ -169,7 +196,10 @@
     background:radial-gradient(120% 120% at 50% 0%,#14243c,#0b1424 70%);
     border:1px solid var(--line);border-radius:14px;overflow:hidden;
   }
-  svg#diag{display:block;width:100%;height:auto;aspect-ratio:340/210;}
+  svg#diag,svg#diag3d,svg#diagM{display:block;width:100%;height:auto;}
+  svg#diag{aspect-ratio:340/210;}
+  svg#diag3d{aspect-ratio:340/232;}
+  svg#diagM{aspect-ratio:340/210;}
 
   /* ── 표 ───────────────────────────────────── */
   .search{
@@ -177,16 +207,11 @@
     background:var(--card3);border:1px solid var(--line);border-radius:12px;
     padding:0 12px;height:48px;margin-bottom:10px;
   }
-  .search input{
-    flex:1;background:none;border:0;outline:none;height:100%;
-    font-size:16px;color:#fff;
-  }
+  .search input{flex:1;background:none;border:0;outline:none;height:100%;font-size:16px;color:#fff;min-width:0;}
   .search input::placeholder{color:var(--muted2);}
   .search .ico{font-size:15px;opacity:.55;}
 
-  .tablewrap{
-    border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card3);
-  }
+  .tablewrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card3);}
   .scroll{max-height:min(58vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;}
   table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed;}
   .tablewrap .scroll{padding-right:10px;scrollbar-width:thin;scrollbar-color:#33507f #0b1424;}
@@ -197,13 +222,11 @@
     position:sticky;top:0;z-index:2;
     background:#122039;color:var(--muted);
     font-size:10.5px;font-weight:700;letter-spacing:.2px;
-    padding:9px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    padding:9px 4px;text-align:right;border-bottom:1px solid var(--line);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   thead th:first-child{text-align:left;padding-left:10px;}
-  tbody td{
-    padding:11px 4px;text-align:right;border-bottom:1px solid rgba(38,56,90,.55);overflow:hidden;
-    white-space:nowrap;
-  }
+  tbody td{padding:11px 4px;text-align:right;border-bottom:1px solid rgba(38,56,90,.55);overflow:hidden;white-space:nowrap;}
   tbody td:first-child{text-align:left;padding-left:10px;font-weight:800;color:#fff;}
   tbody td .b{display:block;font-size:10.5px;color:var(--muted2);font-weight:600;}
   tbody tr:last-child td{border-bottom:0;}
@@ -214,15 +237,28 @@
   td.blue{color:var(--blue-l);}
   .empty{padding:26px 12px;text-align:center;color:var(--muted2);font-size:13px;}
 
+  /* ── 마킹표 ────────────────────────────────── */
+  .marktb{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed;font-variant-numeric:tabular-nums;}
+  .marktb th{font-size:10px;color:var(--muted2);font-weight:700;padding:0 4px 6px;text-align:right;}
+  .marktb th:first-child{text-align:left;padding-left:6px;}
+  .marktb td{padding:8px 4px;text-align:right;border-top:1px solid rgba(38,56,90,.6);}
+  .marktb td:first-child{text-align:left;padding-left:6px;font-weight:800;color:#fff;}
+  .marktb td.plus{color:var(--orange);font-weight:800;}
+  .marktb td.minus{color:var(--blue-l);font-weight:800;}
+  .marktb td.zero{color:var(--muted2);font-weight:700;}
+  .marktb .lab{font-size:9.5px;color:var(--muted2);font-weight:600;display:block;}
+
   /* ── 세그먼트 ──────────────────────────────── */
   .seg{
     display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;
     background:var(--card3);border:1px solid var(--line);border-radius:13px;margin-bottom:10px;
   }
-  .seg button{
-    min-height:44px;border-radius:10px;font-size:14.5px;font-weight:700;color:var(--muted);
-  }
+  .seg button{min-height:44px;border-radius:10px;font-size:14.5px;font-weight:700;color:var(--muted);}
   .seg button.sel{background:linear-gradient(180deg,#2a6fd0,#17458f);color:#fff;box-shadow:0 2px 10px rgba(29,108,224,.35);}
+  .seg.seg3{grid-template-columns:repeat(3,1fr);}
+  .seg.seg3 button{font-size:13px;letter-spacing:-.4px;min-height:43px;padding:0 2px;}
+  .pane{display:none;}
+  .pane.on{display:block;animation:fin .18s ease-out;}
 
   /* ── 변환기 ───────────────────────────────── */
   .convbig{
@@ -266,7 +302,7 @@
     padding-right:env(safe-area-inset-right);
   }
   nav button{
-    padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    position:relative;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;
     color:var(--muted2);font-size:11px;font-weight:700;letter-spacing:-.2px;
     min-height:58px;justify-content:center;
   }
@@ -276,7 +312,6 @@
   nav button.sel::after{
     content:"";position:absolute;top:0;width:34px;height:2.5px;border-radius:0 0 3px 3px;background:var(--blue);
   }
-  nav button{position:relative;}
 
   /* ── 토스트 ───────────────────────────────── */
   #toast{
@@ -286,19 +321,21 @@
     color:#fff;font-size:13.5px;font-weight:700;
     padding:11px 18px;border-radius:999px;
     opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
-    z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;
+    z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;max-width:92vw;
+    overflow:hidden;text-overflow:ellipsis;
   }
   #toast.on{opacity:1;transform:translate(-50%,0);}
 
   .note{font-size:11px;color:var(--muted2);line-height:1.55;padding:2px 4px 8px;text-align:center;}
-  .legend{display:flex;gap:12px;justify-content:center;font-size:11px;color:var(--muted2);padding:7px 0 2px;}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:11px;color:var(--muted2);padding:7px 0 2px;}
   .legend span{display:flex;align-items:center;gap:4px;}
   .legend i{width:8px;height:8px;border-radius:2px;display:inline-block;}
   .mini{font-size:11.5px;color:var(--muted2);font-variant-numeric:tabular-nums;}
   .kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px dashed rgba(38,56,90,.7);}
   .kv:last-child{border-bottom:0;}
-  .kv .k{color:var(--muted);}
-  .kv .v{font-weight:700;font-variant-numeric:tabular-nums;}
+  .kv .k{color:var(--muted);white-space:nowrap;}
+  .kv .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;}
+  .kv .v .s{font-size:11px;color:var(--muted2);font-weight:600;}
 </style>
 </head>
 <body>
@@ -307,127 +344,319 @@
   <div class="hrow">
     <div class="logo">🔧</div>
     <div>
-      <h1>배관 계산기</h1>
-      <div class="sub">오프셋 · 절단 · 규격 조견표</div>
+      <h1>배관 Pro</h1>
+      <div class="sub">오프셋·롤링·마이터·규격</div>
     </div>
     <div class="spacer"></div>
+    <div class="offbadge waiting" id="offBadge" title="오프라인 저장 상태"><i></i><span id="offTxt">확인 중</span></div>
     <div class="sizebadge" id="hdrSize">100A</div>
   </div>
 </header>
 
 <main>
 
-  <!-- ══════════ ① 오프셋 & 절단길이 ══════════ -->
+  <!-- ══════════ ① 오프셋 / 롤링 / 마이터 ══════════ -->
   <section class="tab on" id="tab-offset">
 
-    <div class="card">
-      <div class="ctitle"><span class="dot"></span>각도 선택<span class="r">엘보/벤딩 각</span></div>
-      <div class="chips" id="angleChips">
-        <button class="chip" data-a="22.5">22.5°</button>
-        <button class="chip" data-a="30">30°</button>
-        <button class="chip sel" data-a="45">45°</button>
-        <button class="chip" data-a="60">60°</button>
-        <button class="chip" data-a="90">90°</button>
-        <button class="chip" data-a="custom">직접입력</button>
-      </div>
-      <div class="fields" style="margin-top:9px">
-        <div class="field">
-          <label for="inAngle">각도(°)</label>
-          <div class="inwrap">
-            <input type="number" id="inAngle" inputmode="decimal" step="0.1" min="1" max="89.9" value="45">
-            <span class="unit">deg</span>
+    <div class="seg seg3" id="segOff">
+      <button class="sel" data-m="simple">단순 오프셋</button>
+      <button data-m="roll">롤링 3D</button>
+      <button data-m="miter">마이터 컷</button>
+    </div>
+
+    <!-- ───────── 단순 오프셋 ───────── -->
+    <div class="pane on" id="pane-simple">
+
+      <div class="card">
+        <div class="ctitle"><span class="dot"></span>각도 선택<span class="r">엘보/벤딩 각</span></div>
+        <div class="chips" id="angleChips">
+          <button class="chip" data-a="22.5">22.5°</button>
+          <button class="chip" data-a="30">30°</button>
+          <button class="chip sel" data-a="45">45°</button>
+          <button class="chip" data-a="60">60°</button>
+          <button class="chip" data-a="90">90°</button>
+          <button class="chip" data-a="custom">직접입력</button>
+        </div>
+        <div class="fields" style="margin-top:9px">
+          <div class="field">
+            <label for="inAngle">각도(°)</label>
+            <div class="inwrap">
+              <input type="number" id="inAngle" inputmode="decimal" step="0.1" min="1" max="89.9" value="45">
+              <span class="unit">deg</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="ctitle"><span class="dot"></span>치수 입력<span class="r">하나만 넣으면 나머지 자동</span></div>
-      <div class="fields">
-        <div class="field hl">
-          <label for="inSet">Set 편차</label>
-          <div class="inwrap"><input type="number" id="inSet" inputmode="decimal" step="1" min="0" value="300"><span class="unit">mm</span></div>
-        </div>
-        <div class="field">
-          <label for="inRun">Run 가로</label>
-          <div class="inwrap"><input type="number" id="inRun" inputmode="decimal" step="1" min="0" value="300"><span class="unit">mm</span></div>
-        </div>
-        <div class="field">
-          <label for="inTravel">Travel</label>
-          <div class="inwrap"><input type="number" id="inTravel" inputmode="decimal" step="1" min="0" value="424.3"><span class="unit">mm</span></div>
-        </div>
-      </div>
-      <p class="hint" id="formulaHint">Set = Travel × sin θ ・ Run = Travel × cos θ</p>
-    </div>
-
-    <div class="card tight">
-      <div class="ctitle"><span class="dot o"></span>도면<span class="r" id="diagMode">오프셋 45°</span></div>
-      <div class="diagwrap">
-        <svg id="diag" viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg" aria-label="배관 오프셋 도면"></svg>
-      </div>
-      <div class="legend">
-        <span><i style="background:#ff9540"></i>Set</span>
-        <span><i style="background:#4d9bff"></i>Run</span>
-        <span><i style="background:#3ddc97"></i>Travel</span>
-        <span><i style="background:#ff6b78"></i>엘보 중심</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="ctitle"><span class="dot"></span>결과<span class="r">mm</span></div>
-      <div class="tiles">
-        <div class="tile orange"><div class="k">TRAVEL 사선</div><div class="v" id="rTravel">424.3</div><div class="u">mm</div></div>
-        <div class="tile blue"><div class="k">RUN 가로</div><div class="v" id="rRun">300</div><div class="u">mm</div></div>
-        <div class="tile"><div class="k">SET 편차</div><div class="v" id="rSet">300</div><div class="u">mm</div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="ctitle"><span class="dot o"></span>엘보 Take-out · 절단길이<span class="r" id="elbowRef"></span></div>
-      <div class="fields">
-        <div class="field">
-          <label for="selSize">관경</label>
-          <div class="inwrap">
-            <select id="selSize" style="width:100%;height:52px;background:var(--card3);border:1px solid var(--line);border-radius:12px;padding:0 28px 0 12px;font-size:18px;font-weight:700;text-align:right;appearance:none;-webkit-appearance:none;"></select>
-            <span class="unit" style="right:8px">▾</span>
+      <div class="card">
+        <div class="ctitle"><span class="dot"></span>치수 입력<span class="r">하나만 넣으면 나머지 자동</span></div>
+        <div class="fields">
+          <div class="field hl">
+            <label for="inSet">Set 편차</label>
+            <div class="inwrap"><input type="number" id="inSet" inputmode="decimal" step="1" min="0" value="300"><span class="unit">mm</span></div>
+          </div>
+          <div class="field">
+            <label for="inRun">Run 가로</label>
+            <div class="inwrap"><input type="number" id="inRun" inputmode="decimal" step="1" min="0" value="300"><span class="unit">mm</span></div>
+          </div>
+          <div class="field">
+            <label for="inTravel">Travel</label>
+            <div class="inwrap"><input type="number" id="inTravel" inputmode="decimal" step="1" min="0" value="424.3"><span class="unit">mm</span></div>
           </div>
         </div>
-        <div class="field">
-          <label for="selElbow">엘보</label>
-          <div class="inwrap">
-            <select id="selElbow" style="width:100%;height:52px;background:var(--card3);border:1px solid var(--line);border-radius:12px;padding:0 28px 0 12px;font-size:17px;font-weight:700;text-align:right;appearance:none;-webkit-appearance:none;"></select>
-            <span class="unit" style="right:8px">▾</span>
-          </div>
-        </div>
-        <div class="field" id="rField" style="display:none">
-          <label for="inR">굽힘 R</label>
-          <div class="inwrap"><input type="number" id="inR" inputmode="decimal" step="0.1" min="0" value="152"><span class="unit">mm</span></div>
-        </div>
-        <div class="field">
-          <label for="inGap">용접 갭</label>
-          <div class="inwrap"><input type="number" id="inGap" inputmode="decimal" step="0.5" min="0" value="0"><span class="unit">mm</span></div>
-        </div>
-      </div>
-      <div class="chips" style="margin-top:9px;grid-template-columns:repeat(4,1fr)">
-        <button class="chip sm sel" data-gap="0">0</button>
-        <button class="chip sm" data-gap="2">2mm</button>
-        <button class="chip sm" data-gap="3">3mm</button>
-        <button class="chip sm" data-gap="5">5mm</button>
+        <p class="hint" id="formulaHint">Set = Travel × sin θ ・ Run = Travel × cos θ</p>
       </div>
 
-      <div class="bigres" id="cutBox">
-        <div class="k">절단길이 CUT LENGTH</div>
-        <div class="row"><div class="v" id="rCut">362.5</div><div class="u">mm</div></div>
-        <div class="f" id="cutFormula">424.3 − (31.6 × 2) − (0 × 2)</div>
+      <div class="card tight">
+        <div class="ctitle"><span class="dot o"></span>도면<span class="r" id="diagMode">오프셋 45°</span></div>
+        <div class="diagwrap">
+          <svg id="diag" viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg" aria-label="배관 오프셋 도면"></svg>
+        </div>
+        <div class="legend">
+          <span><i style="background:#ff9540"></i>Set</span>
+          <span><i style="background:#4d9bff"></i>Run</span>
+          <span><i style="background:#3ddc97"></i>Travel</span>
+          <span><i style="background:#ff6b78"></i>엘보 중심</span>
+        </div>
       </div>
-      <p class="hint" id="toHint">Take-out = tan(θ/2) × R ・ 45° = 0.4142 R</p>
-      <div class="row2">
-        <button class="btn" id="btnCopy">📋 계산 복사</button>
-        <button class="btn ghost" id="btnReset">↺ 초기화</button>
+
+      <div class="card">
+        <div class="ctitle"><span class="dot"></span>결과<span class="r">mm</span></div>
+        <div class="tiles">
+          <div class="tile orange"><div class="k">TRAVEL 사선</div><div class="v" id="rTravel">424.3</div><div class="u">mm</div></div>
+          <div class="tile blue"><div class="k">RUN 가로</div><div class="v" id="rRun">300</div><div class="u">mm</div></div>
+          <div class="tile"><div class="k">SET 편차</div><div class="v" id="rSet">300</div><div class="u">mm</div></div>
+        </div>
       </div>
     </div>
 
-    <p class="note">규격: JIS B 2312 엘보 중심값 기준 · KS 동일<br>발주·절단 전 제조사 도면·성적서로 최종 확인</p>
+    <!-- ───────── 롤링 오프셋 3D ───────── -->
+    <div class="pane" id="pane-roll">
+
+      <div class="card">
+        <div class="ctitle"><span class="dot g"></span>3D 편차 입력<span class="r">Roll·Set·Run</span></div>
+        <div class="fields">
+          <div class="field hl">
+            <label for="rRoll">Roll 좌우</label>
+            <div class="inwrap"><input type="number" id="rRoll" inputmode="decimal" step="1" min="0" value="200"><span class="unit">mm</span></div>
+          </div>
+          <div class="field hl">
+            <label for="rSet">Set 상하</label>
+            <div class="inwrap"><input type="number" id="rSet" inputmode="decimal" step="1" min="0" value="150"><span class="unit">mm</span></div>
+          </div>
+          <div class="field">
+            <label for="rRun">Run 진행</label>
+            <div class="inwrap"><input type="number" id="rRun" inputmode="decimal" step="1" min="0" value="300"><span class="unit">mm</span></div>
+          </div>
+        </div>
+        <div class="seg" id="rollModeChips" style="margin-top:10px;margin-bottom:9px">
+          <button class="sel" data-rm="angle">각도로 계산</button>
+          <button data-rm="run">Run으로 계산</button>
+        </div>
+        <div id="rollAngleBlock">
+          <div class="chips" id="rollAngleChips" style="grid-template-columns:repeat(5,1fr);gap:6px">
+            <button class="chip sm" data-ra="22.5">22.5°</button>
+            <button class="chip sm" data-ra="30">30°</button>
+            <button class="chip sm sel" data-ra="45">45°</button>
+            <button class="chip sm" data-ra="60">60°</button>
+            <button class="chip sm" data-ra="custom">직접</button>
+          </div>
+        </div>
+        <div class="fields" style="margin-top:9px">
+          <div class="field" id="rollAngleField">
+            <label for="inRollAngle">각도(°)</label>
+            <div class="inwrap"><input type="number" id="inRollAngle" inputmode="decimal" step="0.5" min="5" max="89" value="45"><span class="unit">deg</span></div>
+          </div>
+          <div class="field">
+            <label for="inRollRun">Run(자동)</label>
+            <div class="inwrap"><input type="number" id="inRollRun" inputmode="decimal" step="1" min="0" value="350"><span class="unit">mm</span></div>
+          </div>
+        </div>
+        <p class="hint" id="rollHint">실제편차 = √(Roll²+Set²) ・ Travel = √(실제편차²+Run²)</p>
+      </div>
+
+      <div class="card tight">
+        <div class="ctitle"><span class="dot g"></span>3D 입체 도면<span class="r" id="rollDiagMode">입체 와이어</span></div>
+        <div class="diagwrap">
+          <svg id="diag3d" viewBox="0 0 340 232" xmlns="http://www.w3.org/2000/svg" aria-label="롤링 오프셋 3D 도면"></svg>
+        </div>
+        <div class="legend">
+          <span><i style="background:#ff9540"></i>Roll / Set</span>
+          <span><i style="background:#4d9bff"></i>Run</span>
+          <span><i style="background:#3ddc97"></i>Travel</span>
+          <span><i style="background:#8ec2ff"></i>실제편차</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><span class="dot"></span>결과<span class="r">mm</span></div>
+        <div class="tiles">
+          <div class="tile orange"><div class="k">실제편차</div><div class="v" id="r3True">250</div><div class="u">mm</div></div>
+          <div class="tile green"><div class="k">TRAVEL</div><div class="v" id="r3Travel">430.1</div><div class="u">mm</div></div>
+          <div class="tile blue"><div class="k">RUN</div><div class="v" id="r3Run">350</div><div class="u">mm</div></div>
+        </div>
+        <div class="tiles" style="margin-top:8px;grid-template-columns:1fr 1fr">
+          <div class="tile"><div class="k">편차각 (Set/Roll)</div><div class="v" id="r3RollAng">36.9°</div><div class="u">수평면</div></div>
+          <div class="tile"><div class="k">Travel 각도</div><div class="v" id="r3Ang">45°</div><div class="u">배관 기준</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────── 마이터 컷 ───────── -->
+    <div class="pane" id="pane-miter">
+
+      <div class="card">
+        <div class="ctitle"><span class="dot o"></span>파이프 조건<span class="r">OD · R</span></div>
+        <div class="fields">
+          <div class="field">
+            <label for="mSize">관경</label>
+            <div class="selwrap"><select class="selin" id="mSize"></select></div>
+          </div>
+          <div class="field" id="mOdField">
+            <label for="mOd">외경 OD</label>
+            <div class="inwrap"><input type="number" id="mOd" inputmode="decimal" step="0.1" min="1" value="114.3"><span class="unit">mm</span></div>
+          </div>
+        </div>
+        <div class="ctitle" style="margin:11px 0 7px"><span class="dot"></span>곡률 반경 R<span class="r" id="mRShow">1.5 D</span></div>
+        <div class="chips" id="mRChips" style="grid-template-columns:repeat(4,1fr);gap:6px">
+          <button class="chip sm sel" data-r="1.5">1.5D</button>
+          <button class="chip sm" data-r="2">2D</button>
+          <button class="chip sm" data-r="3">3D</button>
+          <button class="chip sm" data-r="custom">직접</button>
+        </div>
+        <div class="field" id="mRField" style="display:none;margin-top:9px">
+          <label for="mRIn">R</label>
+          <div class="inwrap"><input type="number" id="mRIn" inputmode="decimal" step="1" min="1" value="171.5"><span class="unit">mm</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><span class="dot"></span>총 꺾임 각도<span class="r">파이프가 도는 각</span></div>
+        <div class="chips" id="mAngleChips" style="grid-template-columns:repeat(4,1fr);gap:6px">
+          <button class="chip sm" data-ma="45">45°</button>
+          <button class="chip sm" data-ma="60">60°</button>
+          <button class="chip sm sel" data-ma="90">90°</button>
+          <button class="chip sm" data-ma="custom">직접</button>
+        </div>
+        <div class="field" style="margin-top:9px">
+          <label for="inMAngle">각도(°)</label>
+          <div class="inwrap"><input type="number" id="inMAngle" inputmode="decimal" step="1" min="5" max="170" value="90"><span class="unit">deg</span></div>
+        </div>
+
+        <div class="ctitle" style="margin:12px 0 7px"><span class="dot o"></span>용접선(컷) 수<span class="r" id="mCutShow">3조각</span></div>
+        <div class="chips" id="mCutChips" style="grid-template-columns:repeat(4,1fr);gap:6px">
+          <button class="chip sm" data-mc="1">1컷</button>
+          <button class="chip sm sel" data-mc="2">2컷</button>
+          <button class="chip sm" data-mc="3">3컷</button>
+          <button class="chip sm" data-mc="4">4컷</button>
+        </div>
+        <p class="hint" id="mCutHint">컷 2회 → 조각 3개 · 이음부당 <b>45°</b>씩 꺾임</p>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><span class="dot o"></span>계산 결과<span class="r" id="mTotShow">90° / 2컷</span></div>
+        <div class="bigres blue" id="mCutBox">
+          <div class="k">1컷 절단 각도 (정사각 기준)</div>
+          <div class="row"><div class="v" id="mCutAngle">22.5</div><div class="u">°</div></div>
+          <div class="f" id="mCutFormula">총 90° ÷ (2 × 컷 2회)</div>
+        </div>
+        <div class="tiles" style="margin-top:9px">
+          <div class="tile"><div class="k">이음부당 꺾임</div><div class="v" id="mJoint">45°</div><div class="u">2 × 컷각</div></div>
+          <div class="tile blue"><div class="k">조각 수</div><div class="v" id="mPieces">3</div><div class="u">컷 + 1</div></div>
+          <div class="tile orange"><div class="k">1컷 오프셋</div><div class="v" id="mOff">23.7</div><div class="u">± mm</div></div>
+        </div>
+      </div>
+
+      <div class="card tight">
+        <div class="ctitle"><span class="dot"></span>조각 길이<span class="r">중심선 기준</span></div>
+        <div class="kv"><span class="k">중간 조각 L1</span><span class="v" id="kvL1">142.1<span class="s"> mm</span></span></div>
+        <div class="kv"><span class="k">끝 조각 L2</span><span class="v" id="kvL2">71.1<span class="s"> mm</span></span></div>
+        <div class="kv"><span class="k">중간 조각 Back (바깥)</span><span class="v" id="kvBack">189.5<span class="s"> mm</span></span></div>
+        <div class="kv"><span class="k">중간 조각 Throat (안쪽)</span><span class="v" id="kvThroat">94.7<span class="s"> mm</span></span></div>
+        <div class="kv"><span class="k">총 소요 배관 (중심선)</span><span class="v" id="kvTotal">284.2<span class="s"> mm</span></span></div>
+        <div class="kv"><span class="k">곡률 반경 R / OD</span><span class="v" id="kvR">171.5 / 114.3</span></div>
+        <p class="hint" id="mWarn">컷 각도가 22.5°를 넘으면 다중 마이터(ASME B31.3 §304.2.3) 적용 조건을 확인하세요.</p>
+      </div>
+
+      <div class="card tight">
+        <div class="ctitle"><span class="dot g"></span>8등분 마킹<span class="r">바깥 0° 기준</span></div>
+        <div class="marktb" id="markTable"></div>
+        <p class="hint">컷백 = (OD ÷ 2) × tan(컷각) × cos φ ・ 둘레 위치 = π × OD × φ ÷ 360<br>
+        0°를 등(Back)에 잡고 둘레를 따라 45°씩 돌며 마킹하면 됩니다.</p>
+      </div>
+
+      <div class="card tight">
+        <div class="ctitle"><span class="dot o"></span>측면 도면<span class="r" id="mDiagMode">90° · 3조각</span></div>
+        <div class="diagwrap">
+          <svg id="diagM" viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg" aria-label="마이터 컷 측면 도면"></svg>
+        </div>
+        <div class="legend">
+          <span><i style="background:#5aa0ff"></i>파이프</span>
+          <span><i style="background:#ff9540"></i>컷·용접선</span>
+          <span><i style="background:#3ddc97"></i>기준 원 R</span>
+        </div>
+        <div class="row2">
+          <button class="btn" id="btnCopyM">📋 계산 복사</button>
+          <button class="btn ghost" id="btnResetM">↺ 초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────── 공용 : 관경·엘보·절단길이 (단순/롤링) ───────── -->
+    <div id="cutShared">
+      <div class="card">
+        <div class="ctitle"><span class="dot"></span>관경 빠른 선택<span class="r" id="cutTitleSub">45°</span></div>
+        <div class="chips" id="sizeChips" style="grid-template-columns:repeat(3,1fr);gap:6px">
+          <button class="chip sm" data-sz="25">25A</button>
+          <button class="chip sm" data-sz="50">50A</button>
+          <button class="chip sm" data-sz="80">80A</button>
+          <button class="chip sm sel" data-sz="100">100A</button>
+          <button class="chip sm" data-sz="150">150A</button>
+          <button class="chip sm" data-sz="200">200A</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><span class="dot o"></span>엘보 Take-out · 절단길이<span class="r" id="elbowRef"></span></div>
+        <div class="fields">
+          <div class="field">
+            <label for="selSize">관경</label>
+            <div class="selwrap"><select class="selin" id="selSize"></select></div>
+          </div>
+          <div class="field">
+            <label for="selElbow">엘보</label>
+            <div class="selwrap"><select class="selin" id="selElbow"></select></div>
+          </div>
+          <div class="field" id="rField" style="display:none">
+            <label for="inR">굽힘 R</label>
+            <div class="inwrap"><input type="number" id="inR" inputmode="decimal" step="0.1" min="0" value="152"><span class="unit">mm</span></div>
+          </div>
+          <div class="field">
+            <label for="inGap">용접 갭</label>
+            <div class="inwrap"><input type="number" id="inGap" inputmode="decimal" step="0.5" min="0" value="0"><span class="unit">mm</span></div>
+          </div>
+        </div>
+        <div class="chips" id="gapChips" style="margin-top:9px;grid-template-columns:repeat(4,1fr);gap:6px">
+          <button class="chip sm sel" data-gap="0">0</button>
+          <button class="chip sm" data-gap="2">2mm</button>
+          <button class="chip sm" data-gap="3">3mm</button>
+          <button class="chip sm" data-gap="5">5mm</button>
+        </div>
+
+        <div class="bigres" id="cutBox">
+          <div class="k">절단길이 CUT LENGTH</div>
+          <div class="row"><div class="v" id="rCut">362.5</div><div class="u">mm</div></div>
+          <div class="f" id="cutFormula">424.3 − (31.6 × 2) − (0 × 2)</div>
+        </div>
+        <p class="hint" id="toHint">Take-out = tan(θ/2) × R ・ 45° = 0.4142 R</p>
+        <div class="row2">
+          <button class="btn" id="btnCopy">📋 계산 복사</button>
+          <button class="btn ghost" id="btnReset">↺ 초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" id="offNote">규격: JIS B 2312 엘보 중심값 기준 · KS 동일<br>발주·절단 전 제조사 도면·성적서로 최종 확인</p>
   </section>
 
   <!-- ══════════ ② 호칭경 조견표 ══════════ -->
@@ -591,7 +820,7 @@ var PIPE = [
   {a:600, b:"24",   jis:609.6, ansi:609.6, e90:914.4, e90s:609.6, e45:378.7, e45s:252.5}
 ];
 
-/* JIS B2220 10K  : a, 볼트, 개수, PCD, OD */
+/* JIS B2220 10K : a, 볼트, 개수, PCD, OD */
 var FLG_JIS = [
   {a:15,  bolt:"M12", n:4,  pcd:70,  od:95},
   {a:20,  bolt:"M12", n:4,  pcd:75,  od:100},
@@ -614,7 +843,7 @@ var FLG_JIS = [
   {a:600, bolt:"M30", n:24, pcd:730, od:795}
 ];
 
-/* ASME B16.5 Class 150 : a(호칭A), inch, 볼트(인치), 개수, PCD, OD */
+/* ASME B16.5 Class 150 */
 var FLG_ANSI = [
   {a:15,  inch:"1/2",   bolt:'1/2"',   n:4,  pcd:60.3,  od:89.0,  wr:'3/4"',     wrMm:19.1},
   {a:20,  inch:"3/4",   bolt:'1/2"',   n:4,  pcd:69.9,  od:99.0,  wr:'3/4"',     wrMm:19.1},
@@ -638,7 +867,6 @@ var FLG_ANSI = [
   {a:600, inch:"24",    bolt:'1-1/4"', n:20, pcd:749.3, od:813.0, wr:'1-7/8"',   wrMm:47.6}
 ];
 
-/* 볼트 대변(AF) mm : [호칭, JIS·DIN, ISO, 고장력 F10T] */
 var BOLTS = [
   ["M8",  "13",   "13",   "—"],
   ["M10", "17",   "16",   "—"],
@@ -669,6 +897,7 @@ var INCH_BOLTS = [
    유틸
    ══════════════════════════════════════════════ */
 var $ = function(id){ return document.getElementById(id); };
+var D2R = Math.PI/180;
 
 function num(v){
   var n = parseFloat(String(v).replace(/,/g,""));
@@ -690,50 +919,50 @@ function toast(msg){
   t.textContent = msg;
   t.classList.add("on");
   clearTimeout(toast._t);
-  toast._t = setTimeout(function(){ t.classList.remove("on"); }, 1500);
+  toast._t = setTimeout(function(){ t.classList.remove("on"); }, 1600);
 }
 function pipeRow(a){
   for(var i=0;i<PIPE.length;i++){ if(PIPE[i].a === a) return PIPE[i]; }
   return null;
 }
+function sgn(n){ return (n>=0? "+" : "−") + fmt(Math.abs(n), 1); }
 
 /* ══════════════════════════════════════════════
    상태
    ══════════════════════════════════════════════ */
 var S = {
-  angle: 45,
-  set: 300,
-  run: 300,
-  travel: 424.264,
-  size: 100,
-  elbow: "LR",   /* LR | SR | R */
-  directR: 152,
-  gap: 0
+  mode: "simple",
+  angle: 45, set: 300, run: 300, travel: 424.264,
+  size: 100, elbow: "LR", directR: 152, gap: 0
 };
+var R3 = { roll: 200, set: 150, run: 350, angle: 45, src: "angle" };
+var M  = { size: 100, odMode: "auto", od: 114.3, total: 90, cuts: 2, rMode: "1.5", rCustom: 171.45 };
 
 /* ══════════════════════════════════════════════
-   ① 오프셋 계산
+   공용 : take-out
    ══════════════════════════════════════════════ */
 function tanHalf(deg){ return Math.tan(deg*Math.PI/360); }
 
 function baseR(){
   var row = pipeRow(S.size);
   if(!row) return NaN;
-  if(S.elbow === "R") return S.directR;
+  if(S.elbow === "R")  return S.directR;
   if(S.elbow === "SR") return row.e90s != null ? row.e90s : row.e90;
   return row.e90;
 }
-function takeOut(){
+function takeOutAt(deg){
   var R = baseR();
   if(!isFinite(R) || R <= 0) return NaN;
-  return R * tanHalf(S.angle);
+  return R * tanHalf(deg);
 }
-
 function isCorner(){ return S.angle >= 89.5; }
 
+/* ══════════════════════════════════════════════
+   ①-1 단순 오프셋
+   ══════════════════════════════════════════════ */
 function recompute(src){
   var deg = S.angle;
-  var rad = deg*Math.PI/180;
+  var rad = deg*D2R;
   var corner = isCorner();
 
   var inSet = $("inSet"), inRun = $("inRun"), inTravel = $("inTravel");
@@ -766,7 +995,6 @@ function recompute(src){
         S.run = t * Math.cos(rad);
       }
     } else {
-      /* 각도 변경 → 편차(Set) 기준 재계산 */
       var s2 = S.set;
       if(!(s2 > 0)) s2 = 100;
       S.set = s2;
@@ -778,41 +1006,15 @@ function recompute(src){
     if(src !== "travel") inTravel.value = fmt(S.travel, 1).replace(/,/g,"");
   }
 
-  /* 결과 타일 */
   $("rTravel").textContent = corner ? "—" : fmt(S.travel, 1);
   $("rRun").textContent    = fmt(S.run, 1);
   $("rSet").textContent    = corner ? "—" : fmt(S.set, 1);
 
-  /* 절단길이 */
-  var TO = takeOut();
-  var refLen = corner ? S.run : S.travel;
-  var cut = refLen - 2*TO - 2*S.gap;
-  var box = $("cutBox");
-
-  $("rCut").textContent = fmt(cut, 1);
-  $("cutFormula").textContent =
-    fmt(refLen,1) + " − (" + fmt(TO,1) + " × 2) − (" + fmt(S.gap,1) + " × 2)";
-  box.classList.toggle("warn", !(cut > 0));
-
-  if(cut <= 0){
-    $("cutFormula").textContent = "엘보 take-out이 길이보다 큼 — 관경·엘보·각도 확인";
-  }
-
-  /* take-out 설명 */
-  var row = pipeRow(S.size);
-  var elbName = S.elbow === "LR" ? "롱(1.5D)" : (S.elbow === "SR" ? "숏(1.0D)" : "R " + fmt(S.directR,0) + "mm");
-  $("toHint").innerHTML = "Take-out = tan(θ/2) × R = <b>" + fmt(TO,1) + "mm</b> · " +
-    S.size + "A " + elbName + " · R=" + fmt(baseR(),1) + "mm";
-  $("elbowRef").textContent = row ? ("90° 롱 " + fmt(row.e90,1) + " / 숏 " + (row.e90s!=null? fmt(row.e90s,1) : "—")) : "";
-  $("hdrSize").textContent = S.size + "A";
-
-  /* 각도 표시 */
   $("diagMode").textContent = corner ? "코너 90°" : ("오프셋 " + fmt(S.angle,1) + "°");
   $("formulaHint").innerHTML = corner
     ? "90° 코너 모드 · <b>Run</b>에 직관 길이를 넣으세요 (엘보 2개 take-out을 뺌)"
     : "Set = Travel × sin θ ・ Run = Travel × cos θ ・ Travel = Set ÷ sin θ";
 
-  /* 칩 상태 */
   var chips = document.querySelectorAll("#angleChips .chip");
   for(var i=0;i<chips.length;i++){
     var a = chips[i].getAttribute("data-a");
@@ -822,8 +1024,8 @@ function recompute(src){
   if(document.activeElement !== $("inAngle")) $("inAngle").value = fmt(S.angle, 1).replace(/,/g,"");
 
   drawDiagram();
+  applyCutCard();
 }
-
 function isPreset(a){
   var ps = [22.5, 30, 45, 60, 90];
   for(var i=0;i<ps.length;i++){ if(Math.abs(ps[i]-a) < 0.01) return true; }
@@ -831,7 +1033,499 @@ function isPreset(a){
 }
 
 /* ══════════════════════════════════════════════
-   도면
+   ①-2 롤링 오프셋 (3D)
+   ══════════════════════════════════════════════ */
+function rollTrue(){
+  var a = Math.max(R3.roll, 0), b = Math.max(R3.set, 0);
+  return Math.sqrt(a*a + b*b);
+}
+function rollRunCalc(){
+  var t = rollTrue();
+  if(R3.src === "angle"){
+    var s = Math.sin(R3.angle*D2R);
+    if(!(s > 0.01)) return 0;
+    return t / Math.tan(R3.angle*D2R);
+  }
+  return Math.max(R3.run, 0);
+}
+function rollTravelCalc(){
+  var t = rollTrue();
+  if(R3.src === "angle"){
+    var s = Math.sin(R3.angle*D2R);
+    if(!(s > 0.01)) return 0;
+    return t / s;
+  }
+  var rn = Math.max(R3.run, 0);
+  return Math.sqrt(t*t + rn*rn);
+}
+function rollAngleCalc(){
+  var t = rollTrue(), rn = rollRunCalc();
+  if(!(rn > 0)) return 90;
+  var a = Math.atan2(t, rn)/D2R;
+  return Math.min(a, 89.9);
+}
+function rollRollAng(){
+  var a = Math.max(R3.roll, 0), b = Math.max(R3.set, 0);
+  if(!(a > 0)) return 90;
+  return Math.atan2(b, a)/D2R;
+}
+
+function renderRoll(){
+  var t  = rollTrue();
+  var rn = rollRunCalc();
+  var tv = rollTravelCalc();
+  var ang = (R3.src === "angle") ? R3.angle : rollAngleCalc();
+
+  $("r3True").textContent   = fmt(t, 1);
+  $("r3Travel").textContent = fmt(tv, 1);
+  $("r3Run").textContent    = fmt(rn, 1);
+  $("r3RollAng").textContent = fmt(rollRollAng(), 1) + "°";
+  $("r3Ang").textContent    = fmt(ang, 1) + "°";
+  $("rollDiagMode").textContent = fmt(R3.roll,0) + "/" + fmt(R3.set,0) + "/" + fmt(rn,0);
+
+  /* 입력 동기화 */
+  if(document.activeElement !== $("inRollAngle")) $("inRollAngle").value = fmt(ang, 1).replace(/,/g,"");
+  var rr = $("inRollRun");
+  if(document.activeElement !== rr) rr.value = fmt(rn, 1).replace(/,/g,"");
+  if(R3.src === "angle"){
+    rr.disabled = true;
+    $("rollAngleBlock").style.display = "";
+    $("rollAngleField").style.display = "flex";
+    $("rollHint").innerHTML = "<b>각도 기준</b> · Run = 실제편차 ÷ tan θ ・ Travel = 실제편차 ÷ sin θ";
+  } else {
+    rr.disabled = false;
+    $("rollAngleBlock").style.display = "none";
+    $("rollAngleField").style.display = "none";
+    $("rollHint").innerHTML = "<b>Run 기준</b> · 각도 = atan2(실제편차, Run) ・ Travel = √(실제편차² + Run²)";
+  }
+
+  /* 칩 상태 */
+  var mc = document.querySelectorAll("#rollModeChips button");
+  for(var i=0;i<mc.length;i++) mc[i].classList.toggle("sel", mc[i].getAttribute("data-rm") === R3.src);
+  var ra = document.querySelectorAll("#rollAngleChips .chip");
+  for(var j=0;j<ra.length;j++){
+    var v = ra[j].getAttribute("data-ra");
+    var on = (v === "custom") ? !isRollPreset(R3.angle) : (parseFloat(v) === R3.angle);
+    ra[j].classList.toggle("sel", on);
+  }
+
+  drawRoll3D();
+  applyCutCard();
+}
+function isRollPreset(a){
+  var ps = [22.5, 30, 45, 60];
+  for(var i=0;i<ps.length;i++){ if(Math.abs(ps[i]-a) < 0.01) return true; }
+  return false;
+}
+
+/* ── 3D 직육면체 와이어프레임 ── */
+function drawRoll3D(){
+  var svg = $("diag3d");
+  var W = 340, H = 232;
+  var defs = '<defs>' +
+    '<marker id="a3o" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7z" fill="#ff9540"/></marker>' +
+    '<marker id="a3b" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7z" fill="#4d9bff"/></marker>' +
+    '<marker id="a3g" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7z" fill="#3ddc97"/></marker>' +
+    '</defs>';
+  var halo = ' stroke="#0b1424" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round"';
+
+  var ro = Math.max(num($("rRoll").value), 0);
+  var se = Math.max(num($("rSet").value), 0);
+  var rn = Math.max(rollRunCalc(), 0);
+
+  if(!(ro > 0 || se > 0)){
+    svg.innerHTML = defs + '<text x="170" y="118" text-anchor="middle" fill="#6d84a8" font-size="13" font-weight="700">Roll(좌우) 또는 Set(상하)를 입력하세요</text>';
+    return;
+  }
+
+  var CX = 0.62, CY = -0.34;              /* z축(깊이) 투영 벡터 */
+  var stub = Math.max(ro, se, rn, 60) * 0.34;
+  var pj = function(x,y,z){ return [x + z*CX, -y + z*CY]; };
+
+  var A  = pj(0,0,0),      B  = pj(ro,0,0),   Cc = pj(ro,se,0), D = pj(0,se,0);
+  var E  = pj(0,0,rn),     F  = pj(ro,0,rn),  G  = pj(ro,se,rn), Hh = pj(0,se,rn);
+  var In = pj(0,0,-stub),  Ou = pj(ro,se,rn+stub);
+
+  /* 좌표 맞춤 */
+  var all = [A,B,Cc,D,E,F,G,Hh,In,Ou];
+  var minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+  for(var i=0;i<all.length;i++){
+    var p=all[i];
+    if(p[0]<minx) minx=p[0]; if(p[0]>maxx) maxx=p[0];
+    if(p[1]<miny) miny=p[1]; if(p[1]>maxy) maxy=p[1];
+  }
+  var bw = Math.max(maxx-minx,1), bh = Math.max(maxy-miny,1);
+  var k = Math.min((W-2*30)/bw, (H-2*34)/bh);
+  var ox = (W-bw*k)/2 - minx*k, oy = (H-bh*k)/2 - miny*k;
+  var T = function(p){ return [p[0]*k+ox, p[1]*k+oy]; };
+  var pt = function(p){ return T(p)[0].toFixed(1) + "," + T(p)[1].toFixed(1); };
+
+  var s = defs;
+  /* 상자 12모서리 */
+  var edges = [[A,B],[B,Cc],[Cc,D],[D,A],[E,F],[F,G],[G,Hh],[Hh,E],[A,E],[B,F],[Cc,G],[D,Hh]];
+  for(var e=0;e<edges.length;e++){
+    var back = (edges[e][0] !== A && edges[e][0] !== B && edges[e][0] !== Cc && edges[e][0] !== D) ||
+               (edges[e][1] !== A && edges[e][1] !== B && edges[e][1] !== Cc && edges[e][1] !== D);
+    s += '<line x1="' + T(edges[e][0])[0].toFixed(1) + '" y1="' + T(edges[e][0])[1].toFixed(1) +
+         '" x2="' + T(edges[e][1])[0].toFixed(1) + '" y2="' + T(edges[e][1])[1].toFixed(1) +
+         '" stroke="' + (back ? "#2a4470" : "#35558a") + '" stroke-width="1.1" stroke-dasharray="4 3"/>';
+  }
+  /* 실제편차(바닥 대각) */
+  s += '<line x1="' + T(A)[0].toFixed(1) + '" y1="' + T(A)[1].toFixed(1) +
+       '" x2="' + T(Cc)[0].toFixed(1) + '" y2="' + T(Cc)[1].toFixed(1) +
+       '" stroke="#8ec2ff" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a3b)"/>';
+
+  /* 배관: 들어오는 / Travel / 나가는 */
+  var pipeD = 'M ' + pt(In) + ' L ' + pt(A) + ' L ' + pt(G) + ' L ' + pt(Ou);
+  s += '<path d="M ' + pt(In) + ' L ' + pt(A) + ' L ' + pt(G) + ' L ' + pt(Ou) + '" fill="none" stroke="#0a1a30" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>';
+  s += '<path d="M ' + pt(In) + ' L ' + pt(A) + '" fill="none" stroke="#4d9bff" stroke-width="6.5" stroke-linecap="round"/>';
+  s += '<path d="M ' + pt(G) + ' L ' + pt(Ou) + '" fill="none" stroke="#4d9bff" stroke-width="6.5" stroke-linecap="round"/>';
+  s += '<path d="M ' + pt(A) + ' L ' + pt(G) + '" fill="none" stroke="#3ddc97" stroke-width="7" stroke-linecap="round"/>';
+  s += '<circle cx="' + T(A)[0].toFixed(1) + '" cy="' + T(A)[1].toFixed(1) + '" r="5" fill="#ff9540" stroke="#0b1424" stroke-width="2"/>';
+  s += '<circle cx="' + T(G)[0].toFixed(1) + '" cy="' + T(G)[1].toFixed(1) + '" r="5" fill="#ff9540" stroke="#0b1424" stroke-width="2"/>';
+
+  /* 치수 */
+  s += dim2(T(A),T(B), "ROLL " + fmt(ro,0), "#ff9540", 0, 15, "a3o");
+  s += dim2(T(B),T(Cc), "SET " + fmt(se,0), "#ff9540", 15, 0, "a3o");
+  s += dim2(T(Cc),T(G), "RUN " + fmt(rn,0), "#4d9bff", 15, 0, "a3b");
+
+  var mA = T(A), mG = T(G), mC = T(Cc);
+  s += '<text x="' + ((mA[0]+mC[0])/2 - 8).toFixed(1) + '" y="' + ((mA[1]+mC[1])/2 + 13).toFixed(1) +
+       '" text-anchor="end" fill="#8ec2ff" font-size="11" font-weight="800"' + halo + '>편차 ' + fmt(rollTrue(),0) + '</text>';
+  s += '<text x="' + ((mA[0]+mG[0])/2 + 2).toFixed(1) + '" y="' + ((mA[1]+mG[1])/2 - 12).toFixed(1) +
+       '" text-anchor="middle" fill="#3ddc97" font-size="12" font-weight="800"' + halo + '>TRAVEL ' + fmt(rollTravelCalc(),0) + '</text>';
+
+  svg.innerHTML = s;
+}
+
+function dim2(p1,p2,label,color,dx,dy,mk){
+  var x1=p1[0]+dx, y1=p1[1]+dy, x2=p2[0]+dx, y2=p2[1]+dy;
+  var anchor = dx ? (dx > 0 ? "start" : "end") : "middle";
+  var lx = (x1+x2)/2 + (dx ? (dx>0?9:-9) : 0);
+  var ly = (y1+y2)/2 + (dy ? (dy>0?13:-5) : 4);
+  return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) +
+    '" stroke="' + color + '" stroke-width="1.1" stroke-dasharray="4 3" marker-start="url(#' + mk + ')" marker-end="url(#' + mk + ')"/>' +
+    '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" fill="' + color + '" font-size="11" font-weight="800" stroke="#0b1424" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round">' + label + '</text>';
+}
+
+/* ══════════════════════════════════════════════
+   ①-3 마이터 컷
+   L1 = 2R·tanθ (중간 조각, 중심선) · L2 = L1/2 (끝 조각)
+   1컷 오프셋 = (OD/2)·tanθ  (Back +, Throat −)
+   ══════════════════════════════════════════════ */
+function miterOD(){
+  if(M.odMode === "custom") return Math.max(M.od, 0.1);
+  var row = pipeRow(M.size);
+  return row ? row.jis : 114.3;
+}
+function miterR(){
+  var od = miterOD();
+  if(M.rMode === "1.5") return 1.5*od;
+  if(M.rMode === "2")   return 2*od;
+  if(M.rMode === "3")   return 3*od;
+  return Math.max(M.rCustom, 0.1);
+}
+function miterCalc(){
+  var od = miterOD(), R = miterR(), D = M.total, N = M.cuts;
+  var th = D/(2*N);
+  var t  = Math.tan(th*D2R);
+  var L1 = 2*R*t, L2 = L1/2;
+  var off = (od/2)*t;
+  return {
+    od:od, R:R, D:D, N:N, th:th, off:off,
+    L1:L1, L2:L2,
+    backM:L1 + 2*off, throatM:L1 - 2*off,
+    backE:L2 + off,   throatE:L2 - off,
+    joint:D/N,
+    total: N*L1
+  };
+}
+
+function renderMiter(){
+  var c = miterCalc();
+
+  $("mSize").value = (M.odMode === "custom") ? "custom" : String(M.size);
+  $("mOdField").style.display = (M.odMode === "custom") ? "flex" : "none";
+  if(document.activeElement !== $("mOd")) $("mOd").value = fmt(c.od, 1).replace(/,/g,"");
+
+  $("mRField").style.display = (M.rMode === "custom") ? "flex" : "none";
+  if(M.rMode !== "custom") M.rCustom = miterR();
+  if(document.activeElement !== $("mRIn")) $("mRIn").value = fmt(miterR(), 1).replace(/,/g,"");
+  $("mRShow").textContent = (M.rMode === "custom") ? ("R " + fmt(miterR(),1) + "mm") : (M.rMode + " D");
+
+  if(document.activeElement !== $("inMAngle")) $("inMAngle").value = fmt(M.total, 1).replace(/,/g,"");
+
+  var ac = document.querySelectorAll("#mAngleChips .chip");
+  for(var i=0;i<ac.length;i++){
+    var v = ac[i].getAttribute("data-ma");
+    var on = (v === "custom") ? (-1 === [45,60,90].indexOf(M.total)) : (parseFloat(v) === M.total);
+    ac[i].classList.toggle("sel", on);
+  }
+  var cc = document.querySelectorAll("#mCutChips .chip");
+  for(var j=0;j<cc.length;j++) cc[j].classList.toggle("sel", parseInt(cc[j].getAttribute("data-mc"),10) === M.cuts);
+  var rc = document.querySelectorAll("#mRChips .chip");
+  for(var q=0;q<rc.length;q++) rc[q].classList.toggle("sel", rc[q].getAttribute("data-r") === M.rMode);
+
+  $("mCutAngle").textContent = fmt(c.th, 2);
+  $("mCutFormula").textContent = "총 " + fmt(c.D,1) + "° ÷ (2 × 컷 " + c.N + "회)";
+  $("mJoint").textContent = fmt(c.joint, 1) + "°";
+  $("mPieces").textContent = c.N + 1;
+  $("mOff").textContent   = fmt(c.off, 1);
+  $("mCutShow").textContent = (c.N+1) + "조각";
+  $("mCutHint").innerHTML = "컷 " + c.N + "회 → 조각 " + (c.N+1) + "개 · 이음부당 <b>" + fmt(c.joint,1) + "°</b>씩 꺾임";
+  $("mTotShow").textContent = fmt(c.D,1) + "° / " + c.N + "컷";
+  $("mDiagMode").textContent = fmt(c.D,1) + "° · " + (c.N+1) + "조각";
+
+  $("kvL1").innerHTML     = (c.N > 1 ? fmt(c.L1,1) : "—") + '<span class="s"> mm</span>';
+  $("kvL2").innerHTML     = fmt(c.L2,1) + '<span class="s"> mm</span>';
+  $("kvBack").innerHTML   = (c.N > 1 ? fmt(c.backM,1) : "—") + '<span class="s"> mm</span>';
+  $("kvThroat").innerHTML = (c.N > 1 ? fmt(c.throatM,1) : "—") + '<span class="s"> mm</span>';
+  $("kvTotal").innerHTML  = fmt(c.total,1) + '<span class="s"> mm</span>';
+  $("kvR").textContent    = fmt(c.R,1) + " / " + fmt(c.od,1);
+
+  var warnBox = $("mCutBox");
+  warnBox.classList.toggle("warn", c.th > 22.5);
+  $("mWarn").className = "hint" + (c.th > 22.5 ? " warn" : "");
+  $("mWarn").innerHTML = (c.th > 22.5)
+    ? "⚠ 1컷 각도 " + fmt(c.th,1) + "° — 22.5° 초과. 다중 마이터는 ASME B31.3 §304.2.3 적용 조건(압력·검사)을 확인하세요."
+    : "컷 각도 22.5° 이하 · 다중 마이터(ASME B31.3 §304.2.3) 일반 적용 범위";
+
+  renderMarkTable(c);
+  drawMiter(c);
+}
+
+function renderMarkTable(c){
+  var rows = [0,45,90,135,180];
+  var h = '<table class="marktb"><colgroup><col style="width:30%"><col style="width:34%"><col style="width:36%"></colgroup>' +
+    '<thead><tr><th>위치</th><th>둘레(mm)</th><th>컷백(mm)</th></tr></thead><tbody>';
+  for(var i=0;i<rows.length;i++){
+    var phi = rows[i];
+    var circ = Math.PI*c.od*phi/360;
+    var cb = c.off*Math.cos(phi*D2R);
+    var lab = phi===0 ? "등(Back)" : (phi===90 ? "중간" : (phi===180 ? "배(Throat)" : ""));
+    var cls = Math.abs(cb) < 0.05 ? "zero" : (cb > 0 ? "plus" : "minus");
+    h += '<tr><td>' + phi + '°' + (lab ? '<span class="lab">' + lab + '</span>' : '') + '</td>' +
+         '<td>' + fmt(circ,1) + '</td>' +
+         '<td class="' + cls + '">' + (Math.abs(cb) < 0.05 ? "0" : sgn(cb)) + '</td></tr>';
+  }
+  h += '</tbody></table>';
+  $("markTable").innerHTML = h;
+}
+
+/* ── 마이터 측면 도면 ── */
+function drawMiter(c){
+  var svg = $("diagM");
+  var W = 340, H = 210;
+  var defs = '<defs>' +
+    '<marker id="mgo" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7z" fill="#ff9540"/></marker>' +
+    '</defs>';
+  if(!(c.D > 0) || !(c.R > c.od/2)){
+    svg.innerHTML = defs + '<text x="170" y="105" text-anchor="middle" fill="#6d84a8" font-size="13" font-weight="700">R은 OD의 절반보다 커야 합니다</text>';
+    return;
+  }
+
+  var R = c.R, od = c.od, N = c.N, off = c.off;
+  var a0 = -90*D2R;
+  var delta = (c.D/N)*D2R;
+  var th = (c.D/(2*N))*D2R;
+
+  var T2 = [], V = [];
+  for(var i=0;i<=N;i++){
+    var a = a0 + i*delta;
+    T2.push([R*Math.cos(a), R*Math.sin(a)]);
+  }
+  V.push(T2[0]);
+  var rv = R/Math.cos(th);
+  for(var j=1;j<=N-1;j++){
+    var aj = a0 + j*delta - th;
+    V.push([rv*Math.cos(aj), rv*Math.sin(aj)]);
+  }
+  V.push(T2[N]);
+
+  /* 조각 폴리곤 */
+  var polys = [], cuts = [], squares = [];
+  for(var p=0;p<N;p++){
+    var v0 = V[p], v1 = V[p+1];
+    var dx = v1[0]-v0[0], dy = v1[1]-v0[1];
+    var len = Math.sqrt(dx*dx+dy*dy) || 1;
+    var d = [dx/len, dy/len];
+    var n = [-d[1], d[0]];
+    var mid = [(v0[0]+v1[0])/2, (v0[1]+v1[1])/2];
+    if(n[0]*mid[0] + n[1]*mid[1] < 0) n = [-n[0], -n[1]];  /* 바깥쪽 */
+    var half = od/2;
+
+    var os, oe, is_, ie;
+    if(p === 0){ os = [v0[0]+n[0]*half, v0[1]+n[1]*half]; is_ = [v0[0]-n[0]*half, v0[1]-n[1]*half]; }
+    else { os = [v0[0]-d[0]*off+n[0]*half, v0[1]-d[1]*off+n[1]*half];
+           is_ = [v0[0]+d[0]*off-n[0]*half, v0[1]+d[1]*off-n[1]*half]; }
+    if(p === N-1){ oe = [v1[0]+n[0]*half, v1[1]+n[1]*half]; ie = [v1[0]-n[0]*half, v1[1]-n[1]*half]; }
+    else { oe = [v1[0]+d[0]*off+n[0]*half, v1[1]+d[1]*off+n[1]*half];
+           ie = [v1[0]-d[0]*off-n[0]*half, v1[1]-d[1]*off-n[1]*half]; }
+
+    polys.push([os, oe, ie, is_]);
+    if(p > 0) cuts.push([os, is_]);
+    if(p === 0) squares.push([os, is_]);
+    if(p === N-1) squares.push([oe, ie]);
+  }
+
+  /* 스텁(양쪽 직관) */
+  var stub = R*0.42;
+  var d0v = [V[1][0]-V[0][0], V[1][1]-V[0][1]];
+  var l0 = Math.sqrt(d0v[0]*d0v[0]+d0v[1]*d0v[1])||1;
+  d0v = [d0v[0]/l0, d0v[1]/l0];
+  var dNv = [V[N][0]-V[N-1][0], V[N][1]-V[N-1][1]];
+  var lN = Math.sqrt(dNv[0]*dNv[0]+dNv[1]*dNv[1])||1;
+  dNv = [dNv[0]/lN, dNv[1]/lN];
+  var startStub = [V[0][0]-d0v[0]*stub, V[0][1]-d0v[1]*stub];
+  var endStub   = [V[N][0]+dNv[0]*stub, V[N][1]+dNv[1]*stub];
+
+  /* bbox */
+  var pts = [[0,0],[T2[0][0],T2[0][1]],[T2[N][0],T2[N][1]],startStub,endStub];
+  for(var q=0;q<polys.length;q++) for(var w=0;w<4;w++) pts.push(polys[q][w]);
+
+  var minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+  for(var k2=0;k2<pts.length;k2++){
+    var pp = [pts[k2][0], -pts[k2][1]];
+    if(pp[0]<minx) minx=pp[0]; if(pp[0]>maxx) maxx=pp[0];
+    if(pp[1]<miny) miny=pp[1]; if(pp[1]>maxy) maxy=pp[1];
+  }
+  var bw = Math.max(maxx-minx, 1), bh = Math.max(maxy-miny, 1);
+  var k = Math.min((W-2*22)/bw, (H-2*20)/bh);
+  var ox = (W-bw*k)/2 - minx*k, oy = (H-bh*k)/2 - miny*k;
+  var T = function(p){ return [p[0]*k+ox, (-p[1])*k+oy]; };
+  var fs = function(p){ return T(p)[0].toFixed(1) + "," + T(p)[1].toFixed(1); };
+
+  var s = defs;
+  var halo = ' stroke="#0b1424" stroke-width="3.4" paint-order="stroke" stroke-linejoin="round"';
+
+  /* 기준 원 */
+  s += '<circle cx="' + T([0,0])[0].toFixed(1) + '" cy="' + T([0,0])[1].toFixed(1) + '" r="' + (R*k).toFixed(1) +
+       '" fill="none" stroke="#2f6b53" stroke-width="1" stroke-dasharray="5 4" opacity=".75"/>';
+  s += '<line x1="' + T([0,0])[0].toFixed(1) + '" y1="' + T([0,0])[1].toFixed(1) + '" x2="' + T(T2[0])[0].toFixed(1) + '" y2="' + T(T2[0])[1].toFixed(1) +
+       '" stroke="#3ddc97" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>';
+  s += '<line x1="' + T([0,0])[0].toFixed(1) + '" y1="' + T([0,0])[1].toFixed(1) + '" x2="' + T(T2[N])[0].toFixed(1) + '" y2="' + T(T2[N])[1].toFixed(1) +
+       '" stroke="#3ddc97" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>';
+
+  /* 각도 호 */
+  var rr = R*0.42;
+  var pa = [rr*Math.cos(a0+delta*c.N*0), rr*Math.sin(a0)];
+  var arcPath = 'M ' + fs([rr*Math.cos(a0), rr*Math.sin(a0)]) + ' A ' + (rr*k).toFixed(1) + ' ' + (rr*k).toFixed(1) +
+    ' 0 ' + (c.D > 180 ? 1 : 0) + ' 1 ' + fs([rr*Math.cos(a0+c.D*D2R), rr*Math.sin(a0+c.D*D2R)]);
+  s += '<path d="' + arcPath + '" fill="none" stroke="#3ddc97" stroke-width="1.2" opacity=".9"/>';
+  var amid = a0 + (c.D/2)*D2R;
+  s += '<text x="' + T([rr*1.18*Math.cos(amid), rr*1.18*Math.sin(amid)])[0].toFixed(1) + '" y="' + T([rr*1.18*Math.cos(amid), rr*1.18*Math.sin(amid)])[1].toFixed(1) +
+       '" text-anchor="middle" fill="#3ddc97" font-size="11.5" font-weight="800"' + halo + '>' + fmt(c.D,0) + '°</text>';
+
+  /* 관 본체 */
+  var pipe = '';
+  for(var i2=0;i2<polys.length;i2++){
+    pipe += '<polygon points="' + fs(polys[i2][0]) + ' ' + fs(polys[i2][1]) + ' ' + fs(polys[i2][2]) + ' ' + fs(polys[i2][3]) +
+            '" fill="#5aa0ff" stroke="#152a49" stroke-width="1.6" stroke-linejoin="round"/>';
+  }
+  /* 스텁 */
+  var halfw = od/2;
+  var n0 = [-d0v[1], d0v[0]];
+  var nN = [-dNv[1], dNv[0]];
+  pipe += '<polygon points="' + fs([startStub[0]+n0[0]*halfw, startStub[1]+n0[1]*halfw]) + ' ' +
+          fs([V[0][0]-d0v[0]*off+n0[0]*halfw, V[0][1]-d0v[1]*off+n0[1]*halfw]) + ' ' +
+          fs([V[0][0]-d0v[0]*off-n0[0]*halfw, V[0][1]-d0v[1]*off-n0[1]*halfw]) + ' ' +
+          fs([startStub[0]-n0[0]*halfw, startStub[1]-n0[1]*halfw]) +
+          '" fill="#5aa0ff" stroke="#152a49" stroke-width="1.6" stroke-linejoin="round"/>';
+  pipe += '<polygon points="' + fs([V[N][0]+dNv[0]*off+nN[0]*halfw, V[N][1]+dNv[1]*off+nN[1]*halfw]) + ' ' +
+          fs([endStub[0]+nN[0]*halfw, endStub[1]+nN[1]*halfw]) + ' ' +
+          fs([endStub[0]-nN[0]*halfw, endStub[1]-nN[1]*halfw]) + ' ' +
+          fs([V[N][0]+dNv[0]*off-nN[0]*halfw, V[N][1]+dNv[1]*off-nN[1]*halfw]) +
+          '" fill="#5aa0ff" stroke="#152a49" stroke-width="1.6" stroke-linejoin="round"/>';
+  s += pipe;
+
+  /* 하이라이트 라인 */
+  for(var h2=0;h2<polys.length;h2++){
+    var a0p = polys[h2][0], a1p = polys[h2][1];
+    s += '<line x1="' + T(a0p)[0].toFixed(1) + '" y1="' + T(a0p)[1].toFixed(1) + '" x2="' + T(a1p)[0].toFixed(1) + '" y2="' + T(a1p)[1].toFixed(1) +
+         '" stroke="#9dcbff" stroke-width="1.3" opacity=".55"/>';
+  }
+
+  /* 컷·용접선 */
+  for(var c2=0;c2<cuts.length;c2++){
+    s += '<line x1="' + T(cuts[c2][0])[0].toFixed(1) + '" y1="' + T(cuts[c2][0])[1].toFixed(1) +
+         '" x2="' + T(cuts[c2][1])[0].toFixed(1) + '" y2="' + T(cuts[c2][1])[1].toFixed(1) +
+         '" stroke="#ff9540" stroke-width="2" stroke-linecap="round"/>';
+  }
+  /* 양 끝 사각 컷 */
+  for(var s2=0;s2<squares.length;s2++){
+    s += '<line x1="' + T(squares[s2][0])[0].toFixed(1) + '" y1="' + T(squares[s2][0])[1].toFixed(1) +
+         '" x2="' + T(squares[s2][1])[0].toFixed(1) + '" y2="' + T(squares[s2][1])[1].toFixed(1) +
+         '" stroke="#cfe3ff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>';
+  }
+
+  /* 조각 라벨 */
+  if(N > 1){
+    var pm = [(V[1][0]+V[2][0])/2, (V[1][1]+V[2][1])/2];
+    var dd = [V[2][0]-V[1][0], V[2][1]-V[1][1]];
+    var ld = Math.sqrt(dd[0]*dd[0]+dd[1]*dd[1])||1;
+    var nn = [-dd[1]/ld, dd[0]/ld];
+    if(nn[0]*pm[0]+nn[1]*pm[1] < 0) nn = [-nn[0],-nn[1]];
+    var lp = [pm[0]+nn[0]*od*0.62, pm[1]+nn[1]*od*0.62];
+    s += '<text x="' + T(lp)[0].toFixed(1) + '" y="' + T(lp)[1].toFixed(1) + '" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800"' + halo + '>L1 ' + fmt(c.L1,0) + '</text>';
+  }
+  var pm0 = [(V[0][0]+V[1][0])/2, (V[0][1]+V[1][1])/2];
+  var dd0 = [V[1][0]-V[0][0], V[1][1]-V[0][1]];
+  var ld0 = Math.sqrt(dd0[0]*dd0[0]+dd0[1]*dd0[1])||1;
+  var nn0 = [-dd0[1]/ld0, dd0[0]/ld0];
+  if(nn0[0]*pm0[0]+nn0[1]*pm0[1] < 0) nn0 = [-nn0[0],-nn0[1]];
+  var lp0 = [pm0[0]+nn0[0]*od*0.62, pm0[1]+nn0[1]*od*0.62];
+  s += '<text x="' + T(lp0)[0].toFixed(1) + '" y="' + T(lp0)[1].toFixed(1) + '" text-anchor="middle" fill="#eaf1ff" font-size="10.5" font-weight="800"' + halo + '>L2 ' + fmt(c.L2,0) + '</text>';
+
+  /* R, OD 라벨 */
+  var rlab = [R*0.55*Math.cos(a0), R*0.55*Math.sin(a0)];
+  s += '<text x="' + T(rlab)[0].toFixed(1) + '" y="' + T(rlab)[1].toFixed(1) + '" text-anchor="middle" fill="#3ddc97" font-size="10.5" font-weight="800"' + halo + '>R ' + fmt(R,0) + '</text>';
+  var odlab = [startStub[0]-d0v[0]*stub*0.45 + n0[0]*od*0.95, startStub[1]-d0v[1]*stub*0.45 + n0[1]*od*0.95];
+  s += '<text x="' + T(odlab)[0].toFixed(1) + '" y="' + T(odlab)[1].toFixed(1) + '" text-anchor="middle" fill="#8ea6c9" font-size="10" font-weight="700"' + halo + '>OD ' + fmt(od,1) + '</text>';
+
+  s += '<text x="8" y="' + (H-8) + '" fill="#6d84a8" font-size="9.5" font-weight="600">컷 ' + N + '회 · 조각 ' + (N+1) + '개 · 1컷 ' + fmt(c.th,1) + '°</text>';
+
+  svg.innerHTML = s;
+}
+
+/* ══════════════════════════════════════════════
+   공용 절단길이 카드
+   ══════════════════════════════════════════════ */
+function currentCalc(){
+  if(S.mode === "roll"){
+    var ang = (R3.src === "angle") ? R3.angle : rollAngleCalc();
+    return {ang: ang, len: rollTravelCalc(), isRoll: true, corner: false};
+  }
+  var corner = isCorner();
+  return {ang: S.angle, len: corner ? S.run : S.travel, isRoll: false, corner: corner};
+}
+
+function applyCutCard(){
+  var c  = currentCalc();
+  var TO = takeOutAt(c.ang);
+  var cut = c.len - 2*TO - 2*S.gap;
+
+  $("rCut").textContent = fmt(cut, 1);
+  var f = fmt(c.len,1) + " − (" + fmt(TO,1) + " × 2)" + (S.gap ? " − (" + fmt(S.gap,1) + " × 2)" : "");
+  $("cutFormula").textContent = f;
+  $("cutBox").classList.toggle("warn", !(cut > 0));
+  if(!(cut > 0)){
+    $("cutFormula").textContent = "엘보 take-out이 길이보다 큼 — 관경·엘보·각도 확인";
+  }
+
+  var row = pipeRow(S.size);
+  var elbName = S.elbow === "LR" ? "롱(1.5D)" : (S.elbow === "SR" ? "숏(1.0D)" : "R " + fmt(S.directR,0) + "mm");
+  $("toHint").innerHTML = "Take-out = tan(θ/2) × R = <b>" + fmt(TO,1) + "mm</b> · " +
+    S.size + "A " + elbName + " · R=" + fmt(baseR(),1) + "mm · 각도 " + fmt(c.ang,1) + "°";
+  $("elbowRef").textContent = row ? ("90° 롱 " + fmt(row.e90,1) + " / 숏 " + (row.e90s!=null? fmt(row.e90s,1) : "—")) : "";
+  $("hdrSize").textContent = S.size + "A";
+  $("cutTitleSub").textContent = (S.mode === "roll" ? "롤링 · " : "") + fmt(c.ang,1) + "°";
+
+  var sc = document.querySelectorAll("#sizeChips .chip");
+  for(var i=0;i<sc.length;i++) sc[i].classList.toggle("sel", parseInt(sc[i].getAttribute("data-sz"),10) === S.size);
+}
+
+/* ══════════════════════════════════════════════
+   단순 오프셋 도면
    ══════════════════════════════════════════════ */
 function drawDiagram(){
   var W = 340, H = 210;
@@ -858,7 +1552,6 @@ function drawDiagram(){
   var maxW = W - padL - padR - 96;
   var maxH = yb - topPad;
 
-  /* ── 90° 코너 ── */
   if(corner){
     var kc = Math.min(maxH / Math.max(r, 1), 1.6);
     var wC = Math.max(Math.min(r * kc, maxW), 60);
@@ -879,7 +1572,6 @@ function drawDiagram(){
     return;
   }
 
-  /* ── 오프셋 ── */
   var kW = maxW / Math.max(r, 1);
   var kH = maxH / Math.max(s, 1);
   var k = Math.min(kW, kH, 1.6);
@@ -908,24 +1600,20 @@ function drawDiagram(){
   out += '<circle cx="' + xb + '" cy="' + yb + '" r="4.5" fill="#ff6b78"/>';
   out += '<circle cx="' + xa + '" cy="' + yt + '" r="4.5" fill="#ff6b78"/>';
 
-  /* Set 세로 치수 */
   var dx = W - padR - 12;
   out += '<line x1="' + dx + '" y1="' + yt + '" x2="' + dx + '" y2="' + yb + '" stroke="#ff9540" stroke-width="1.3" stroke-dasharray="4 3" marker-start="url(#arw)" marker-end="url(#arw)"/>';
   out += '<line x1="' + xa + '" y1="' + yt + '" x2="' + (dx-3) + '" y2="' + yt + '" stroke="rgba(255,149,64,.3)" stroke-width="1" stroke-dasharray="2 3"/>';
   out += '<line x1="' + xb + '" y1="' + yb + '" x2="' + (dx-3) + '" y2="' + yb + '" stroke="rgba(255,149,64,.3)" stroke-width="1" stroke-dasharray="2 3"/>';
   out += '<text x="' + (dx-8) + '" y="' + ((yt+yb)/2 + 4) + '" text-anchor="end" fill="#ff9540" font-size="13" font-weight="800"' + halo + '>SET ' + fmt(s,1) + '</text>';
 
-  /* Run 가로 치수 */
   out += dimH(xb, xa, yb + 26, 'RUN ' + fmt(r,1));
 
-  /* 각도 */
   var ar = 24;
   out += '<path d="M ' + (xb + ar) + ' ' + yb + ' A ' + ar + ' ' + ar + ' 0 0 0 ' +
     (xb + ar*Math.cos(ang*Math.PI/180)) + ' ' + (yb - ar*Math.sin(ang*Math.PI/180)) +
     '" fill="none" stroke="#3ddc97" stroke-width="1.5" opacity=".85"/>';
   out += '<text x="' + (xb + 28) + '" y="' + (yb - 9) + '" fill="#3ddc97" font-size="12" font-weight="800"' + halo + '>' + fmt(ang,1) + '°</text>';
 
-  /* Travel 라벨 */
   out += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" fill="#3ddc97" font-size="12.5" font-weight="800" transform="rotate(' + angDeg + ' ' + lx + ' ' + ly + ')"' + halo + '>TRAVEL ' + fmt(S.travel,1) + '</text>';
 
   svg.innerHTML = out;
@@ -1056,18 +1744,14 @@ function toFraction(mm){
   if(rem === 0) out = whole + "";
   else {
     var g = gcd(rem, 16);
-    var num = rem/g, den = 16/g;
-    out = whole > 0 ? (whole + " " + num + "/" + den) : (num + "/" + den);
+    var num2 = rem/g, den = 16/g;
+    out = whole > 0 ? (whole + " " + num2 + "/" + den) : (num2 + "/" + den);
   }
-  return {
-    text: out + "″",
-    inch: mm/25.4,
-    exactMm: (total16/16)*25.4
-  };
+  return { text: out + "″", inch: mm/25.4, exactMm: (total16/16)*25.4 };
 }
 function mmChange(){
   var mm = num($("inMm").value);
-  if(!(mm >= 0) || !isFinite(mm)){ return; }
+  if(!(mm >= 0) || !isFinite(mm)) return;
   var r = toFraction(mm);
   $("kFrac").textContent = r.text;
   $("kDec").textContent = r.inch.toFixed(3);
@@ -1090,6 +1774,14 @@ function initSelects(){
     '<option value="LR">롱 (1.5D)</option>' +
     '<option value="SR">숏 (1.0D)</option>' +
     '<option value="R">직접 R 입력</option>';
+
+  var ms = $("mSize"), mh = "";
+  for(var j=0;j<PIPE.length;j++){
+    mh += '<option value="' + PIPE[j].a + '"' + (PIPE[j].a === M.size ? " selected" : "") + '>' +
+      PIPE[j].a + 'A (' + PIPE[j].b + 'B) · OD ' + PIPE[j].jis.toFixed(1) + '</option>';
+  }
+  mh += '<option value="custom">직접 OD 입력</option>';
+  ms.innerHTML = mh;
 }
 
 function initBoltTable(){
@@ -1108,6 +1800,42 @@ function initBoltTable(){
   $("tbInch").innerHTML = h2;
 }
 
+function setMode(m){
+  S.mode = m;
+  var btns = document.querySelectorAll("#segOff button");
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle("sel", btns[i].getAttribute("data-m") === m);
+  var panes = ["simple","roll","miter"];
+  for(var j=0;j<panes.length;j++){
+    var el = $("pane-" + panes[j]);
+    el.classList.toggle("on", panes[j] === m);
+  }
+  $("cutShared").style.display = (m === "miter") ? "none" : "block";
+  $("offNote").innerHTML = (m === "miter")
+    ? "마이터 컷: 컷 각도 = 총각도 ÷ (2 × 컷 수) · L1 = 2R·tanθ · 컷백 = (OD÷2)·tanθ<br>ASME B31.3 §304.2.3 다중 마이터 적용 조건 · 압력 설계는 별도 검토"
+    : "규격: JIS B 2312 엘보 중심값 기준 · KS 동일<br>발주·절단 전 제조사 도면·성적서로 최종 확인";
+
+  if(m === "roll")  renderRoll();
+  if(m === "miter") renderMiter();
+  if(m === "simple") applyCutCard();
+}
+
+function copyText(txt, okMsg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(okMsg); },
+      function(){ fallbackCopy(txt, okMsg); });
+  } else fallbackCopy(txt, okMsg);
+}
+function fallbackCopy(txt, okMsg){
+  var ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); toast(okMsg); }
+  catch(err){ toast("복사 실패 — 길게 눌러 선택하세요"); }
+  document.body.removeChild(ta);
+}
+
 function bind(){
   /* 탭 */
   var navBtns = document.querySelectorAll("#nav button");
@@ -1121,7 +1849,14 @@ function bind(){
     });
   }
 
-  /* 각도 칩 */
+  /* 오프셋 세그먼트 */
+  $("segOff").addEventListener("click", function(e){
+    var b = e.target.closest("button");
+    if(!b) return;
+    setMode(b.getAttribute("data-m"));
+  });
+
+  /* 단순 : 각도 칩 */
   $("angleChips").addEventListener("click", function(e){
     var b = e.target.closest(".chip");
     if(!b) return;
@@ -1144,13 +1879,125 @@ function bind(){
   $("inRun").addEventListener("input", function(){ recompute("run"); });
   $("inTravel").addEventListener("input", function(){ recompute("travel"); });
 
+  /* 롤링 */
+  $("rRoll").addEventListener("input", function(){
+    var v = num(this.value);
+    R3.roll = (v >= 0 && isFinite(v)) ? v : 0;
+    renderRoll();
+  });
+  $("rSet").addEventListener("input", function(){
+    var v = num(this.value);
+    R3.set = (v >= 0 && isFinite(v)) ? v : 0;
+    renderRoll();
+  });
+  $("rRun").addEventListener("input", function(){
+    var v = num(this.value);
+    R3.run = (v >= 0 && isFinite(v)) ? v : 0;
+    if(R3.src === "run") renderRoll();
+  });
+  $("rollModeChips").addEventListener("click", function(e){
+    var b = e.target.closest("button");
+    if(!b) return;
+    var next = b.getAttribute("data-rm");
+    if(next === R3.src) return;
+    if(next === "run")  R3.run   = rollRunCalc();          /* 각도 기준으로 Run 확정 */
+    else                R3.angle = Math.min(rollAngleCalc(), 89.5);
+    R3.src = next;
+    renderRoll();
+  });
+  $("rollAngleChips").addEventListener("click", function(e){
+    var b = e.target.closest(".chip");
+    if(!b) return;
+    var v = b.getAttribute("data-ra");
+    if(v === "custom"){ $("inRollAngle").focus(); $("inRollAngle").select && $("inRollAngle").select(); return; }
+    R3.angle = parseFloat(v);
+    if(R3.src !== "angle") R3.src = "angle";
+    renderRoll();
+  });
+  $("inRollAngle").addEventListener("input", function(){
+    var v = num(this.value);
+    if(v > 1 && v < 89.9){ R3.angle = v; renderRoll(); }
+  });
+  $("inRollRun").addEventListener("input", function(){
+    if(R3.src !== "run") return;
+    var v = num(this.value);
+    R3.run = (v >= 0 && isFinite(v)) ? v : 0;
+    renderRoll();
+  });
+
+  /* 마이터 */
+  $("mSize").addEventListener("change", function(){
+    if(this.value === "custom"){
+      M.odMode = "custom";
+      M.od = miterOD();
+    } else {
+      M.odMode = "auto";
+      M.size = parseInt(this.value, 10);
+    }
+    if(M.rMode !== "custom") M.rCustom = miterR();
+    renderMiter();
+  });
+  $("mOd").addEventListener("input", function(){
+    var v = num(this.value);
+    if(v > 0){ M.od = v; if(M.rMode !== "custom") M.rCustom = miterR(); renderMiter(); }
+  });
+  $("mRChips").addEventListener("click", function(e){
+    var b = e.target.closest(".chip");
+    if(!b) return;
+    var v = b.getAttribute("data-r");
+    if(v === "custom"){
+      M.rMode = "custom";
+      $("mRField").style.display = "flex";
+      $("mRIn").focus();
+    } else {
+      M.rMode = v;
+      M.rCustom = miterR();
+    }
+    renderMiter();
+  });
+  $("mRIn").addEventListener("input", function(){
+    var v = num(this.value);
+    if(v > 0){ M.rCustom = v; M.rMode = "custom"; renderMiter(); }
+  });
+  $("mAngleChips").addEventListener("click", function(e){
+    var b = e.target.closest(".chip");
+    if(!b) return;
+    var v = b.getAttribute("data-ma");
+    if(v === "custom"){ $("inMAngle").focus(); $("inMAngle").select && $("inMAngle").select(); return; }
+    M.total = parseFloat(v);
+    renderMiter();
+  });
+  $("inMAngle").addEventListener("input", function(){
+    var v = num(this.value);
+    if(v >= 5 && v <= 170){ M.total = v; renderMiter(); }
+  });
+  $("mCutChips").addEventListener("click", function(e){
+    var b = e.target.closest(".chip");
+    if(!b) return;
+    M.cuts = parseInt(b.getAttribute("data-mc"), 10);
+    renderMiter();
+  });
+
+  /* 공용 : 관경 칩 / 셀렉트 / 엘보 / R / 갭 */
+  $("sizeChips").addEventListener("click", function(e){
+    var b = e.target.closest(".chip");
+    if(!b) return;
+    applySize(parseInt(b.getAttribute("data-sz"), 10));
+  });
+
   $("selSize").addEventListener("change", function(){
-    S.size = parseInt(this.value, 10);
-    var row = pipeRow(S.size);
-    if(S.elbow === "SR" && row && row.e90s == null){ S.elbow = "LR"; $("selElbow").value = "LR"; toast("15A·20A는 숏 엘보 없음 → 롱 적용"); }
+    applySize(parseInt(this.value, 10));
+  });
+
+  function applySize(a){
+    S.size = a;
+    var row = pipeRow(a);
+    if(S.elbow === "SR" && row && row.e90s == null){ S.elbow = "LR"; $("selElbow").value = "LR"; }
+    $("selSize").value = String(a);
     recompute();
     renderPipeTable($("qPipe").value);
-  });
+    if(S.mode === "roll") renderRoll();
+  }
 
   $("selElbow").addEventListener("change", function(){
     S.elbow = this.value;
@@ -1161,11 +2008,12 @@ function bind(){
       toast("이 관경은 숏 엘보 규정 없음 → 롱 적용");
     }
     recompute();
+    if(S.mode === "roll") renderRoll();
   });
 
   $("inR").addEventListener("input", function(){
     var v = num(this.value);
-    if(v > 0){ S.directR = v; recompute(); }
+    if(v > 0){ S.directR = v; recompute(); if(S.mode === "roll") renderRoll(); }
   });
 
   $("inGap").addEventListener("input", function(){
@@ -1173,7 +2021,7 @@ function bind(){
     S.gap = (v >= 0 && isFinite(v)) ? v : 0;
     var gs = document.querySelectorAll("[data-gap]");
     for(var i=0;i<gs.length;i++) gs[i].classList.toggle("sel", parseFloat(gs[i].getAttribute("data-gap")) === S.gap);
-    recompute();
+    applyCutCard();
   });
 
   var gaps = document.querySelectorAll("[data-gap]");
@@ -1183,40 +2031,47 @@ function bind(){
       $("inGap").value = S.gap;
       var gs = document.querySelectorAll("[data-gap]");
       for(var k=0;k<gs.length;k++) gs[k].classList.toggle("sel", gs[k] === this);
-      recompute();
+      applyCutCard();
     });
   }
 
-  /* 복사 */
+  /* 복사 : 오프셋/롤링 */
   $("btnCopy").addEventListener("click", function(){
-    var corner = isCorner();
-    var TO = takeOut();
-    var refLen = corner ? S.run : S.travel;
-    var cut = refLen - 2*TO - 2*S.gap;
+    var c  = currentCalc();
+    var TO = takeOutAt(c.ang);
+    var cut = c.len - 2*TO - 2*S.gap;
     var elbName = S.elbow === "LR" ? "롱" : (S.elbow === "SR" ? "숏" : "R" + fmt(S.directR,0));
-    var txt =
-      "[배관 " + (corner ? "90° 코너" : fmt(S.angle,1) + "° 오프셋") + "] " + S.size + "A " + elbName + " 엘보\n" +
-      (corner ? "Run " + fmt(S.run,1) : "Set " + fmt(S.set,1) + " / Run " + fmt(S.run,1) + " / Travel " + fmt(S.travel,1)) + " mm\n" +
-      "Take-out " + fmt(TO,1) + " × 2" + (S.gap ? " / 갭 " + fmt(S.gap,1) + " × 2" : "") + "\n" +
+    var head, dims;
+    if(c.isRoll){
+      head = "[롤링 오프셋] " + S.size + "A " + elbName + " 엘보";
+      dims = "Roll " + fmt(R3.roll,1) + " / Set " + fmt(R3.set,1) + " / Run " + fmt(rollRunCalc(),1) +
+             " / 실제편차 " + fmt(rollTrue(),1) + " / Travel " + fmt(c.len,1) + " mm";
+    } else if(c.corner){
+      head = "[90° 코너] " + S.size + "A " + elbName + " 엘보";
+      dims = "Run " + fmt(S.run,1) + " mm";
+    } else {
+      head = "[배관 " + fmt(S.angle,1) + "° 오프셋] " + S.size + "A " + elbName + " 엘보";
+      dims = "Set " + fmt(S.set,1) + " / Run " + fmt(S.run,1) + " / Travel " + fmt(S.travel,1) + " mm";
+    }
+    var txt = head + "\n" + dims + "\n" +
+      "각도 " + fmt(c.ang,1) + "° · Take-out " + fmt(TO,1) + " × 2" + (S.gap ? " / 갭 " + fmt(S.gap,1) + " × 2" : "") + "\n" +
       "▶ 절단길이 " + fmt(cut,1) + " mm";
-
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ toast("계산 결과 복사됨"); },
-        function(){ fallbackCopy(txt); });
-    } else fallbackCopy(txt);
+    copyText(txt, "계산 결과 복사됨");
   });
 
-  function fallbackCopy(txt){
-    var ta = document.createElement("textarea");
-    ta.value = txt;
-    ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); toast("계산 결과 복사됨"); }
-    catch(err){ toast("복사 실패 — 길게 눌러 선택하세요"); }
-    document.body.removeChild(ta);
-  }
+  /* 복사 : 마이터 */
+  $("btnCopyM").addEventListener("click", function(){
+    var c = miterCalc();
+    var txt = "[마이터 컷] " + S.size + "A · OD " + fmt(c.od,1) + " · R " + fmt(c.R,1) + "\n" +
+      "총 " + fmt(c.D,1) + "° / 컷 " + c.N + "회 → 조각 " + (c.N+1) + "개\n" +
+      "1컷 각도 " + fmt(c.th,2) + "° · 이음부당 " + fmt(c.joint,1) + "°\n" +
+      "L1 " + (c.N>1?fmt(c.L1,1):"—") + " (Back " + (c.N>1?fmt(c.backM,1):"—") + " / Throat " + (c.N>1?fmt(c.throatM,1):"—") + ")\n" +
+      "L2 " + fmt(c.L2,1) + " · 컷백 ±" + fmt(c.off,1) + "\n" +
+      "▶ 총 소요 배관 " + fmt(c.total,1) + " mm";
+    copyText(txt, "마이터 계산 복사됨");
+  });
 
+  /* 초기화 */
   $("btnReset").addEventListener("click", function(){
     S.angle = 45; S.set = 300; S.run = 300; S.travel = 300/Math.sin(Math.PI/4);
     S.gap = 0; S.elbow = "LR";
@@ -1229,6 +2084,13 @@ function bind(){
     toast("초기화");
   });
 
+  $("btnResetM").addEventListener("click", function(){
+    M.total = 90; M.cuts = 2; M.rMode = "1.5"; M.odMode = "auto"; M.size = 100;
+    M.rCustom = 1.5*114.3;
+    renderMiter();
+    toast("마이터 초기화");
+  });
+
   /* 표 검색 */
   $("qPipe").addEventListener("input", function(){ renderPipeTable(this.value); });
   $("qFlg").addEventListener("input", function(){ renderFlgTable(this.value); });
@@ -1237,16 +2099,10 @@ function bind(){
     var tr = e.target.closest("tr[data-a]");
     if(!tr) return;
     var a = parseInt(tr.getAttribute("data-a"), 10);
-    S.size = a;
-    $("selSize").value = String(a);
-    var row = pipeRow(a);
-    if(S.elbow === "SR" && row && row.e90s == null){ S.elbow = "LR"; $("selElbow").value = "LR"; }
-    recompute();
-    renderPipeTable($("qPipe").value);
-    toast(a + "A (" + row.b + "B) 적용");
+    applySize(a);
+    toast(a + "A (" + pipeRow(a).b + "B) 적용");
   });
 
-  /* 플랜지 세그먼트 */
   var seg = document.querySelectorAll("#segFlg button");
   for(var si=0; si<seg.length; si++){
     seg[si].addEventListener("click", function(){
@@ -1265,18 +2121,42 @@ function bind(){
   $("inMm").addEventListener("input", mmChange);
 }
 
+/* ══════════════════════════════════════════════
+   오프라인 PWA
+   ══════════════════════════════════════════════ */
+function setOff(text, ready){
+  var b = $("offBadge");
+  $("offTxt").textContent = text;
+  b.classList.toggle("waiting", !ready);
+  b.title = ready ? "비행기 모드에서도 실행됩니다" : "오프라인 저장 준비 중";
+}
+function initSW(){
+  if(!("serviceWorker" in navigator)){ setOff("오프라인 X", false); return; }
+  setOff("저장 중", false);
+  navigator.serviceWorker.register("./pipe-sw.js").then(function(reg){
+    if(navigator.serviceWorker.controller){ setOff("오프라인 준비", true); }
+    navigator.serviceWorker.addEventListener("controllerchange", function(){ setOff("오프라인 준비", true); });
+    if(reg.active && navigator.serviceWorker.controller) setOff("오프라인 준비", true);
+    try { reg.update(); } catch(e){}
+  }).catch(function(){ setOff("오프라인 X", false); });
+}
+
 /* ── 시작 ── */
 (function boot(){
   initSelects();
   initBoltTable();
   bind();
   recompute();
+  renderRoll();
+  renderMiter();
+  setMode("simple");
   renderPipeTable("");
   renderFlgTable("");
   renderFracs();
   showFrac("1/2");
   $("inMm").value = 12.7;
   mmChange();
+  initSW();
 })();
 </script>
 </body>
