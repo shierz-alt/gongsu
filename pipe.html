@@ -900,6 +900,7 @@ function drawDiagram(){
   var nx = Math.sin(angDeg*Math.PI/180), ny = -Math.cos(angDeg*Math.PI/180);
   var lx = mx + nx*20, ly = my + ny*20;
 
+  var halo = ' stroke="#0b1424" stroke-width="4" paint-order="stroke" stroke-linejoin="round"';
   var out = defs;
   out += '<path d="' + path + '" fill="none" stroke="#152a49" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>';
   out += '<path d="' + path + '" fill="none" stroke="#5aa0ff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>';
@@ -912,7 +913,7 @@ function drawDiagram(){
   out += '<line x1="' + dx + '" y1="' + yt + '" x2="' + dx + '" y2="' + yb + '" stroke="#ff9540" stroke-width="1.3" stroke-dasharray="4 3" marker-start="url(#arw)" marker-end="url(#arw)"/>';
   out += '<line x1="' + xa + '" y1="' + yt + '" x2="' + (dx-3) + '" y2="' + yt + '" stroke="rgba(255,149,64,.3)" stroke-width="1" stroke-dasharray="2 3"/>';
   out += '<line x1="' + xb + '" y1="' + yb + '" x2="' + (dx-3) + '" y2="' + yb + '" stroke="rgba(255,149,64,.3)" stroke-width="1" stroke-dasharray="2 3"/>';
-  out += '<text x="' + (dx-8) + '" y="' + ((yt+yb)/2 + 4) + '" text-anchor="end" fill="#ff9540" font-size="13" font-weight="800">SET ' + fmt(s,1) + '</text>';
+  out += '<text x="' + (dx-8) + '" y="' + ((yt+yb)/2 + 4) + '" text-anchor="end" fill="#ff9540" font-size="13" font-weight="800"' + halo + '>SET ' + fmt(s,1) + '</text>';
 
   /* Run 가로 치수 */
   out += dimH(xb, xa, yb + 26, 'RUN ' + fmt(r,1));
@@ -922,17 +923,17 @@ function drawDiagram(){
   out += '<path d="M ' + (xb + ar) + ' ' + yb + ' A ' + ar + ' ' + ar + ' 0 0 0 ' +
     (xb + ar*Math.cos(ang*Math.PI/180)) + ' ' + (yb - ar*Math.sin(ang*Math.PI/180)) +
     '" fill="none" stroke="#3ddc97" stroke-width="1.5" opacity=".85"/>';
-  out += '<text x="' + (xb + 28) + '" y="' + (yb - 9) + '" fill="#3ddc97" font-size="12" font-weight="800">' + fmt(ang,1) + '°</text>';
+  out += '<text x="' + (xb + 28) + '" y="' + (yb - 9) + '" fill="#3ddc97" font-size="12" font-weight="800"' + halo + '>' + fmt(ang,1) + '°</text>';
 
   /* Travel 라벨 */
-  out += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" fill="#3ddc97" font-size="12.5" font-weight="800" transform="rotate(' + angDeg + ' ' + lx + ' ' + ly + ')">TRAVEL ' + fmt(S.travel,1) + '</text>';
+  out += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" fill="#3ddc97" font-size="12.5" font-weight="800" transform="rotate(' + angDeg + ' ' + lx + ' ' + ly + ')"' + halo + '>TRAVEL ' + fmt(S.travel,1) + '</text>';
 
   svg.innerHTML = out;
 }
 
 function dimH(x1, x2, y, label){
   return '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="#4d9bff" stroke-width="1.2" stroke-dasharray="4 3" marker-start="url(#arwb)" marker-end="url(#arwb)"/>' +
-    '<text x="' + ((x1+x2)/2) + '" y="' + (y + 14) + '" text-anchor="middle" fill="#8ec2ff" font-size="12.5" font-weight="800">' + label + '</text>';
+    '<text x="' + ((x1+x2)/2) + '" y="' + (y + 14) + '" text-anchor="middle" fill="#8ec2ff" font-size="12.5" font-weight="800" stroke="#0b1424" stroke-width="4" paint-order="stroke" stroke-linejoin="round">' + label + '</text>';
 }
 
 /* ══════════════════════════════════════════════
