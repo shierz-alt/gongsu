@@ -1087,12 +1087,12 @@ function renderRoll(){
     rr.disabled = true;
     $("rollAngleBlock").style.display = "";
     $("rollAngleField").style.display = "flex";
-    $("rollHint").innerHTML = "<b>각도 기준</b> · Run = 실제편차 ÷ tan θ ・ Travel = 실제편차 ÷ sin θ";
+    $("rollHint").innerHTML = "<b>각도 기준</b> ・ Run = 편차 ÷ tan θ ・ Travel = 편차 ÷ sin θ";
   } else {
     rr.disabled = false;
     $("rollAngleBlock").style.display = "none";
     $("rollAngleField").style.display = "none";
-    $("rollHint").innerHTML = "<b>Run 기준</b> · 각도 = atan2(실제편차, Run) ・ Travel = √(실제편차² + Run²)";
+    $("rollHint").innerHTML = "<b>Run 기준</b> ・ 각도 = atan2(편차, Run) ・ Travel = √(편차² + Run²)";
   }
 
   /* 칩 상태 */
