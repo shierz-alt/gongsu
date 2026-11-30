@@ -1430,7 +1430,8 @@ function drawMiter(c){
        ' A ' + (R*k).toFixed(1) + ' ' + (R*k).toFixed(1) + ' 0 0 0 ' +
        endArc[0].toFixed(1) + ' ' + endArc[1].toFixed(1) +
        '" fill="none" stroke="#7ef0bd" stroke-width="1.1" stroke-dasharray="6 4" opacity=".85"/>';
-  s += '<line x1="' + C0[0].toFixed(1) + '" y1="' + C0[1].toFixed(1) + '" x2="' + fs(Tp[0]) +
+  var rStart = T([R*Math.cos(a0), R*Math.sin(a0)]);
+  s += '<line x1="' + C0[0].toFixed(1) + '" y1="' + C0[1].toFixed(1) + '" x2="' + rStart[0].toFixed(1) + '" y2="' + rStart[1].toFixed(1) +
        '" stroke="#3ddc97" stroke-width="1" stroke-dasharray="4 3" opacity=".6"/>';
   var rr = R*0.42;
   var arcPath = 'M ' + fs([rr*Math.cos(a0), rr*Math.sin(a0)]) + ' A ' + (rr*k).toFixed(1) + ' ' + (rr*k).toFixed(1) +
