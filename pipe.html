@@ -593,7 +593,7 @@
         <div class="legend">
           <span><i style="background:#5aa0ff"></i>파이프</span>
           <span><i style="background:#ff9540"></i>컷·용접선</span>
-          <span><i style="background:#3ddc97"></i>기준 원 R</span>
+          <span><i style="background:#3ddc97"></i>중심선 R</span>
         </div>
         <div class="row2">
           <button class="btn" id="btnCopyM">📋 계산 복사</button>
@@ -1420,8 +1420,11 @@ function drawMiter(c){
 
   /* 기준 원 · 반경 · 각도 호 */
   var C0 = T([0,0]);
-  s += '<circle cx="' + C0[0].toFixed(1) + '" cy="' + C0[1].toFixed(1) + '" r="' + (R*k).toFixed(1) +
-       '" fill="none" stroke="#2f6b53" stroke-width="1" stroke-dasharray="5 4" opacity=".65"/>';
+  s += '<path d="M ' + C0[0].toFixed(1) + ' ' + (C0[1]+R*k).toFixed(1) +
+       ' A ' + (R*k).toFixed(1) + ' ' + (R*k).toFixed(1) + ' 0 0 1 ' +
+       T([R*Math.cos(a0+c.D*D2R), R*Math.sin(a0+c.D*D2R)])[0].toFixed(1) + ' ' +
+       T([R*Math.cos(a0+c.D*D2R), R*Math.sin(a0+c.D*D2R)])[1].toFixed(1) +
+       '" fill="none" stroke="#2f6b53" stroke-width="1" stroke-dasharray="5 4" opacity=".8"/>';
   s += '<line x1="' + C0[0].toFixed(1) + '" y1="' + C0[1].toFixed(1) + '" x2="' + fs(Tp[0]) +
        '" stroke="#3ddc97" stroke-width="1" stroke-dasharray="4 3" opacity=".6"/>';
   var rr = R*0.42;
@@ -1479,7 +1482,7 @@ function drawMiter(c){
   var rs = [0.58*R*Math.cos(a0), 0.58*R*Math.sin(a0)];
   var rdir = [Math.cos(a0+Math.PI/2), Math.sin(a0+Math.PI/2)];
   s += lab(rs, rdir, 12, "R " + fmt(R,0), "#3ddc97", 10);
-  s += lab([startStub[0]*0.5, startStub[1]*0.5], NR[0], pxH, "OD " + fmt(od,1), "#8ea6c9", 9.5);
+  s += lab([startStub[0]*0.5, startStub[1]*0.5], NR[0], pxH+5, "OD " + fmt(od,1), "#8ea6c9", 9.5);
 
   s += '<text x="' + ap[0].toFixed(1) + '" y="' + (ap[1]+4).toFixed(1) + '" text-anchor="middle" fill="#3ddc97" font-size="11.5" font-weight="800"' + halo + '>' + fmt(c.D,0) + '°</text>';
 
