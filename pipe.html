@@ -1009,7 +1009,7 @@ function recompute(src){
   $("diagMode").textContent = corner ? "코너 90°" : ("오프셋 " + fmt(S.angle,1) + "°");
   $("formulaHint").innerHTML = corner
     ? "90° 코너 모드 · <b>Run</b>에 직관 길이를 넣으세요 (엘보 2개 take-out을 뺌)"
-    : "Set = Travel × sin θ ・ Run = Travel × cos θ ・ Travel = Set ÷ sin θ";
+    : "Set = Travel × sin θ ・ Run = Travel × cos θ<br>Travel = Set ÷ sin θ";
 
   var chips = document.querySelectorAll("#angleChips .chip");
   for(var i=0;i<chips.length;i++){
