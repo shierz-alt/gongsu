@@ -2140,6 +2140,9 @@ function setOff(text, ready){
 }
 function initSW(){
   if(!("serviceWorker" in navigator)){ setOff("오프라인 X", false); return; }
+  // 공수 앱 '현장 도구함' 안에서 iframe으로 열린 경우:
+  // 부모 앱의 서비스워커가 이 페이지까지 캐시하므로 여기서는 등록하지 않음(스코프 충돌 방지)
+  if(window.self !== window.top){ setOff("앱 내 실행", true); return; }
   setOff("저장 중", false);
   navigator.serviceWorker.register("./pipe-sw.js").then(function(reg){
     if(navigator.serviceWorker.controller){ setOff("오프라인 준비", true); }

@@ -811,22 +811,25 @@
 
     .main-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
       background: rgba(15, 23, 42, 0.7);
       padding: 4px;
       border-radius: 14px;
       border: 1px solid var(--card-border);
     }
     .main-tab-btn {
-      padding: 10px;
+      padding: 9px 2px;
       border-radius: 10px;
       border: none;
       background: transparent;
       color: var(--text-sub);
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .main-tab-btn.active {
       background: var(--accent);
@@ -948,6 +951,150 @@
       color: var(--text-main);
     }
 
+    /* ── 현장 도구함 ─────────────────────────────────────── */
+    .tool-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .tool-label { font-size: 12.5px; font-weight: 800; color: var(--text-main); }
+    .tool-sub { font-size: 11px; color: var(--text-sub); font-weight: 600; }
+    .tool-row { display: flex; align-items: center; gap: 8px; }
+    .tool-row .tool-label { flex-shrink: 0; }
+    .tool-select {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-color);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .tool-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .tool-chips.c4 { grid-template-columns: repeat(4, 1fr); }
+    .tool-chip {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--text-sub);
+      border-radius: 9px;
+      padding: 8px 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tool-chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #bae6fd;
+    }
+    .tool-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tool-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .tool-field > span { font-size: 11px; color: var(--text-sub); font-weight: 600; }
+    .tool-inwrap { position: relative; display: flex; align-items: center; }
+    .tool-inwrap input {
+      width: 100%;
+      min-width: 0;
+      background: var(--bg-color);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 10px 32px 10px 10px;
+      font-size: 15px;
+      font-weight: 800;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .tool-inwrap i {
+      position: absolute;
+      right: 10px;
+      font-style: normal;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .tool-hint { font-size: 10.5px; color: var(--text-muted); line-height: 1.5; }
+    .tool-big {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .tool-big span { font-size: 11px; color: #bae6fd; font-weight: 700; }
+    .tool-big b { font-size: 24px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
+    .tool-big i { font-style: normal; font-size: 11px; color: var(--text-sub); font-weight: 700; }
+    .tool-big.warn { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.45); }
+    .tool-big.warn b { color: #fca5a5; }
+    .tool-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tool-tile {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .tool-tile span { display: block; font-size: 10px; color: var(--text-sub); font-weight: 600; margin-bottom: 3px; }
+    .tool-tile b { font-size: 15px; font-weight: 800; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .tool-tile i { display: block; font-style: normal; font-size: 9.5px; color: var(--text-muted); margin-top: 1px; }
+    .tool-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .tool-table { border-collapse: collapse; width: 100%; font-size: 11px; }
+    .tool-table th, .tool-table td { padding: 6px 7px; text-align: center; white-space: nowrap; }
+    .tool-table th {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .tool-table td { border-top: 1px solid rgba(51, 65, 85, 0.6); color: var(--text-sub); font-variant-numeric: tabular-nums; }
+    .tool-table td.em { color: var(--text-main); font-weight: 800; }
+    .tool-table tr.on td { background: rgba(56, 189, 248, 0.12); color: #bae6fd; }
+    .tool-notes ul { margin: 0; padding-left: 15px; font-size: 11px; color: var(--text-sub); line-height: 1.7; }
+    .tool-notes li { margin-bottom: 3px; }
+    .tool-pro-btn {
+      width: 100%;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tool-pro-frame { display: none; border-top: 1px solid var(--card-border); margin-top: 9px; padding-top: 9px; }
+    .tool-pro-frame.open { display: block; }
+    .tool-pro-frame iframe {
+      width: 100%;
+      height: min(76vh, 640px);
+      border: 0;
+      border-radius: 10px;
+      background: #0b1120;
+      display: block;
+    }
+
   </style>
 </head>
 <body>
@@ -1003,6 +1150,7 @@
       <button class="main-tab-btn active" id="mainTabGongsu" onclick="switchMainTab('gongsu')">📅 공수</button>
       <button class="main-tab-btn" id="mainTabMeal" onclick="switchMainTab('meal')">🍽️ 식단·날씨</button>
       <button class="main-tab-btn" id="mainTabBus" onclick="switchMainTab('bus')">🚌 통근버스</button>
+      <button class="main-tab-btn" id="mainTabTools" onclick="switchMainTab('tools')">🧰 도구함</button>
     </div>
 
     <div id="viewGongsu" style="display:flex; flex-direction:column; gap:16px;">
@@ -1208,6 +1356,218 @@
       </div>
     </div>
 
+    <!-- ══════════ 현장 도구함 ══════════ -->
+    <div id="viewTools" style="display:none; flex-direction:column; gap:14px;">
+      <div class="quick-bar">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:14px; font-weight:700;">🧰 현장 도구함</span>
+          <span style="font-size:10.5px; color:var(--text-muted);">배 안(오프라인)에서도 OK</span>
+        </div>
+        <div class="sub-tabs" id="toolTabs" style="margin-bottom:10px;">
+          <button class="sub-btn active" id="toolTab_pipe" onclick="switchTool('pipe')">🔧 배관</button>
+          <button class="sub-btn" id="toolTab_weld" onclick="switchTool('weld')">⚡ 용접 TIG</button>
+          <button class="sub-btn" id="toolTab_conv" onclick="switchTool('conv')">🔩 단위·볼트</button>
+        </div>
+
+        <!-- ① 배관 계산기 -->
+        <div id="toolPane_pipe" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="tool-card">
+            <div class="tool-row">
+              <span class="tool-label">관경</span>
+              <select class="tool-select" id="ptSize" onchange="ptSizeChange()"></select>
+            </div>
+            <div class="tool-row" style="justify-content:space-between;">
+              <span class="tool-sub" id="ptOd">OD 114.3 mm · 4B</span>
+              <span class="tool-sub" id="ptElbowRef">90° 롱 152.4</span>
+            </div>
+            <div class="tool-chips" id="ptAngleChips">
+              <button type="button" class="tool-chip" data-a="11.25" onclick="ptSetAngle(11.25)">11¼°</button>
+              <button type="button" class="tool-chip" data-a="22.5" onclick="ptSetAngle(22.5)">22½°</button>
+              <button type="button" class="tool-chip active" data-a="45" onclick="ptSetAngle(45)">45°</button>
+              <button type="button" class="tool-chip" data-a="60" onclick="ptSetAngle(60)">60°</button>
+              <button type="button" class="tool-chip" data-a="90" onclick="ptSetAngle(90)">90°</button>
+            </div>
+            <div class="tool-grid2">
+              <label class="tool-field"><span>편차 Set</span>
+                <div class="tool-inwrap"><input type="number" id="ptSet" inputmode="decimal" step="1" min="0" value="300" oninput="ptCalc('set')"><i>mm</i></div>
+              </label>
+              <label class="tool-field"><span>사선 Travel</span>
+                <div class="tool-inwrap"><input type="number" id="ptTravel" inputmode="decimal" step="1" min="0" value="424.3" oninput="ptCalc('travel')"><i>mm</i></div>
+              </label>
+              <label class="tool-field"><span>가로 Run</span>
+                <div class="tool-inwrap"><input type="number" id="ptRun" inputmode="decimal" step="1" min="0" value="300" oninput="ptCalc('run')"><i>mm</i></div>
+              </label>
+              <label class="tool-field"><span>각도 θ</span>
+                <div class="tool-inwrap"><input type="number" id="ptAngle" inputmode="decimal" step="0.5" min="1" max="89.9" value="45" oninput="ptCalc('angle')"><i>°</i></div>
+              </label>
+            </div>
+            <p class="tool-hint" id="ptFormula">Set = Travel × sin θ ・ Run = Travel × cos θ</p>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-row">
+              <span class="tool-label">엘보</span>
+              <select class="tool-select" id="ptElbow" onchange="ptCalcCut()">
+                <option value="LR">90° 롱 (1.5D)</option>
+                <option value="SR">90° 숏 (1.0D)</option>
+              </select>
+            </div>
+            <div class="tool-grid2">
+              <label class="tool-field"><span>Take-out (1개)</span>
+                <div class="tool-inwrap"><input type="number" id="ptTake" inputmode="decimal" step="0.1" min="0" value="152.4" oninput="ptCalcCut('direct')"><i>mm</i></div>
+              </label>
+              <label class="tool-field"><span>루트 갭</span>
+                <div class="tool-inwrap"><input type="number" id="ptGap" inputmode="decimal" step="0.5" min="0" value="0" oninput="ptCalcCut()"><i>mm</i></div>
+              </label>
+            </div>
+            <div class="tool-big" id="ptCutBox"><span>절단 중심 길이</span><b id="ptCut">272.4</b><i>mm</i></div>
+            <p class="tool-hint" id="ptCutFormula">424.3 − (76.2 × 2)</p>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-label">🔧 배관 계산기 Pro</div>
+            <p class="tool-hint">롤링 오프셋 3D 입체 도면 · 마이터 컷 8등분 마킹표 · 관경/볼트/스패너 표까지 한 번에</p>
+            <button type="button" class="tool-pro-btn" id="ptProBtn" onclick="togglePipePro()">🔧 Pro 계산기 열기 (롤링·마이터)</button>
+            <div class="tool-pro-frame" id="ptProFrameWrap">
+              <iframe id="ptProFrame" title="배관 계산기 Pro" src="./pipe.html" loading="lazy"></iframe>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-label">📐 관경 · 엘보 조견표 <span style="font-size:10px; color:var(--text-muted); font-weight:600;">JIS / ASME</span></div>
+            <div class="tool-table-wrap">
+              <table class="tool-table" id="ptTable"></table>
+            </div>
+            <p class="tool-hint">Take-out = tan(θ/2) × (90° 엘보 중심값) · 발주·절단 전 제조사 도면으로 최종 확인</p>
+          </div>
+        </div>
+
+        <!-- ② 용접 · TIG -->
+        <div id="toolPane_weld" style="display:none; flex-direction:column; gap:10px;">
+          <div class="tool-card">
+            <div class="tool-row">
+              <span class="tool-label">모재</span>
+              <select class="tool-select" id="wdSize" onchange="wdUpdate()"></select>
+              <select class="tool-select" id="wdSch" style="max-width:96px;" onchange="wdUpdate()">
+                <option value="40">SCH40</option>
+                <option value="80" selected>SCH80</option>
+                <option value="0">직접</option>
+              </select>
+            </div>
+            <div class="tool-row" style="justify-content:space-between;">
+              <span class="tool-sub">두께 <b id="wdT" style="color:var(--text-main);">6.0</b> mm</span>
+              <span class="tool-sub">탄소강·STS · DCEN(직류 정극성)</span>
+            </div>
+            <label class="tool-field"><span>두께 직접 입력 (mm)</span>
+              <div class="tool-inwrap"><input type="number" id="wdCustom" inputmode="decimal" step="0.1" min="1" value="6" oninput="wdCustomChange()"><i>mm</i></div>
+            </label>
+            <div class="tool-tiles" style="margin-top:2px;">
+              <div class="tool-tile"><span>적정 전류</span><b id="wdAmp">145–180</b><i>A</i></div>
+              <div class="tool-tile"><span>텅스텐 봉</span><b id="wdTung">2.4</b><i>mm</i></div>
+              <div class="tool-tile"><span>아르곤</span><b id="wdGas">11–13</b><i>L/min</i></div>
+              <div class="tool-tile"><span>루트 갭</span><b id="wdGap">3–4</b><i>mm</i></div>
+              <div class="tool-tile"><span>각장(Land)</span><b id="wdLand">2</b><i>mm</i></div>
+              <div class="tool-tile"><span>패스</span><b id="wdPass">3</b><i>회</i></div>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-label">📋 두께별 실전 기준표</div>
+            <div class="tool-table-wrap">
+              <table class="tool-table" id="wdTable"></table>
+            </div>
+            <p class="tool-hint" id="wdSchHint">SCH40 · SCH80 벽두께는 ASME B36.10 기준</p>
+          </div>
+
+          <div class="tool-card tool-notes">
+            <div class="tool-label">⚡ 현장 체크</div>
+            <ul>
+              <li><b>스테인리스</b>는 탄소강보다 전류 10~15% 낮게, 이면 백퍼지 아르곤 5~8 L/min.</li>
+              <li><b>알루미늄</b>은 AC · 클리닝 30~40% · 전류는 강 대비 1.3~1.6배.</li>
+              <li>텅스텐: 2% 토리아트(빨강)·란타나트(노랑)·세리아(회색). 스틱아웃 4~6mm, 아크 길이 1~2mm.</li>
+              <li>마이터·루트 갭·각장은 <b>WPS(용접시방서)</b>가 우선 — 이 표는 초기 세팅 참고값.</li>
+              <li>두꺼운 탄소강(10mm↑)은 100~150℃ 예열하면 융합 불량이 줄어요.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ③ 단위 · 볼트 · 스패너 -->
+        <div id="toolPane_conv" style="display:none; flex-direction:column; gap:10px;">
+          <div class="tool-card">
+            <div class="tool-label">📏 인치 ↔ mm 변환</div>
+            <div class="tool-grid2">
+              <label class="tool-field"><span>인치 (분수 가능)</span>
+                <div class="tool-inwrap"><input type="text" id="cvInch" placeholder="1 1/2" value="1 1/2" oninput="cvFromInch()"><i>in</i></div>
+              </label>
+              <label class="tool-field"><span>mm</span>
+                <div class="tool-inwrap"><input type="number" id="cvMm" inputmode="decimal" step="0.1" min="0" value="38.1" oninput="cvFromMm()"><i>mm</i></div>
+              </label>
+            </div>
+            <div class="tool-big"><span id="cvFrac">1 1/2″</span><b id="cvDec">38.1</b><i>mm</i></div>
+            <div class="tool-chips" id="cvChips">
+              <button type="button" class="tool-chip" onclick="cvSetFrac('1/16')">1/16</button>
+              <button type="button" class="tool-chip" onclick="cvSetFrac('1/8')">1/8</button>
+              <button type="button" class="tool-chip" onclick="cvSetFrac('3/16')">3/16</button>
+              <button type="button" class="tool-chip" onclick="cvSetFrac('1/4')">1/4</button>
+              <button type="button" class="tool-chip" onclick="cvSetFrac('5/16')">5/16</button>
+              <button type="button" class="tool-chip" onclick="cvSetFrac('3/8')">3/8</button>
+              <button type="button" class="tool-chip" onclick="cvSetFrac('1/2')">1/2</button>
+              <button type="button" class="tool-chip" onclick="cvSetFrac('5/8')">5/8</button>
+              <button type="button" class="tool-chip" onclick="cvSetFrac('3/4')">3/4</button>
+              <button type="button" class="tool-chip" onclick="cvSetFrac('1')">1</button>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-row">
+              <span class="tool-label">플랜지</span>
+              <select class="tool-select" id="cvFlgSize" onchange="cvFlange()"></select>
+              <select class="tool-select" id="cvFlgStd" style="max-width:112px;" onchange="cvFlange()">
+                <option value="jis">JIS 10K</option>
+                <option value="ansi">ASME 150</option>
+              </select>
+            </div>
+            <div class="tool-tiles">
+              <div class="tool-tile"><span>볼트</span><b id="cvBolt">M16</b><i id="cvBoltN">8개</i></div>
+              <div class="tool-tile"><span>스패너</span><b id="cvSpan">24</b><i>mm</i></div>
+              <div class="tool-tile"><span>PCD</span><b id="cvPcd">175</b><i>mm</i></div>
+              <div class="tool-tile"><span>플랜지 OD</span><b id="cvOd">210</b><i>mm</i></div>
+            </div>
+            <div class="tool-table-wrap">
+              <table class="tool-table" id="cvTable"></table>
+            </div>
+            <p class="tool-hint">규격 참고용 · 제조사 도면·성적서로 최종 확인</p>
+          </div>
+
+          <div class="tool-card">
+            <div class="tool-label">⚖️ 무게 계산 (강 7.85 g/cm³)</div>
+            <div class="tool-grid2">
+              <label class="tool-field"><span>배관 OD</span>
+                <div class="tool-inwrap"><input type="number" id="wtOd" inputmode="decimal" step="0.1" min="0" value="114.3" oninput="wtCalc()"><i>mm</i></div>
+              </label>
+              <label class="tool-field"><span>벽 두께 t</span>
+                <div class="tool-inwrap"><input type="number" id="wtT" inputmode="decimal" step="0.1" min="0" value="6.02" oninput="wtCalc()"><i>mm</i></div>
+              </label>
+              <label class="tool-field"><span>배관 길이</span>
+                <div class="tool-inwrap"><input type="number" id="wtLen" inputmode="decimal" step="10" min="0" value="6000" oninput="wtCalc()"><i>mm</i></div>
+              </label>
+              <label class="tool-field"><span>철판 두께</span>
+                <div class="tool-inwrap"><input type="number" id="wtPlT" inputmode="decimal" step="0.5" min="0" value="6" oninput="wtCalc()"><i>mm</i></div>
+              </label>
+              <label class="tool-field"><span>철판 가로</span>
+                <div class="tool-inwrap"><input type="number" id="wtPlW" inputmode="decimal" step="10" min="0" value="1200" oninput="wtCalc()"><i>mm</i></div>
+              </label>
+              <label class="tool-field"><span>철판 세로</span>
+                <div class="tool-inwrap"><input type="number" id="wtPlH" inputmode="decimal" step="10" min="0" value="2400" oninput="wtCalc()"><i>mm</i></div>
+              </label>
+            </div>
+            <div class="tool-big"><span>배관</span><b id="wtPipe">0</b><i>kg</i></div>
+            <p class="tool-hint" id="wtHint">단위중량 0 kg/m · 철판 1장 0 kg</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="pwa-tip">
       💡 <strong>아이폰</strong>은 사파리 공유(↑) 또는 ··· → <strong>[홈 화면에 추가]</strong>, <strong>갤럭시</strong>는 삼성인터넷·크롬에서 <strong>[앱 설치]</strong> 하시면 1초 만에 켜져요!
     </div>
@@ -1319,14 +1679,14 @@
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="forceRefreshApp()">🔄 앱 최신 버전 새로고침</button>
 
-      <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v43)</button>
+      <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v44)</button>
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:12px;" onclick="openFeedbackModal()">💬 오류·시간표 수정 제보</button>
 
       <button type="button" id="adminStatsBtn" class="btn-backup" style="display:none; width:100%; margin-bottom:12px; border-color:var(--accent); color:var(--accent);" onclick="openAdminStats()">👑 관리자 통계 보기</button>
 
       <button class="btn-save" onclick="saveSettings()">저장 완료</button>
-      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v43 · 조선소 공수 계산기</div>
+      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v44 · 조선소 공수 계산기</div>
     </div>
   </div>
 
@@ -1387,7 +1747,11 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v43 (최신)</strong><br>
+          <strong style="color:var(--accent);">v44 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 🧰 <b>현장 도구함</b> 탭 추가 — 배관 계산기·용접 TIG 기준표·단위/볼트 변환기<br>• 🔧 배관 계산기 Pro(롤링 3D·마이터 컷)를 앱 안에서 바로 열기<br>• 📴 <b>오프라인 실행</b> — 배 안·전파 음영에서도 공수·식단·버스·도구함이 열려요<br>• 🔄 새로 열 때 최신 식단·날씨로 조용히 자동 갱신 (기록은 그대로)</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong>v43</strong><br>
           <span style="color:var(--text-sub);">• 데이터 로딩 속도 및 안정성 개선</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
@@ -2190,12 +2554,17 @@
       const isGongsu = tab === "gongsu";
       const isMeal = tab === "meal";
       const isBus = tab === "bus";
+      const isTools = tab === "tools";
       document.getElementById("viewGongsu").style.display = isGongsu ? "flex" : "none";
       document.getElementById("viewMeal").style.display = isMeal ? "flex" : "none";
       document.getElementById("viewBus").style.display = isBus ? "flex" : "none";
+      const toolsView = document.getElementById("viewTools");
+      if (toolsView) toolsView.style.display = isTools ? "flex" : "none";
       document.getElementById("mainTabGongsu").classList.toggle("active", isGongsu);
       document.getElementById("mainTabMeal").classList.toggle("active", isMeal);
       document.getElementById("mainTabBus").classList.toggle("active", isBus);
+      const toolsTab = document.getElementById("mainTabTools");
+      if (toolsTab) toolsTab.classList.toggle("active", isTools);
       if (isMeal) {
         trackFeatureHit("meal");
         document.getElementById("dayTabs").style.display = "flex";
@@ -2205,6 +2574,8 @@
       } else if (isBus) {
         trackFeatureHit("bus");
         initBusView();
+      } else if (isTools) {
+        initToolsView();
       }
     }
 
@@ -2656,7 +3027,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v43";
+    const APP_BUILD = "v44";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
@@ -3826,10 +4197,86 @@
       }
     }
 
+    /* ══════════════════════════════════════════════════════════
+       오프라인 · 자동 새 버전 반영
+       - 온라인 복귀/화면 다시 열림 → 새 index.html 확인 → 조용히 새로고침
+       - 공수 기록(localStorage)은 건드리지 않음, 빌드당 1회 가드로 루프 방지
+       ══════════════════════════════════════════════════ */
+    const UPDATE_GAP_MS = 10 * 60 * 1000;
+    let updateCheckBusy = false;
+
+    function appIsBusyTyping() {
+      try {
+        const openModal = document.querySelector(".modal-overlay.open");
+        if (openModal && openModal.id !== "pwaInstallModal") return true;
+        const el = document.activeElement;
+        if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) {
+          if ((el.value || "").trim()) return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function syncServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      try {
+        navigator.serviceWorker.getRegistration()
+          .then((reg) => { if (reg) reg.update().catch(() => {}); })
+          .catch(() => {});
+      } catch (e) {}
+    }
+
+    async function checkForAppUpdate(force) {
+      if (!navigator.onLine) return;
+      if (document.visibilityState === "hidden") return;
+      if (updateCheckBusy) return;
+      const now = Date.now();
+      let last = 0;
+      try { last = Number(sessionStorage.getItem("gongsu_update_checked_at") || 0); } catch (e) {}
+      if (!force && last && now - last < UPDATE_GAP_MS) return;
+      updateCheckBusy = true;
+      try { sessionStorage.setItem("gongsu_update_checked_at", String(now)); } catch (e) {}
+      try {
+        const res = await fetch("./index.html?check=" + now, { cache: "no-store" });
+        if (!res.ok) return;
+        const html = await res.text();
+        const m = html.match(/const\s+APP_BUILD\s*=\s*["']([^"']+)["']/);
+        if (!m) return;
+        const remoteBuild = m[1];
+        if (remoteBuild === APP_BUILD) return;
+        // 이 빌드로 이미 한 번 리로드했다면 다시 X (무한 루프 방지)
+        let guard = "";
+        try { guard = sessionStorage.getItem("gongsu_reload_guard") || ""; } catch (e) {}
+        if (guard === remoteBuild) return;
+        // 입력 중·모달 열림이면 다음 기회로 미룸
+        if (appIsBusyTyping()) {
+          try { sessionStorage.removeItem("gongsu_update_checked_at"); } catch (e) {}
+          return;
+        }
+        try { sessionStorage.setItem("gongsu_reload_guard", remoteBuild); } catch (e) {}
+        try {
+          const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
+          if (reg) await reg.update();
+        } catch (e) {}
+        location.replace(location.pathname + "?v=" + now + location.hash);
+      } catch (e) {
+      } finally {
+        updateCheckBusy = false;
+      }
+    }
+
     function initPwaSupport() {
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
       }
+      window.addEventListener("online", () => { checkForAppUpdate(true); });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          syncServiceWorker();
+          setTimeout(() => checkForAppUpdate(false), 900);
+        }
+      });
+      setTimeout(() => checkForAppUpdate(false), 5000);
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
@@ -3840,6 +4287,532 @@
         closePwaModal();
       });
       setTimeout(openPwaModal, 650);
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       현장 도구함 ① 배관  ② 용접·TIG  ③ 단위·볼트
+       ══════════════════════════════════════════════════ */
+    const T_PIPE = [
+      {a:15,  b:"1/2",   jis:21.7,  ansi:21.3,  e90:38.1,  e90s:null,  e45:15.8,  e45s:null},
+      {a:20,  b:"3/4",   jis:27.2,  ansi:26.7,  e90:38.1,  e90s:null,  e45:15.8,  e45s:null},
+      {a:25,  b:"1",     jis:34.0,  ansi:33.4,  e90:38.1,  e90s:25.4,  e45:15.8,  e45s:null},
+      {a:32,  b:"1 1/4", jis:42.7,  ansi:42.2,  e90:47.6,  e90s:31.8,  e45:19.7,  e45s:null},
+      {a:40,  b:"1 1/2", jis:48.6,  ansi:48.3,  e90:57.2,  e90s:38.1,  e45:23.7,  e45s:15.8},
+      {a:50,  b:"2",     jis:60.5,  ansi:60.3,  e90:76.2,  e90s:50.8,  e45:31.6,  e45s:21.0},
+      {a:65,  b:"2 1/2", jis:76.3,  ansi:73.0,  e90:95.3,  e90s:63.5,  e45:39.5,  e45s:26.3},
+      {a:80,  b:"3",     jis:89.1,  ansi:88.9,  e90:114.3, e90s:76.2,  e45:47.3,  e45s:31.6},
+      {a:90,  b:"3 1/2", jis:101.6, ansi:101.6, e90:133.4, e90s:88.9,  e45:55.3,  e45s:36.8},
+      {a:100, b:"4",     jis:114.3, ansi:114.3, e90:152.4, e90s:101.6, e45:63.1,  e45s:42.1},
+      {a:125, b:"5",     jis:139.8, ansi:141.3, e90:190.5, e90s:127.0, e45:78.9,  e45s:52.6},
+      {a:150, b:"6",     jis:165.2, ansi:168.3, e90:228.6, e90s:152.4, e45:94.7,  e45s:63.1},
+      {a:200, b:"8",     jis:216.3, ansi:219.1, e90:304.8, e90s:203.2, e45:126.3, e45s:84.2},
+      {a:250, b:"10",    jis:267.4, ansi:273.1, e90:381.0, e90s:254.0, e45:157.8, e45s:105.2},
+      {a:300, b:"12",    jis:318.5, ansi:323.9, e90:457.2, e90s:304.8, e45:189.4, e45s:126.2},
+      {a:350, b:"14",    jis:355.6, ansi:355.6, e90:533.4, e90s:355.6, e45:220.9, e45s:147.3},
+      {a:400, b:"16",    jis:406.4, ansi:406.4, e90:609.6, e90s:406.4, e45:252.5, e45s:168.3},
+      {a:450, b:"18",    jis:457.2, ansi:457.2, e90:685.8, e90s:457.2, e45:284.1, e45s:189.4},
+      {a:500, b:"20",    jis:508.0, ansi:508.0, e90:762.0, e90s:508.0, e45:315.6, e45s:210.4},
+      {a:550, b:"22",    jis:558.8, ansi:558.8, e90:838.2, e90s:558.8, e45:347.2, e45s:231.5},
+      {a:600, b:"24",    jis:609.6, ansi:609.6, e90:914.4, e90s:609.6, e45:378.7, e45s:252.5}
+    ];
+
+    const T_FLG_JIS = [
+      {a:15,  bolt:"M12", n:4,  pcd:70,  od:95},
+      {a:20,  bolt:"M12", n:4,  pcd:75,  od:100},
+      {a:25,  bolt:"M16", n:4,  pcd:90,  od:125},
+      {a:32,  bolt:"M16", n:4,  pcd:100, od:135},
+      {a:40,  bolt:"M16", n:4,  pcd:105, od:140},
+      {a:50,  bolt:"M16", n:4,  pcd:120, od:155},
+      {a:65,  bolt:"M16", n:4,  pcd:140, od:175},
+      {a:80,  bolt:"M16", n:8,  pcd:150, od:185},
+      {a:100, bolt:"M16", n:8,  pcd:175, od:210},
+      {a:125, bolt:"M20", n:8,  pcd:210, od:250},
+      {a:150, bolt:"M20", n:8,  pcd:240, od:280},
+      {a:200, bolt:"M20", n:12, pcd:290, od:330},
+      {a:250, bolt:"M22", n:12, pcd:355, od:400},
+      {a:300, bolt:"M22", n:16, pcd:400, od:445},
+      {a:350, bolt:"M22", n:16, pcd:445, od:490},
+      {a:400, bolt:"M24", n:16, pcd:510, od:560},
+      {a:450, bolt:"M24", n:20, pcd:565, od:620},
+      {a:500, bolt:"M24", n:20, pcd:620, od:675},
+      {a:600, bolt:"M30", n:24, pcd:730, od:795}
+    ];
+
+    const T_FLG_ANSI = [
+      {a:15,  bolt:'1/2"',   n:4,  pcd:60.3,  od:89.0,  wr:19},
+      {a:20,  bolt:'1/2"',   n:4,  pcd:69.9,  od:99.0,  wr:19},
+      {a:25,  bolt:'1/2"',   n:4,  pcd:79.4,  od:108.0, wr:19},
+      {a:32,  bolt:'1/2"',   n:4,  pcd:88.9,  od:117.0, wr:19},
+      {a:40,  bolt:'1/2"',   n:4,  pcd:98.6,  od:127.0, wr:19},
+      {a:50,  bolt:'5/8"',   n:4,  pcd:120.7, od:152.0, wr:24},
+      {a:65,  bolt:'5/8"',   n:4,  pcd:139.7, od:178.0, wr:24},
+      {a:80,  bolt:'5/8"',   n:4,  pcd:152.4, od:190.0, wr:24},
+      {a:90,  bolt:'5/8"',   n:8,  pcd:177.8, od:216.0, wr:24},
+      {a:100, bolt:'5/8"',   n:8,  pcd:190.5, od:229.0, wr:24},
+      {a:125, bolt:'3/4"',   n:8,  pcd:215.9, od:254.0, wr:29},
+      {a:150, bolt:'3/4"',   n:8,  pcd:241.3, od:279.0, wr:29},
+      {a:200, bolt:'3/4"',   n:8,  pcd:298.5, od:343.0, wr:29},
+      {a:250, bolt:'7/8"',   n:12, pcd:362.0, od:406.0, wr:33},
+      {a:300, bolt:'7/8"',   n:12, pcd:431.8, od:483.0, wr:33},
+      {a:350, bolt:'1"',     n:12, pcd:476.3, od:533.0, wr:38},
+      {a:400, bolt:'1"',     n:16, pcd:539.8, od:597.0, wr:38},
+      {a:450, bolt:'1-1/8"', n:16, pcd:577.9, od:635.0, wr:43},
+      {a:500, bolt:'1-1/8"', n:20, pcd:635.0, od:698.0, wr:43},
+      {a:600, bolt:'1-1/4"', n:20, pcd:749.3, od:813.0, wr:48}
+    ];
+
+    const T_SPAN = { M8:13, M10:17, M12:19, M14:22, M16:24, M18:27, M20:30, M22:32, M24:36, M27:41, M30:46, M33:50, M36:55 };
+
+    /* 두께(mm)별 TIG 기준 — 탄소강/STS 루트·필러, DCEN */
+    const T_WELD = [
+      { t:1.5, amp:[45,60],   tung:"1.6", gas:[7,9],   gap:[1.5,2],  land:[1,1.5],   pass:1 },
+      { t:2,   amp:[55,75],   tung:"1.6", gas:[8,10],  gap:[2,2.5],  land:[1,1.5],   pass:1 },
+      { t:2.5, amp:[70,90],   tung:"1.6", gas:[8,10],  gap:[2.5,3],  land:[1.5,1.5], pass:2 },
+      { t:3,   amp:[80,105],  tung:"2.4", gas:[9,11],  gap:[2.5,3],  land:[1.5,1.5], pass:2 },
+      { t:3.5, amp:[95,120],  tung:"2.4", gas:[9,11],  gap:[3,3],    land:[1.5,2],   pass:2 },
+      { t:4,   amp:[105,135], tung:"2.4", gas:[10,12], gap:[3,3],    land:[2,2],     pass:3 },
+      { t:5,   amp:[125,155], tung:"2.4", gas:[10,12], gap:[3,3.5],  land:[2,2],     pass:3 },
+      { t:6,   amp:[145,180], tung:"2.4", gas:[11,13], gap:[3,4],    land:[2,2],     pass:3 },
+      { t:8,   amp:[175,215], tung:"3.2", gas:[12,15], gap:[3,4],    land:[2,2.5],   pass:4 },
+      { t:10,  amp:[200,240], tung:"3.2", gas:[13,16], gap:[3,4],    land:[2.5,2.5], pass:4 },
+      { t:12,  amp:[220,270], tung:"3.2", gas:[14,17], gap:[4,4],    land:[2.5,3],   pass:5 },
+      { t:16,  amp:[260,320], tung:"4.0", gas:[16,20], gap:[4,5],    land:[3,3],     pass:5 }
+    ];
+
+    /* ASME B36.10 벽두께 SCH40 / SCH80 (mm) */
+    const T_SCH = {
+      15:[2.77,3.73],  20:[2.87,3.91],  25:[3.38,4.55],  32:[3.56,4.85],  40:[3.68,5.08],
+      50:[3.91,5.54],  65:[5.16,7.01],  80:[5.49,7.62],  90:[5.74,8.08], 100:[6.02,8.56],
+      125:[6.55,9.53], 150:[7.11,10.97],200:[8.18,12.70],250:[9.27,15.09],300:[10.31,17.48],
+      350:[11.13,19.05],400:[12.70,21.44],450:[12.70,23.83],500:[12.70,26.19],600:[12.70,30.96]
+    };
+
+    let toolsReady = false;
+
+    function tlNum(n, d) {
+      if (!isFinite(n)) return "";
+      const p = Math.pow(10, d || 0);
+      return String(Math.round(n * p) / p);
+    }
+
+    function tlFixed(n, d) {
+      if (!isFinite(n)) return "—";
+      return Number(n).toFixed(d);
+    }
+
+    function initToolsView() {
+      if (toolsReady) return;
+      toolsReady = true;
+      ptInit();
+      wdInit();
+      cvInit();
+      wtCalc();
+    }
+
+    function switchTool(name) {
+      ["pipe", "weld", "conv"].forEach((key) => {
+        const pane = document.getElementById("toolPane_" + key);
+        const tab = document.getElementById("toolTab_" + key);
+        if (pane) pane.style.display = key === name ? "flex" : "none";
+        if (tab) tab.classList.toggle("active", key === name);
+      });
+    }
+
+    /* ── ① 배관 ─────────────────────────────────────────── */
+    function ptPipe() {
+      const sel = document.getElementById("ptSize");
+      const a = Number(sel && sel.value);
+      return T_PIPE.find((p) => p.a === a) || T_PIPE[9];
+    }
+
+    function ptAngle() {
+      const el = document.getElementById("ptAngle");
+      const v = parseFloat(el && el.value);
+      if (!isFinite(v) || v <= 0) return 45;
+      return Math.min(v, 90);
+    }
+
+    function ptIsCorner() { return ptAngle() >= 89.5; }
+
+    function ptInit() {
+      const sel = document.getElementById("ptSize");
+      if (sel && !sel.options.length) {
+        sel.innerHTML = T_PIPE.map((p) =>
+          `<option value="${p.a}"${p.a === 100 ? " selected" : ""}>${p.a}A (${p.b}B) · OD ${p.jis.toFixed(1)}</option>`
+        ).join("");
+      }
+      ptRenderTable();
+      ptSizeChange();
+      ptCalc("set");
+    }
+
+    function ptSizeChange() {
+      const p = ptPipe();
+      const od = document.getElementById("ptOd");
+      if (od) od.innerText = `OD ${p.jis.toFixed(1)} mm · ${p.b}B`;
+      const ref = document.getElementById("ptElbowRef");
+      if (ref) ref.innerText = `90° 롱 ${p.e90.toFixed(1)} / 숏 ${p.e90s != null ? p.e90s.toFixed(1) : "—"}`;
+      ptCalcCut();
+      ptRenderTable();
+    }
+
+    function ptSetAngle(a) {
+      const el = document.getElementById("ptAngle");
+      if (el) el.value = a;
+      ptCalc("angle");
+    }
+
+    function ptCalc(src) {
+      const setEl = document.getElementById("ptSet");
+      const trEl = document.getElementById("ptTravel");
+      const runEl = document.getElementById("ptRun");
+      if (!setEl || !trEl || !runEl) return;
+      const deg = ptAngle();
+      const rad = deg * Math.PI / 180;
+      const corner = ptIsCorner();
+
+      if (corner) {
+        const r = parseFloat(runEl.value) || 0;
+        setEl.value = "";
+        trEl.value = tlNum(r, 1);
+      } else {
+        if (src === "travel") {
+          const t = parseFloat(trEl.value) || 0;
+          setEl.value = tlNum(t * Math.sin(rad), 1);
+          runEl.value = tlNum(t * Math.cos(rad), 1);
+        } else if (src === "run") {
+          const r = parseFloat(runEl.value) || 0;
+          setEl.value = tlNum(r * Math.tan(rad), 1);
+          trEl.value = tlNum(r / Math.cos(rad), 1);
+        } else {
+          const s = parseFloat(setEl.value) || 0;
+          trEl.value = tlNum(s / Math.sin(rad), 1);
+          runEl.value = tlNum(s / Math.tan(rad), 1);
+        }
+      }
+
+      const f = document.getElementById("ptFormula");
+      if (f) {
+        f.innerHTML = corner
+          ? "90° 코너 모드 · <b>가로 Run</b> 값을 직관 길이로 사용하고 엘보 2개 take-out을 빼요"
+          : `Set = Travel × sin ${tlNum(deg, 2)}° ・ Run = Travel × cos ${tlNum(deg, 2)}° ・ Travel = Set ÷ sin θ`;
+      }
+
+      document.querySelectorAll("#ptAngleChips .tool-chip").forEach((chip) => {
+        chip.classList.toggle("active", Math.abs(parseFloat(chip.getAttribute("data-a")) - deg) < 0.01);
+      });
+
+      ptCalcCut();
+    }
+
+    function ptCalcCut(src) {
+      const p = ptPipe();
+      const kindEl = document.getElementById("ptElbow");
+      const kind = kindEl ? kindEl.value : "LR";
+      const takeEl = document.getElementById("ptTake");
+      const gapEl = document.getElementById("ptGap");
+      if (!takeEl) return;
+
+      const deg = ptAngle();
+      if (src !== "direct") {
+        const base = kind === "SR" ? (p.e90s != null ? p.e90s : p.e90) : p.e90;
+        takeEl.value = tlNum(base * Math.tan(deg * Math.PI / 360), 1);
+      }
+      const TO = parseFloat(takeEl.value) || 0;
+      const gap = parseFloat(gapEl && gapEl.value) || 0;
+      const len = ptIsCorner()
+        ? (parseFloat(document.getElementById("ptRun").value) || 0)
+        : (parseFloat(document.getElementById("ptTravel").value) || 0);
+      const cut = len - 2 * TO - 2 * gap;
+
+      const box = document.getElementById("ptCutBox");
+      const val = document.getElementById("ptCut");
+      const formula = document.getElementById("ptCutFormula");
+      if (val) val.innerText = cut > 0 ? tlFixed(cut, 1) : "—";
+      if (box) box.classList.toggle("warn", !(cut > 0));
+      if (formula) {
+        formula.innerText = cut > 0
+          ? `${tlFixed(len, 1)} − (${tlFixed(TO, 1)} × 2)${gap ? ` − (${tlFixed(gap, 1)} × 2)` : ""}`
+          : "엘보 take-out이 길이보다 커요 — 관경·엘보·각도를 확인하세요";
+      }
+    }
+
+    function ptRenderTable() {
+      const tb = document.getElementById("ptTable");
+      if (!tb) return;
+      const cur = ptPipe().a;
+      const fmtS = (v) => (v != null ? v.toFixed(1) : "—");
+      let html = "<thead><tr><th>A</th><th>B</th><th>OD</th><th>90롱</th><th>90숏</th><th>45롱</th><th>45숏</th></tr></thead><tbody>";
+      T_PIPE.forEach((p) => {
+        html += `<tr class="${p.a === cur ? "on" : ""}"><td class="em">${p.a}A</td><td>${p.b}</td><td>${p.jis.toFixed(1)}</td>` +
+          `<td>${fmtS(p.e90)}</td><td>${fmtS(p.e90s)}</td><td>${fmtS(p.e45)}</td><td>${fmtS(p.e45s)}</td></tr>`;
+      });
+      tb.innerHTML = html + "</tbody>";
+    }
+
+    function togglePipePro() {
+      const wrap = document.getElementById("ptProFrameWrap");
+      const btn = document.getElementById("ptProBtn");
+      if (!wrap) return;
+      const open = wrap.classList.toggle("open");
+      if (btn) btn.innerText = open ? "✕ Pro 계산기 접기" : "🔧 Pro 계산기 열기 (롤링·마이터)";
+      if (open) {
+        const frame = document.getElementById("ptProFrame");
+        if (frame && !frame.getAttribute("src")) frame.setAttribute("src", "./pipe.html");
+        setTimeout(() => { try { wrap.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 120);
+      }
+    }
+
+    /* ── ② 용접 · TIG ───────────────────────────────────── */
+    function wdInit() {
+      const sel = document.getElementById("wdSize");
+      if (sel && !sel.options.length) {
+        sel.innerHTML = T_PIPE.filter((p) => p.a <= 300).map((p) =>
+          `<option value="${p.a}"${p.a === 100 ? " selected" : ""}>${p.a}A (${p.b}B) · OD ${p.jis.toFixed(1)}</option>`
+        ).join("");
+      }
+      wdRenderTable();
+      wdUpdate();
+    }
+
+    function tlWeldFor(t) {
+      const rows = T_WELD;
+      if (t <= rows[0].t) return rows[0];
+      for (let i = 1; i < rows.length; i++) {
+        if (t <= rows[i].t) {
+          const p = (t - rows[i - 1].t) / (rows[i].t - rows[i - 1].t);
+          const mix = (a, b) => Math.round(a + (b - a) * p);
+          const mixPair = (key) => [
+            mix(rows[i - 1][key][0], rows[i][key][0]),
+            mix(rows[i - 1][key][1], rows[i][key][1])
+          ];
+          return {
+            t: t,
+            amp: mixPair("amp"),
+            tung: p < 0.5 ? rows[i - 1].tung : rows[i].tung,
+            gas: mixPair("gas"),
+            gap: mixPair("gap"),
+            land: mixPair("land"),
+            pass: mix(rows[i - 1].pass, rows[i].pass)
+          };
+        }
+      }
+      return rows[rows.length - 1];
+    }
+
+    function tlRange(pair) {
+      const lo = tlNum(pair[0], 1);
+      const hi = tlNum(pair[1], 1);
+      return lo === hi ? lo : `${lo}–${hi}`;
+    }
+
+    function wdUpdate() {
+      const sizeSel = document.getElementById("wdSize");
+      const schSel = document.getElementById("wdSch");
+      const custom = document.getElementById("wdCustom");
+      if (!sizeSel || !schSel || !custom) return;
+      const a = Number(sizeSel.value);
+      const sch = schSel.value;
+      let t;
+      if (sch === "0") {
+        t = parseFloat(custom.value) || 3;
+      } else {
+        const row = T_SCH[a] || [3, 5];
+        t = sch === "40" ? row[0] : row[1];
+        custom.value = tlNum(t, 2);
+      }
+      const w = tlWeldFor(t);
+      const put = (id, text) => { const el = document.getElementById(id); if (el) el.innerText = text; };
+      put("wdT", tlFixed(t, 1));
+      put("wdAmp", `${w.amp[0]}–${w.amp[1]}`);
+      put("wdTung", w.tung);
+      put("wdGas", tlRange(w.gas));
+      put("wdGap", tlRange(w.gap));
+      put("wdLand", tlRange(w.land));
+      put("wdPass", w.pass);
+      const hint = document.getElementById("wdSchHint");
+      if (hint) {
+        hint.innerText = sch === "0"
+          ? "직접 입력 두께 기준 · WPS 우선"
+          : `SCH${sch} 벽두께 ${tlFixed(t, 2)} mm (ASME B36.10) · 스테인리스는 10~15% 낮게`;
+      }
+      wdHighlight(t);
+      wtQuickFromWeld(a, t);
+    }
+
+    function wdCustomChange() {
+      const schSel = document.getElementById("wdSch");
+      if (schSel) schSel.value = "0";
+      wdUpdate();
+    }
+
+    function wdRenderTable() {
+      const tb = document.getElementById("wdTable");
+      if (!tb) return;
+      let html = "<thead><tr><th>두께</th><th>전류(A)</th><th>텅스텐</th><th>아르곤</th><th>루트갭</th><th>각장</th><th>패스</th></tr></thead><tbody>";
+      T_WELD.forEach((w) => {
+        html += `<tr data-t="${w.t}"><td class="em">${w.t} mm</td><td>${w.amp[0]}–${w.amp[1]}</td>` +
+          `<td>${w.tung}</td><td>${tlRange(w.gas)}</td><td>${tlRange(w.gap)}</td><td>${tlRange(w.land)}</td><td>${w.pass}</td></tr>`;
+      });
+      tb.innerHTML = html + "</tbody>";
+    }
+
+    function wdHighlight(t) {
+      let best = null;
+      let bestDiff = Infinity;
+      document.querySelectorAll("#wdTable tbody tr").forEach((tr) => {
+        tr.classList.remove("on");
+        const d = Math.abs(Number(tr.getAttribute("data-t")) - t);
+        if (d < bestDiff) { bestDiff = d; best = tr; }
+      });
+      if (best) best.classList.add("on");
+    }
+
+    /* ── ③ 단위 · 볼트 · 스패너 ─────────────────────────── */
+    function cvInit() {
+      const sel = document.getElementById("cvFlgSize");
+      if (sel && !sel.options.length) {
+        sel.innerHTML = T_FLG_JIS.map((f) =>
+          `<option value="${f.a}"${f.a === 100 ? " selected" : ""}>${f.a}A</option>`
+        ).join("");
+      }
+      cvFlange();
+      cvFromInch();
+    }
+
+    function tlParseInch(str) {
+      let s = String(str || "").trim().replace(/[″"']/g, "").replace(/inch/gi, "").replace(/mm/gi, "").replace(/,/g, "");
+      if (!s) return NaN;
+      const mixed = s.match(/^(\d+)[\s\-]+(\d+)\/(\d+)$/);
+      if (mixed) return Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]);
+      const frac = s.match(/^(\d+)\/(\d+)$/);
+      if (frac) return Number(frac[1]) / Number(frac[2]);
+      const n = parseFloat(s);
+      return isFinite(n) ? n : NaN;
+    }
+
+    function tlFracOf(inch) {
+      const den = 16;
+      const total = Math.round(inch * den);
+      const whole = Math.floor(total / den);
+      const num = total % den;
+      if (num === 0) return `${whole}″`;
+      let n = num;
+      let d = den;
+      while (n % 2 === 0 && d % 2 === 0) { n /= 2; d /= 2; }
+      return whole > 0 ? `${whole} ${n}/${d}″` : `${n}/${d}″`;
+    }
+
+    function cvFromInch() {
+      const inchEl = document.getElementById("cvInch");
+      const mmEl = document.getElementById("cvMm");
+      const fracEl = document.getElementById("cvFrac");
+      const decEl = document.getElementById("cvDec");
+      if (!inchEl || !mmEl) return;
+      const inch = tlParseInch(inchEl.value);
+      if (!isFinite(inch)) {
+        if (fracEl) fracEl.innerText = "—";
+        if (decEl) decEl.innerText = "—";
+        return;
+      }
+      mmEl.value = tlNum(inch * 25.4, 2);
+      if (fracEl) fracEl.innerText = tlFracOf(inch);
+      if (decEl) decEl.innerText = tlFixed(inch * 25.4, 2);
+    }
+
+    function cvFromMm() {
+      const inchEl = document.getElementById("cvInch");
+      const mmEl = document.getElementById("cvMm");
+      const fracEl = document.getElementById("cvFrac");
+      const decEl = document.getElementById("cvDec");
+      if (!inchEl || !mmEl) return;
+      const mm = parseFloat(mmEl.value);
+      if (!isFinite(mm)) {
+        if (fracEl) fracEl.innerText = "—";
+        if (decEl) decEl.innerText = "—";
+        return;
+      }
+      const inch = mm / 25.4;
+      const whole = Math.floor(inch);
+      const total = Math.round((inch - whole) * 16);
+      let frac = "";
+      if (total !== 16 && total > 0) {
+        let n = total;
+        let d = 16;
+        while (n % 2 === 0 && d % 2 === 0) { n /= 2; d /= 2; }
+        frac = `${n}/${d}`;
+      }
+      inchEl.value = frac ? (whole > 0 ? `${whole} ${frac}` : frac) : String(whole + (total === 16 ? 1 : 0));
+      if (fracEl) fracEl.innerText = tlFracOf(inch);
+      if (decEl) decEl.innerText = tlFixed(mm, 2);
+    }
+
+    function cvSetFrac(frac) {
+      const inchEl = document.getElementById("cvInch");
+      if (!inchEl) return;
+      inchEl.value = frac;
+      cvFromInch();
+    }
+
+    function cvFlange() {
+      const sizeEl = document.getElementById("cvFlgSize");
+      const stdEl = document.getElementById("cvFlgStd");
+      if (!sizeEl || !stdEl) return;
+      const a = Number(sizeEl.value);
+      const isJis = stdEl.value === "jis";
+      const list = isJis ? T_FLG_JIS : T_FLG_ANSI;
+      const row = list.find((f) => f.a === a) || list[9];
+      const span = isJis ? (T_SPAN[row.bolt] || "—") : row.wr;
+      const put = (id, text) => { const el = document.getElementById(id); if (el) el.innerText = text; };
+      put("cvBolt", row.bolt);
+      put("cvBoltN", `${row.n}개`);
+      put("cvSpan", span);
+      put("cvPcd", tlNum(row.pcd, 1));
+      put("cvOd", tlNum(row.od, 1));
+
+      const tb = document.getElementById("cvTable");
+      if (tb) {
+        let html = `<thead><tr><th>A</th><th>볼트</th><th>개수</th><th>스패너</th><th>PCD</th><th>OD</th></tr></thead><tbody>`;
+        list.forEach((f) => {
+          const sp = isJis ? (T_SPAN[f.bolt] || "—") : f.wr;
+          html += `<tr class="${f.a === row.a ? "on" : ""}"><td class="em">${f.a}A</td><td>${f.bolt}</td><td>${f.n}</td>` +
+            `<td>${sp}</td><td>${tlNum(f.pcd, 1)}</td><td>${tlNum(f.od, 1)}</td></tr>`;
+        });
+        tb.innerHTML = html + "</tbody>";
+      }
+    }
+
+    function wtQuickFromWeld(a, t) {
+      const p = T_PIPE.find((x) => x.a === a);
+      if (!p) return;
+      const odEl = document.getElementById("wtOd");
+      const tEl = document.getElementById("wtT");
+      if (odEl) odEl.value = tlNum(p.jis, 1);
+      if (tEl) tEl.value = tlNum(t, 2);
+      wtCalc();
+    }
+
+    function wtCalc() {
+      const num = (id, dv) => {
+        const el = document.getElementById(id);
+        const v = el ? parseFloat(el.value) : NaN;
+        return isFinite(v) && v > 0 ? v : dv;
+      };
+      const od = num("wtOd", 114.3);
+      const t = num("wtT", 6.02);
+      const len = num("wtLen", 6000);
+      const plT = num("wtPlT", 6);
+      const plW = num("wtPlW", 1200);
+      const plH = num("wtPlH", 2400);
+
+      const kgPerM = 0.02466 * t * (od - t);
+      const total = kgPerM * (len / 1000);
+      const plate = plW * plH * plT * 7.85e-6;
+
+      const val = document.getElementById("wtPipe");
+      if (val) val.innerText = tlFixed(total, 1);
+      const hint = document.getElementById("wtHint");
+      if (hint) hint.innerText = `단위중량 ${tlFixed(kgPerM, 2)} kg/m ・ 철판 1장 ${tlFixed(plate, 2)} kg`;
     }
 
     renderGearGrid();
