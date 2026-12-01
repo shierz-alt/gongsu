@@ -1527,7 +1527,7 @@
                 <option value="ansi">ASME 150</option>
               </select>
             </div>
-            <div class="tool-tiles">
+            <div class="tool-tiles" style="grid-template-columns:repeat(2, 1fr);">
               <div class="tool-tile"><span>볼트</span><b id="cvBolt">M16</b><i id="cvBoltN">8개</i></div>
               <div class="tool-tile"><span>스패너</span><b id="cvSpan">24</b><i>mm</i></div>
               <div class="tool-tile"><span>PCD</span><b id="cvPcd">175</b><i>mm</i></div>
@@ -2500,6 +2500,8 @@
         closeSettings();
         updateQuickLabels();
         renderCalendar();
+        // 기록 복구 직후: 최신 식단·날씨를 바로 다시 불러옴
+        try { loadWeather(); renderDayTabs(); renderMenus(); } catch (e) {}
         alert("기록이 복원되었습니다!");
       } catch (e) {
         alert("올바른 백업 형식이 아닙니다.");
