@@ -203,6 +203,9 @@ self.addEventListener("fetch", function (event) {
 
   var shell = shellFor(url.pathname);
 
+  // 앱이 새 버전을 확인할 때 쓰는 요청(?check=)은 SW 캐시를 거치지 않고 그대로 네트워크로
+  if (url.searchParams && url.searchParams.has("check")) return;
+
   // 앱 셸 문서 (내비게이션 포함)
   if (shell) {
     event.respondWith(networkFirst(event, request, shell));
