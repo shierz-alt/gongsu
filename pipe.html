@@ -2144,7 +2144,9 @@ function initSW(){
   // 부모 앱의 서비스워커가 이 페이지까지 캐시하므로 여기서는 등록하지 않음(스코프 충돌 방지)
   if(window.self !== window.top){ setOff("앱 내 실행", true); return; }
   setOff("저장 중", false);
-  navigator.serviceWorker.register("./pipe-sw.js").then(function(reg){
+  // 같은 스코프에는 서비스워커가 하나만 존재해야 해서, 단독 실행도 공수 앱 sw.js 를 함께 사용
+  // (sw.js 가 index.html·pipe.html 둘 다 미리 저장 → 서로 등록을 빼앗지 않음)
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function(reg){
     if(navigator.serviceWorker.controller){ setOff("오프라인 준비", true); }
     navigator.serviceWorker.addEventListener("controllerchange", function(){ setOff("오프라인 준비", true); });
     if(reg.active && navigator.serviceWorker.controller) setOff("오프라인 준비", true);
