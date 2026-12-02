@@ -952,6 +952,93 @@
       color: var(--text-main);
     }
 
+    /* ── v45 만족도 조사 팝업 ─────────────────────────────── */
+    .sr-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .sr-btn {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      min-height: 64px;
+      padding: 9px 2px 8px;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sr-btn .sr-emoji { font-size: 23px; line-height: 1; }
+    .sr-btn:active { transform: scale(0.96); }
+    .sr-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--text-main);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .sr-hint {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fca5a5;
+      min-height: 16px;
+      line-height: 1.35;
+      margin-top: 6px;
+    }
+    .sr-ta {
+      width: 100%;
+      background: var(--bg-color);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      line-height: 1.45;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+    }
+    .sr-ta:focus { border-color: var(--accent); }
+    .sr-ta::placeholder { color: var(--text-muted); font-size: 12.5px; }
+    .sr-link-row { display: flex; justify-content: center; gap: 16px; margin-top: -2px; }
+    .sr-link-row button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 2px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .gs-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 26px);
+      transform: translate(-50%, 14px);
+      max-width: calc(100% - 32px);
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
+      padding: 11px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 1200;
+    }
+    .gs-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
     /* ── 현장 도구함 ─────────────────────────────────────── */
     .tool-card {
       background: rgba(15, 23, 42, 0.72);
@@ -1680,14 +1767,16 @@
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="forceRefreshApp()">🔄 앱 최신 버전 새로고침</button>
 
-      <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v44)</button>
+      <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v45)</button>
+
+      <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openSurveyModal()">📊 만족도 조사 남기기 (10초)</button>
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:12px;" onclick="openFeedbackModal()">💬 오류·시간표 수정 제보</button>
 
       <button type="button" id="adminStatsBtn" class="btn-backup" style="display:none; width:100%; margin-bottom:12px; border-color:var(--accent); color:var(--accent);" onclick="openAdminStats()">👑 관리자 통계 보기</button>
 
       <button class="btn-save" onclick="saveSettings()">저장 완료</button>
-      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v44 · 조선소 공수 계산기</div>
+      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v45 · 조선소 공수 계산기</div>
     </div>
   </div>
 
@@ -1739,6 +1828,36 @@
     </div>
   </div>
 
+  <!-- v45 만족도 조사 Modal -->
+  <div class="modal-overlay" id="surveyModal">
+    <div class="modal-content" style="max-width:380px; gap:12px;">
+      <div class="modal-header">
+        <div class="modal-title">📊 앱 만족도 조사</div>
+        <button type="button" onclick="closeSurveyModal('later')" aria-label="닫기" style="background:none; border:none; color:var(--text-sub); font-size:20px; cursor:pointer; padding:0 2px;">✕</button>
+      </div>
+      <div style="font-size:12.5px; color:var(--text-sub); line-height:1.55; margin-top:-6px;">현장에서 더 편하게 쓰도록 다듬고 있어요.<br>딱 10초만 써주시면 다음 업데이트에 반영할게요!</div>
+      <div>
+        <div style="font-size:12px; font-weight:800; color:var(--text-main); margin-bottom:7px;">앱에 얼마나 만족하시나요?</div>
+        <div class="sr-row" id="surveyRateRow">
+          <button type="button" class="sr-btn" data-rate="bad" onclick="selectSurveyRate('bad')" aria-label="불만"><span class="sr-emoji">😞</span><span>불만</span></button>
+          <button type="button" class="sr-btn" data-rate="ok" onclick="selectSurveyRate('ok')" aria-label="보통"><span class="sr-emoji">😐</span><span>보통</span></button>
+          <button type="button" class="sr-btn" data-rate="good" onclick="selectSurveyRate('good')" aria-label="만족"><span class="sr-emoji">🙂</span><span>만족</span></button>
+          <button type="button" class="sr-btn" data-rate="great" onclick="selectSurveyRate('great')" aria-label="매우만족"><span class="sr-emoji">🤩</span><span>매우만족</span></button>
+        </div>
+        <div class="sr-hint" id="surveyHint"></div>
+      </div>
+      <div>
+        <div style="font-size:12px; font-weight:800; color:var(--text-main); margin-bottom:7px;">개선할 점이나 바라는 기능이 있나요? <span style="color:var(--text-muted); font-weight:600;">(선택)</span></div>
+        <textarea id="surveyComment" class="sr-ta" rows="3" maxlength="300" placeholder="예: 통근버스 시간이 바뀐 게 앱에 늦게 뜨는 것 같아요"></textarea>
+      </div>
+      <button type="button" class="btn-save" id="surveySendBtn" onclick="submitSurvey()">보내기</button>
+      <div class="sr-link-row">
+        <button type="button" onclick="closeSurveyModal('later')">나중에 하기</button>
+        <button type="button" onclick="closeSurveyModal('never')">다시 보지 않기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Patch Notes Modal -->
   <div class="modal-overlay" id="patchNotesModal">
     <div class="modal-content">
@@ -1748,7 +1867,11 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v44 (최신)</strong><br>
+          <strong style="color:var(--accent);">v45 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 📊 <b>앱 만족도 조사 팝업</b> — 불만·보통·만족·매우만족 + 개선할 점 한 줄 (10초)<br>• 설정 → <b>[만족도 조사 남기기]</b>로 언제든 다시 참여 가능<br>• 보낸 의견은 관리자 제보함·아침 브리핑에 그대로 모임</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong>v44</strong><br>
           <span style="color:var(--text-sub);">• 🧰 <b>현장 도구함</b> 탭 추가 — 배관 계산기·용접 TIG 기준표·단위/볼트 변환기<br>• 🔧 배관 계산기 Pro(롤링 3D·마이터 컷)를 앱 안에서 바로 열기<br>• 📴 <b>오프라인 실행</b> — 배 안·전파 음영에서도 공수·식단·버스·도구함이 열려요<br>• 🔄 새로 열 때 최신 식단·날씨로 조용히 자동 갱신 (기록은 그대로)</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
@@ -3030,7 +3153,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v44";
+    const APP_BUILD = "v45";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
@@ -3334,6 +3457,137 @@
         btn.disabled = false;
         btn.innerText = "보내기";
       }
+    }
+
+    /* ── v45 만족도 조사 팝업 ───────────────────────────────
+       - 앱 열고 1.5초 뒤 자동 표시 (설치 안내·사용법 등 다른 팝업이 떠 있으면 그 뒤로 미룸)
+       - 한 번 보내면 다시 안 뜸 / '나중에 하기'는 3일 / '다시 보지 않기'는 영구
+       - 보낸 내용은 기존 제보함(ntfy)으로 가서 아침 브리핑·관리자 화면에서 함께 읽힘 */
+    const SURVEY_DONE_KEY = "gongsu_survey_v45_done";
+    const SURVEY_SNOOZE_KEY = "gongsu_survey_v45_snooze_until";
+    const SURVEY_NEVER_KEY = "gongsu_survey_v45_never";
+    const SURVEY_SNOOZE_DAYS = 3;
+    const SURVEY_LABELS = { bad: "불만", ok: "보통", good: "만족", great: "매우만족" };
+    let selectedSurveyRate = "";
+    let surveyAutoTries = 0;
+    let surveyToastTimer = null;
+
+    function gsToast(msg) {
+      let el = document.getElementById("gsToast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "gsToast";
+        el.className = "gs-toast";
+        el.setAttribute("role", "status");
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(surveyToastTimer);
+      surveyToastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function surveySuppressed() {
+      try {
+        if (localStorage.getItem(SURVEY_DONE_KEY)) return true;
+        if (localStorage.getItem(SURVEY_NEVER_KEY) === "1") return true;
+        const until = Number(localStorage.getItem(SURVEY_SNOOZE_KEY) || 0) || 0;
+        if (until && Date.now() < until) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function openSurveyModal() {
+      closeSettings();
+      const modal = document.getElementById("surveyModal");
+      if (!modal) return;
+      selectedSurveyRate = "";
+      document.querySelectorAll("#surveyRateRow .sr-btn").forEach(b => b.classList.remove("active"));
+      const hint = document.getElementById("surveyHint");
+      if (hint) hint.textContent = "";
+      const ta = document.getElementById("surveyComment");
+      if (ta) ta.value = "";   // 직접 열었을 때는 빈 칸에서 새로 작성
+      modal.classList.add("open");
+      try { if (!isAdminMode()) fetch(statHit("surveyv45_shown")).catch(() => {}); } catch (e) {}
+    }
+
+    function closeSurveyModal(mode) {
+      const modal = document.getElementById("surveyModal");
+      if (modal) modal.classList.remove("open");
+      try {
+        if (mode === "never") {
+          localStorage.setItem(SURVEY_NEVER_KEY, "1");
+        } else if (mode === "later") {
+          localStorage.setItem(SURVEY_SNOOZE_KEY, String(Date.now() + SURVEY_SNOOZE_DAYS * 86400000));
+        }
+      } catch (e) {}
+    }
+
+    function selectSurveyRate(rate) {
+      selectedSurveyRate = rate;
+      document.querySelectorAll("#surveyRateRow .sr-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.rate === rate);
+      });
+      const hint = document.getElementById("surveyHint");
+      if (hint) hint.textContent = "";
+    }
+
+    async function submitSurvey() {
+      const hint = document.getElementById("surveyHint");
+      if (!selectedSurveyRate) {
+        if (hint) hint.textContent = "만족도를 먼저 하나만 눌러주세요!";
+        return;
+      }
+      const btn = document.getElementById("surveySendBtn");
+      const ta = document.getElementById("surveyComment");
+      const comment = (ta ? ta.value : "").trim();
+      const label = SURVEY_LABELS[selectedSurveyRate] || "";
+      let nick = "";
+      try { nick = (localStorage.getItem("gongsu_fb_nick") || "").trim(); } catch (e) { nick = ""; }
+      const deviceId = getDeviceId();
+      // 관리자 제보함이 읽기 쉬운 형식: [만족도] 매우만족 [닉:x][id:xxxxxxx] 코멘트: ...
+      const tags = [`[만족도] ${label}`];
+      if (nick) tags.push(`[닉:${nick}]`);
+      if (deviceId) tags.push(`[id:${deviceId}]`);
+      const body = tags.join(" ") + (comment ? ` 코멘트: ${comment}` : "");
+      if (btn) { btn.disabled = true; btn.innerText = "보내는 중..."; }
+      if (hint) hint.textContent = "";
+      try {
+        const res = await fetch(`https://ntfy.sh/${FB_TOPIC}`, { method: "POST", body });
+        if (!res.ok) throw new Error("http " + res.status);
+        try {
+          localStorage.setItem(SURVEY_DONE_KEY, new Date().toISOString());
+          localStorage.removeItem(SURVEY_SNOOZE_KEY);
+        } catch (e) {}
+        if (!isAdminMode()) {
+          fetch(statHit(`rate_${selectedSurveyRate}`)).catch(() => {});
+          fetch(statHit("surveyv45_sent")).catch(() => {});
+        }
+        closeSurveyModal("done");
+        gsToast("🙏 의견 고맙습니다! 다음 업데이트에 반영할게요");
+      } catch (e) {
+        if (hint) hint.textContent = "전송이 안 됐어요. 전파(인터넷) 확인 후 한 번만 더 눌러주세요.";
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = "보내기"; }
+      }
+    }
+
+    function maybeAutoOpenSurvey() {
+      try {
+        if (surveySuppressed()) return;
+        // 다른 팝업(앱 설치 안내·사용법·공지 등)이 떠 있으면 겹치지 않게 뒤로 미룸 (최대 30초)
+        const open = document.querySelector(".modal-overlay.open");
+        if (open) {
+          if (surveyAutoTries++ < 15) setTimeout(maybeAutoOpenSurvey, 2000);
+          return;
+        }
+        openSurveyModal();
+      } catch (e) {}
+    }
+
+    function initSurvey() {
+      if (surveySuppressed()) return;
+      setTimeout(maybeAutoOpenSurvey, 1500);
     }
 
     function openPatchNotes() {
@@ -4827,6 +5081,7 @@
     getDeviceId();
     loadRemoteNotice();
     initPwaSupport();
+    initSurvey();
   </script>
 </body>
 </html>
