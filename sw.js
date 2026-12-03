@@ -6,7 +6,7 @@
    - 외부 API/분석(Tallywire·ntfy·날씨) 요청은 손대지 않음 (오프라인 시 조용히 실패)
    ══════════════════════════════════════════════════════════════ */
 
-var CACHE_NAME = "gongsu-shell-v3";
+var CACHE_NAME = "gongsu-shell-v4";
 var CACHE_PREFIX = "gongsu-shell-";
 var NETWORK_TIMEOUT = 3000;
 

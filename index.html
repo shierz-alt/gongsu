@@ -2701,6 +2701,7 @@
         trackFeatureHit("bus");
         initBusView();
       } else if (isTools) {
+        trackToolsTab();
         initToolsView();
       }
     }
@@ -3366,6 +3367,39 @@
       } catch (e) {}
     }
 
+    // 🧰 도구함 탭 열람 횟수 (단순 조회 — 실사용자 집계와 무관)
+    function trackToolsTab() {
+      if (isAdminMode()) return;
+      try { fetch(statHit("tab_tools")).catch(() => {}); } catch (e) {}
+    }
+
+    // 🧰 도구함 실제 사용: 배관/용접/단위 계산기 입력·계산·Pro 열기 등 액션이 일어났을 때만
+    // 기기당 1회(tools_users) · 기기당 하루 1회(tools_day_YYYYMMDD)
+    let _toolActionReady = true; // initToolsView의 최초 렌더는 사용 액션이 아니므로 초기화 중에는 끈다
+    let _toolUserSent = false;   // 한 번의 입력이 여러 함수를 타도 중복 전송되지 않게 하는 메모리 가드
+    let _toolDaySentKey = "";
+    function trackToolsRealUse() {
+      if (!_toolActionReady || isAdminMode()) return;
+      try {
+        if (!_toolUserSent && !localStorage.getItem("gongsu_tw_tools_user_v1")) {
+          _toolUserSent = true;
+          fetch(statHit("tools_users")).then(r => {
+            if (r.ok) localStorage.setItem("gongsu_tw_tools_user_v1", "1");
+            else _toolUserSent = false;
+          }).catch(() => { _toolUserSent = false; });
+        }
+        const todayKey = getKstDayKey(0);
+        const dayFlag = "gongsu_tw_tools_day_v1";
+        if (_toolDaySentKey !== todayKey && localStorage.getItem(dayFlag) !== todayKey) {
+          _toolDaySentKey = todayKey;
+          fetch(statHit(`tools_day_${todayKey}`)).then(r => {
+            if (r.ok) localStorage.setItem(dayFlag, todayKey);
+            else _toolDaySentKey = "";
+          }).catch(() => { _toolDaySentKey = ""; });
+        }
+      } catch (e) {}
+    }
+
     const FB_TOPIC = "shierz_gongsu_fb_0847_k9p2";
 
     // 기기 고유 ID (닉네임 없이 보낸 제보도 1:1 답장을 받을 수 있게 하는 익명 식별자)
@@ -3858,16 +3892,15 @@
     function renderAdminStats(s, statusBadge) {
       const box = document.getElementById("adminStatsBody");
       const {
-        users, activeUsers, heavy3Users, todayUsers, todayReturn, yestUsers, views,
-        modePwa, modeWeb, tabGongsu, tabMeal, tabBus, yestNew, yestD1Ret,
-        hr0, hr1, hr2, hr3, hr4, dow1, dow2, dow3, dow4, dow5, dow6, dow0,
+        users, heavy3Users, todayUsers, yestUsers, views,
+        modePwa, modeWeb, tabGongsu, tabMeal, tabBus, tabTools, toolsUsers, toolsToday,
+        hr0, hr1, hr2, hr3, hr4,
         rateGreat, rateGood, rateOk, rateBad, coupangClicks, hourlyUsers, feedbacks
       } = s;
       const fmt = v => typeof v === "number" ? v.toLocaleString() + "명" : (v ?? "-");
       const fmtCnt = v => typeof v === "number" ? v.toLocaleString() + "회" : (v ?? "-");
       const num = v => typeof v === "number" ? v : 0;
 
-      const d1Pct = num(yestNew) > 0 ? Math.round((num(yestD1Ret) / num(yestNew)) * 100) + "%" : "집계중";
       const modeTotal = num(modePwa) + num(modeWeb);
       const pwaPct = modeTotal > 0 ? Math.round((num(modePwa) / modeTotal) * 100) + "%" : "0%";
 
@@ -3883,17 +3916,6 @@
         const pct = Math.round((cnt / maxHr) * 100);
         return `<div class="stat-bar-row"><span style="width:68px;color:var(--text-sub);">${lbl}</span><div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%;"></div></div><span style="width:32px;text-align:right;">${cnt}</span></div>`;
       }).join("");
-
-      const dowList = [
-        ["월", num(dow1)], ["화", num(dow2)], ["수", num(dow3)],
-        ["목", num(dow4)], ["금", num(dow5)], ["토", num(dow6)], ["일", num(dow0)]
-      ];
-      const maxDow = Math.max(1, ...dowList.map(x => x[1]));
-      const dowHtml = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:6px;">` +
-        dowList.map(([d, cnt]) => {
-          const h = Math.max(4, Math.round((cnt / maxDow) * 32));
-          return `<div><div style="height:36px;display:flex;align-items:flex-end;justify-content:center;"><div style="width:12px;height:${h}px;background:#38bdf8;border-radius:3px;"></div></div><div style="font-size:10px;color:var(--text-sub);margin-top:2px;">${d}</div><div style="font-size:9px;color:var(--text-muted);">${cnt}</div></div>`;
-        }).join("") + `</div>`;
 
       let fbDeletedRaw = [];
       try { fbDeletedRaw = JSON.parse(localStorage.getItem("gongsu_admin_fb_deleted") || "[]"); } catch (e) { fbDeletedRaw = []; }
@@ -3949,24 +3971,22 @@
         : "";
       box.innerHTML = statusHtml + `
         <div class="payslip-row"><span>👥 누적 사용자 (기기 기준)</span><strong style="color:var(--accent);">${fmt(users)}</strong></div>
-        <div class="payslip-row"><span>✍️ 공수 입력 실사용자 (1일+)</span><strong style="color:#f59e0b;">${fmt(activeUsers)}</strong></div>
         <div class="payslip-row"><span>🔥 꾸준히 입력 찐단골 (3일+)</span><strong style="color:#fb7185;">${fmt(heavy3Users)}</strong></div>
+        <div class="payslip-row"><span>🧰 도구함 실사용자 (실사용 기준)</span><strong style="color:#34d399;">${fmt(toolsUsers)}${typeof toolsToday === "number" ? `<span style="font-size:10px;color:var(--text-muted);font-weight:600;margin-left:4px;">오늘 ${toolsToday}명</span>` : ""}</strong></div>
+        <div class="payslip-row" style="margin-top:-2px;"><span style="font-size:10px;color:var(--text-muted);font-weight:600;padding-left:2px;">└ 배관·용접·단위 변환을 실제로 쓴 기기만 (탭만 연 경우 제외)</span><span></span></div>
         <div class="payslip-row"><span>⏱️ 직시급제 사용자 (기기 기준)</span><strong style="color:#34d399;">${fmt(hourlyUsers)}</strong></div>
         <div class="payslip-row"><span>📅 오늘 사용자</span><strong style="color:var(--success);">${fmt(todayUsers)}</strong></div>
-        <div class="payslip-row"><span>🔁 오늘 재방문 (단골)</span><strong style="color:#38bdf8;">${fmt(todayReturn)}</strong></div>
         <div class="payslip-row"><span>🗓️ 어제 사용자</span><strong>${fmt(yestUsers)}</strong></div>
-        <div class="payslip-row"><span>📈 어제 신규→오늘 재방문 (D+1)</span><strong style="color:#a78bfa;">${num(yestNew)}명 중 ${num(yestD1Ret)}명 (${d1Pct})</strong></div>
         <div class="payslip-row"><span>📲 홈 화면(PWA) vs 🌐 웹</span><strong>${num(modePwa)}회 (${pwaPct}) / ${num(modeWeb)}회</strong></div>
         <div class="payslip-row" style="border-top:1px solid var(--card-border);padding-top:8px;margin-top:4px;"><span>👀 총 앱 실행 횟수</span><strong>${fmtCnt(views)}</strong></div>
         <div style="font-size:11px;color:var(--text-sub);font-weight:700;margin:10px 0 4px;">🔥 기능별 사용량</div>
         <div class="payslip-row"><span>📅 공수 입력</span><strong>${fmtCnt(tabGongsu)}</strong></div>
         <div class="payslip-row"><span>🍽️ 식단·날씨 조회</span><strong>${fmtCnt(tabMeal)}</strong></div>
         <div class="payslip-row"><span>🚌 통근버스 조회</span><strong>${fmtCnt(tabBus)}</strong></div>
+        <div class="payslip-row"><span>🧰 현장 도구함</span><strong style="color:#34d399;">${fmtCnt(tabTools)}</strong></div>
         <div class="payslip-row"><span>🛒 방한템 링크 클릭</span><strong style="color:#fbbf24;">${fmtCnt(coupangClicks)}</strong></div>
         <div style="font-size:11px;color:var(--text-sub);font-weight:700;margin:10px 0 4px;border-top:1px solid var(--card-border);padding-top:8px;">⏰ 시간대별 접속 분포</div>
         ${hrHtml}
-        <div style="font-size:11px;color:var(--text-sub);font-weight:700;margin:10px 0 4px;border-top:1px solid var(--card-border);padding-top:8px;">📆 요일별 사용량</div>
-        ${dowHtml}
         <div style="font-size:11px;color:var(--text-sub);font-weight:700;margin:10px 0 4px;border-top:1px solid var(--card-border);padding-top:8px;">😊 사용자 만족도</div>
         <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;">
           <span>😍 ${num(rateGreat)}</span><span>🙂 ${num(rateGood)}</span><span>😐 ${num(rateOk)}</span><span>😕 ${num(rateBad)}</span>
@@ -3981,33 +4001,25 @@
       const yestKey = getKstDayKey(-1);
       return [
         ["users", "users"],
-        ["activeUsers", "active"],
         ["heavy3Users", "heavy3"],
         ["hourlyUsers", "pay_hourly"],
+        ["toolsUsers", "tools_users"],
+        ["toolsToday", `tools_day_${todayKey}`],
         ["todayUsers", `day_${todayKey}`],
-        ["todayReturn", `return_${todayKey}`],
         ["yestUsers", `day_${yestKey}`],
-        ["yestNew", `new_${yestKey}`],
-        ["yestD1Ret", `d1ret_${yestKey}`],
         ["modePwa", "mode_pwa"],
         ["modeWeb", "mode_web"],
         ["views", "views"],
         ["tabGongsu", "tab_gongsu"],
         ["tabMeal", "tab_meal"],
         ["tabBus", "tab_bus"],
+        ["tabTools", "tab_tools"],
         ["coupangClicks", "coupang_clicks"],
         ["hr0", "hr_0"],
         ["hr1", "hr_1"],
         ["hr2", "hr_2"],
         ["hr3", "hr_3"],
         ["hr4", "hr_4"],
-        ["dow1", "dow_1"],
-        ["dow2", "dow_2"],
-        ["dow3", "dow_3"],
-        ["dow4", "dow_4"],
-        ["dow5", "dow_5"],
-        ["dow6", "dow_6"],
-        ["dow0", "dow_0"],
         ["rateGreat", "rate_great"],
         ["rateGood", "rate_good"],
         ["rateOk", "rate_ok"],
@@ -4653,13 +4665,16 @@
     function initToolsView() {
       if (toolsReady) return;
       toolsReady = true;
+      _toolActionReady = false; // 기본값 렌더 중에는 실사용 집계하지 않음
       ptInit();
       wdInit();
       cvInit();
       wtCalc();
+      _toolActionReady = true;
     }
 
     function switchTool(name) {
+      trackToolsRealUse();
       ["pipe", "weld", "conv"].forEach((key) => {
         const pane = document.getElementById("toolPane_" + key);
         const tab = document.getElementById("toolTab_" + key);
@@ -4697,6 +4712,7 @@
     }
 
     function ptSizeChange() {
+      trackToolsRealUse();
       const p = ptPipe();
       const od = document.getElementById("ptOd");
       if (od) od.innerText = `OD ${p.jis.toFixed(1)} mm · ${p.b}B`;
@@ -4707,12 +4723,14 @@
     }
 
     function ptSetAngle(a) {
+      trackToolsRealUse();
       const el = document.getElementById("ptAngle");
       if (el) el.value = a;
       ptCalc("angle");
     }
 
     function ptCalc(src) {
+      trackToolsRealUse();
       const setEl = document.getElementById("ptSet");
       const trEl = document.getElementById("ptTravel");
       const runEl = document.getElementById("ptRun");
@@ -4756,6 +4774,7 @@
     }
 
     function ptCalcCut(src) {
+      trackToolsRealUse();
       const p = ptPipe();
       const kindEl = document.getElementById("ptElbow");
       const kind = kindEl ? kindEl.value : "LR";
@@ -4807,6 +4826,7 @@
       const open = wrap.classList.toggle("open");
       if (btn) btn.innerText = open ? "✕ Pro 계산기 접기" : "🔧 Pro 계산기 열기 (롤링·마이터)";
       if (open) {
+        trackToolsRealUse();
         const frame = document.getElementById("ptProFrame");
         if (frame && !frame.getAttribute("src")) frame.setAttribute("src", "./pipe.html");
         setTimeout(() => { try { wrap.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 120);
@@ -4857,6 +4877,7 @@
     }
 
     function wdUpdate() {
+      trackToolsRealUse();
       const sizeSel = document.getElementById("wdSize");
       const schSel = document.getElementById("wdSch");
       const custom = document.getElementById("wdCustom");
@@ -4891,6 +4912,7 @@
     }
 
     function wdCustomChange() {
+      trackToolsRealUse();
       const schSel = document.getElementById("wdSch");
       if (schSel) schSel.value = "0";
       wdUpdate();
@@ -4954,6 +4976,7 @@
     }
 
     function cvFromInch() {
+      trackToolsRealUse();
       const inchEl = document.getElementById("cvInch");
       const mmEl = document.getElementById("cvMm");
       const fracEl = document.getElementById("cvFrac");
@@ -4971,6 +4994,7 @@
     }
 
     function cvFromMm() {
+      trackToolsRealUse();
       const inchEl = document.getElementById("cvInch");
       const mmEl = document.getElementById("cvMm");
       const fracEl = document.getElementById("cvFrac");
@@ -4998,6 +5022,7 @@
     }
 
     function cvSetFrac(frac) {
+      trackToolsRealUse();
       const inchEl = document.getElementById("cvInch");
       if (!inchEl) return;
       inchEl.value = frac;
@@ -5005,6 +5030,7 @@
     }
 
     function cvFlange() {
+      trackToolsRealUse();
       const sizeEl = document.getElementById("cvFlgSize");
       const stdEl = document.getElementById("cvFlgStd");
       if (!sizeEl || !stdEl) return;
@@ -5043,6 +5069,7 @@
     }
 
     function wtCalc() {
+      trackToolsRealUse();
       const num = (id, dv) => {
         const el = document.getElementById(id);
         const v = el ? parseFloat(el.value) : NaN;
