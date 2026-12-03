@@ -3124,7 +3124,6 @@
         });
       }
 
-      const limit = (q || currentBusLoc !== "전체") ? 200 : 40;
       if (!filtered.length) {
         const emptyMsg = (busUpcomingOnly && baseFiltered.length > 0)
           ? `오늘 남은 버스가 없어요 · 위의 <b>⏰ 지금 이후만</b>을 눌러 전체(${baseFiltered.length}건)를 보세요`
@@ -3135,17 +3134,11 @@
         list.appendChild(emptyDiv);
         return;
       }
-      filtered.slice(0, limit).forEach(([loc, tm, rt]) => {
+      filtered.forEach(([loc, tm, rt]) => {
         const favKey = `${currentBusMode}|${loc}|${tm}|${rt}`;
         const isFav = favBuses.includes(favKey);
         list.appendChild(makeBusRowEl(loc, tm, rt, nowMin, toMin, isFav, favKey));
       });
-      if (filtered.length > limit) {
-        const more = document.createElement("div");
-        more.style.cssText = "text-align:center;color:var(--text-muted);font-size:12px;padding:8px 0;";
-        more.innerText = `상위 ${limit}건 표시 중 · 위에서 지역이나 정류장을 검색해 보세요`;
-        list.appendChild(more);
-      }
     }
 
     loadData();
