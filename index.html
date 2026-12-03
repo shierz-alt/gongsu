@@ -1727,6 +1727,7 @@
                 <div class="lv-bubble" id="lvBubble"></div>
               </div>
               <div class="lv-dir" id="lvDir">수평 · 기울기 없음</div>
+              <p class="lv-warn" id="lvNoSensor">⚠️ 이 기기에서 각도 값을 받지 못했어요. 아이폰은 사파리에서 [센서 켜기]를 다시 눌러 주세요.</p>
               <div class="lv-targets">
                 <div class="lv-target" id="lvT0">0° 수평</div>
                 <div class="lv-target" id="lvT45">45°</div>
@@ -4831,6 +4832,28 @@
       const live = document.getElementById("lvLiveBox");
       if (!live || live.style.display === "none") return;
       let d;
+      if (!lvHasEvent && !lvHeld) {
+        // 센서 값을 아직 한 번도 못 받은 상태 — 0.0°를 정상 측정값처럼 보여 주지 않는다
+        const card0 = document.getElementById("lvAngleCard");
+        if (card0) { card0.classList.remove("ok"); card0.classList.remove("held"); }
+        const ang0 = document.getElementById("lvAngle");
+        if (ang0) ang0.innerText = "—";
+        const grade0 = document.getElementById("lvGrade");
+        if (grade0) grade0.innerText = "—";
+        const base0 = document.getElementById("lvBase");
+        if (base0) base0.innerText = lvZero.on ? lvZero.base.toFixed(1) + "°" : "없음";
+        const dir0 = document.getElementById("lvDir");
+        if (dir0) dir0.innerText = "센서 값을 기다리는 중…";
+        const vial0 = document.getElementById("lvVial");
+        if (vial0) vial0.classList.remove("ok");
+        const bub0 = document.getElementById("lvBubble");
+        if (bub0) bub0.style.transform = "translate(-50%, -50%)";
+        ["0", "45", "90"].forEach((t) => {
+          const el = document.getElementById("lvT" + t);
+          if (el) el.classList.remove("on");
+        });
+        return;
+      }
       if (lvHeld) {
         d = lvHeld;
       } else {
@@ -4893,6 +4916,8 @@
         const st = document.getElementById("lvStatus");
         if (dot) dot.classList.add("on");
         if (st) st.innerText = "센서 켜짐";
+        const noSig = document.getElementById("lvNoSensor");
+        if (noSig) noSig.style.display = "none";
         if (!document.hidden) lvRender();
       };
       window.addEventListener("deviceorientation", lvHandler, true);
@@ -4900,20 +4925,20 @@
       const live = document.getElementById("lvLiveBox");
       if (box) box.style.display = "none";
       if (live) live.style.display = "flex";
+      const st0 = document.getElementById("lvStatus");
+      if (st0) st0.innerText = "센서 대기 중";
       lvLast = { angle: 0, grade: "0.0%", dx: 0, dy: 0, dir: "수평 · 기울기 없음", ok: false, target: "" };
       lvRender();
       // 값이 안 들어오는 기기(센서 없음·권한 차단) 안내
       setTimeout(() => {
         if (lvStarted && !lvHasEvent) {
-          const warn = document.getElementById("lvWarn");
-          if (warn) {
-            warn.style.display = "block";
-            warn.innerText = "각도 값을 받지 못했어요. 이 기기·브라우저가 방향 센서를 지원하지 않거나 권한이 막혀 있을 수 있어요. (아이폰 사파리 · 설정 > Safari > 모션 및 방향 접근)";
-          }
+          const noSig = document.getElementById("lvNoSensor");
+          if (noSig) noSig.style.display = "block";
           const st = document.getElementById("lvStatus");
           if (st) st.innerText = "값 없음";
+          lvRender();
         }
-      }, 1800);
+      }, 2000);
     }
 
     function lvStart() {
