@@ -3972,7 +3972,7 @@
       box.innerHTML = statusHtml + `
         <div class="payslip-row"><span>👥 누적 사용자 (기기 기준)</span><strong style="color:var(--accent);">${fmt(users)}</strong></div>
         <div class="payslip-row"><span>🔥 꾸준히 입력 찐단골 (3일+)</span><strong style="color:#fb7185;">${fmt(heavy3Users)}</strong></div>
-        <div class="payslip-row"><span>🧰 도구함 실사용자 (실사용 기준)</span><strong style="color:#34d399;">${fmt(toolsUsers)}${typeof toolsToday === "number" ? `<span style="font-size:10px;color:var(--text-muted);font-weight:600;margin-left:4px;">오늘 ${toolsToday}명</span>` : ""}</strong></div>
+        <div class="payslip-row"><span>🧰 도구함 실사용자 (실사용 기준)</span><strong style="color:#34d399;">${fmt(toolsUsers)}${typeof toolsToday === "number" ? `<span style="font-size:10px;color:var(--text-muted);font-weight:600;margin-left:6px;">(오늘 ${toolsToday}명)</span>` : ""}</strong></div>
         <div class="payslip-row" style="margin-top:-2px;"><span style="font-size:10px;color:var(--text-muted);font-weight:600;padding-left:2px;">└ 배관·용접·단위 변환을 실제로 쓴 기기만 (탭만 연 경우 제외)</span><span></span></div>
         <div class="payslip-row"><span>⏱️ 직시급제 사용자 (기기 기준)</span><strong style="color:#34d399;">${fmt(hourlyUsers)}</strong></div>
         <div class="payslip-row"><span>📅 오늘 사용자</span><strong style="color:var(--success);">${fmt(todayUsers)}</strong></div>
