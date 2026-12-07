@@ -1,19 +1,23 @@
 /* ══════════════════════════════════════════════════════════════
    조선소 공수 앱 서비스워커
    - 앱 셸(index.html · pipe.html · 아이콘) 프리캐시 → 배 안(오프라인)에서도 실행
-   - 내비게이션/HTML: Network-first (3초 타임아웃 → 캐시 폴백, 성공 시 캐시 갱신)
+   - 내비게이션/HTML: Cache-first (Stale-While-Revalidate)
+     · 저장된 셸이 있으면 0ms 로 즉시 표시, 최신본은 백그라운드에서 받아 캐시 갱신
+     · 저장본이 없으면(첫 방문) 네트워크에서 받아 캐시
+     · 앱이 새 빌드를 감지해 ?v= 로 강제 새로고침할 때만 Network-first(3초 타임아웃)
    - 정적 자산: Stale-While-Revalidate
    - 외부 API/분석(Tallywire·ntfy·날씨) 요청은 손대지 않음 (오프라인 시 조용히 실패)
    ══════════════════════════════════════════════════════════════ */
 
-var CACHE_NAME = "gongsu-shell-v6";
+var CACHE_NAME = "gongsu-shell-v7";
 var CACHE_PREFIX = "gongsu-shell-";
 var NETWORK_TIMEOUT = 3000;
 
-/* 앱 셸 문서: pathname → 캐시 키 */
+/* 앱 셸 문서: 경로는 sw.js 위치 기준 상대 경로
+   (GitHub Pages 에서는 /gongsu/sw.js 이므로 "./index.html" → /gongsu/index.html) */
 var SHELL_PAGES = [
-  { path: "/index.html", key: "./index.html", alts: ["./"] },
-  { path: "/pipe.html", key: "./pipe.html", alts: [] }
+  { path: "./index.html", key: "./index.html", alts: ["./"] },
+  { path: "./pipe.html", key: "./pipe.html", alts: [] }
 ];
 
 /* 프리캐시 자산 (실패해도 install 은 계속) */
@@ -39,32 +43,64 @@ function isStaticPath(pathname) {
   return false;
 }
 
+function matchesPath(candidate, pathname) {
+  return !!candidate && sameOrigin(candidate).pathname === pathname;
+}
+
+/* pathname → 셸 페이지 (대표 경로 + 대체 경로 모두 비교: /gongsu/ , /gongsu/index.html) */
 function shellFor(pathname) {
   for (var i = 0; i < SHELL_PAGES.length; i++) {
-    if (sameOrigin(SHELL_PAGES[i].path).pathname === pathname) return SHELL_PAGES[i];
+    var page = SHELL_PAGES[i];
+    if (matchesPath(page.path, pathname)) return page;
+    var alts = page.alts || [];
+    for (var j = 0; j < alts.length; j++) {
+      if (matchesPath(alts[j], pathname)) return page;
+    }
   }
   return null;
+}
+
+/* 새 캐시에 없으면 구버전 캐시에서 복사 — 오프라인 중 업데이트해도 앱 셸이 사라지지 않게 */
+function copyFromOldCaches(cache, absUrl) {
+  return caches.keys().then(function (keys) {
+    var chain = Promise.resolve(false);
+    keys.forEach(function (key) {
+      if (key.indexOf(CACHE_PREFIX) !== 0 || key === CACHE_NAME) return;
+      chain = chain.then(function (done) {
+        if (done) return done;
+        return caches.open(key).then(function (oldCache) {
+          return oldCache.match(absUrl, { ignoreSearch: true });
+        }).then(function (hit) {
+          if (!hit) return false;
+          return cache.put(absUrl, hit).then(function () { return true; }).catch(function () { return false; });
+        }).catch(function () { return false; });
+      });
+    });
+    return chain;
+  }).catch(function () { return false; });
 }
 
 /* ── install : 앱 셸 프리캐시 ───────────────────────────────── */
 self.addEventListener("install", function (event) {
   event.waitUntil(
-    (function () {
-      var cacheReady = caches.open(CACHE_NAME);
-      return cacheReady.then(function (cache) {
-        var jobs = PRECACHE.map(function (url) {
-          var abs = new URL(url, self.location.href).href;
-          return fetch(new Request(abs, { cache: "reload" }))
-            .then(function (res) {
-              if (res && res.ok) return cache.put(abs, res);
-            })
-            .catch(function () {}) // 개별 실패는 무시하고 나머지 계속
-        });
-        return Promise.all(jobs);
-      }).then(function () {
-        return self.skipWaiting();
+    caches.open(CACHE_NAME).then(function (cache) {
+      var jobs = PRECACHE.map(function (url) {
+        var abs = new URL(url, self.location.href).href;
+        return fetch(new Request(abs, { cache: "reload" }))
+          .then(function (res) {
+            if (!res || !res.ok) return false;
+            return cache.put(abs, res).then(function () { return true; }).catch(function () { return false; });
+          })
+          .catch(function () { return false; })
+          .then(function (stored) {
+            if (stored) return true;
+            return copyFromOldCaches(cache, abs); // 개별 실패는 구버전 캐시로 대체
+          });
       });
-    })()
+      return Promise.all(jobs);
+    }).then(function () {
+      return self.skipWaiting();
+    })
   );
 });
 
@@ -88,20 +124,50 @@ self.addEventListener("activate", function (event) {
 
 /* ── 전략들 ─────────────────────────────────────────────────── */
 
-/* 내비게이션 / 앱 셸 : Network-first (타임아웃 시 캐시) */
-function networkFirst(event, request, shell) {
+/* 앱 셸 문서 : Cache-first + 백그라운드 갱신 (Stale-While-Revalidate)
+   → 전파가 약해도 저장된 화면이 즉시 뜨고, 최신본은 뒤에서 받아 다음 실행에 반영 */
+function cacheFirstShell(event, request, shell) {
   var cacheKey = new URL(shell.key, self.location.href).href;
 
   var networkPromise = fetch(request).then(function (res) {
     if (res && res.ok && (res.type === "basic" || res.type === "default")) {
-      caches.open(CACHE_NAME).then(function (cache) {
-        cache.put(cacheKey, res.clone()).catch(function () {});
-      }).catch(function () {});
+      return caches.open(CACHE_NAME).then(function (cache) {
+        return cache.put(cacheKey, res.clone()).catch(function () {});
+      }).catch(function () {}).then(function () { return res; });
     }
     return res;
   }).catch(function () {
     return null;
   });
+
+  // iOS/Safari 가 백그라운드 갱신을 중단하지 않도록 수명 연장
+  event.waitUntil(networkPromise);
+
+  return readShellCache(request, shell).then(function (cached) {
+    if (cached) return cached;
+    // 첫 방문(캐시 없음) : 네트워크 응답을 기다렸다가 그대로 사용
+    return networkPromise.then(function (res) {
+      return res || offlinePage();
+    });
+  });
+}
+
+/* 새 빌드 강제 새로고침(?v=) : Network-first (타임아웃 시 캐시) */
+function networkFirst(event, request, shell) {
+  var cacheKey = new URL(shell.key, self.location.href).href;
+
+  var networkPromise = fetch(request).then(function (res) {
+    if (res && res.ok && (res.type === "basic" || res.type === "default")) {
+      return caches.open(CACHE_NAME).then(function (cache) {
+        return cache.put(cacheKey, res.clone()).catch(function () {});
+      }).catch(function () {}).then(function () { return res; });
+    }
+    return res;
+  }).catch(function () {
+    return null;
+  });
+
+  event.waitUntil(networkPromise);
 
   var timeoutPromise = new Promise(function (resolve) {
     setTimeout(function () { resolve("timeout"); }, NETWORK_TIMEOUT);
@@ -112,22 +178,16 @@ function networkFirst(event, request, shell) {
     timeoutPromise
   ]);
 
-  var responsePromise = raced.then(function (winner) {
+  return raced.then(function (winner) {
     if (winner === "network") return networkPromise;
     // 타임아웃/실패 : 캐시 우선, 캐시가 없으면 늦게라도 온 응답 사용
     return readShellCache(request, shell).then(function (cached) {
-      if (cached) {
-        // 타임아웃으로 반환한 경우, 백그라운드 응답이 오면 캐시만 갱신
-        event.waitUntil(networkPromise.catch(function () {}));
-        return cached;
-      }
+      if (cached) return cached;
       return networkPromise.then(function (res) {
         return res || offlinePage();
       });
     });
   });
-
-  return responsePromise;
 }
 
 function readShellCache(request, shell) {
@@ -201,14 +261,19 @@ self.addEventListener("fetch", function (event) {
   // 외부 API·분석 요청은 그대로 네트워크로 (캐시 개입 없음)
   if (url.origin !== self.location.origin) return;
 
-  var shell = shellFor(url.pathname);
-
   // 앱이 새 버전을 확인할 때 쓰는 요청(?check=)은 SW 캐시를 거치지 않고 그대로 네트워크로
   if (url.searchParams && url.searchParams.has("check")) return;
 
+  var shell = shellFor(url.pathname);
+
   // 앱 셸 문서 (내비게이션 포함)
   if (shell) {
-    event.respondWith(networkFirst(event, request, shell));
+    // 새 빌드 감지 후 강제 새로고침(?v=)만 네트워크 우선, 그 외에는 즉시 캐시
+    if (url.searchParams && url.searchParams.has("v")) {
+      event.respondWith(networkFirst(event, request, shell));
+    } else {
+      event.respondWith(cacheFirstShell(event, request, shell));
+    }
     return;
   }
 
