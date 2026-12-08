@@ -1251,6 +1251,13 @@
     .chat-bubble { background:rgba(30,41,59,0.95); border:1px solid var(--card-border); border-radius:12px; padding:7px 10px; font-size:13px; line-height:1.45; color:var(--text-main); white-space:pre-wrap; word-break:break-word; }
     .chat-msg.mine .chat-bubble { background:rgba(16,185,129,0.16); border-color:rgba(16,185,129,0.42); }
     .chat-del { background:none; border:none; color:#f87171; font-size:10px; font-weight:800; padding:0 2px; cursor:pointer; }
+    /* 👑 관리자 메시지 강조 · 사칭 방지 */
+    .chat-admin-badge { display:inline-flex; align-items:center; gap:2px; font-size:9.5px; font-weight:900; letter-spacing:-0.2px; color:#241705; background:linear-gradient(135deg,#fde68a 0%,#fbbf24 45%,#f59e0b 100%); border:1px solid rgba(253,230,138,0.9); border-radius:999px; padding:1.5px 6px; box-shadow:0 0 8px rgba(251,191,36,0.45); white-space:nowrap; }
+    .chat-msg.admin { max-width:92%; }
+    .chat-msg.admin .chat-nick { color:#fcd34d; font-weight:900; }
+    .chat-msg.admin .chat-bubble { background:linear-gradient(160deg, rgba(120,53,15,0.40), rgba(30,41,59,0.95)); border-color:rgba(251,191,36,0.55); box-shadow:inset 0 0 0 1px rgba(251,191,36,0.12); }
+    .chat-nick-warn { color:#fca5a5 !important; }
+    .chat-nick-warn::after { content:" ⚠"; font-size:9px; }
     .chat-input-row { display:flex; gap:6px; align-items:stretch; }
     .chat-input { flex:1; resize:none; height:46px; max-height:46px; border-radius:12px; border:1px solid var(--card-border); background:rgba(15,23,42,0.9); color:var(--text-main); font-size:13px; padding:13px 12px; font-family:inherit; line-height:1.35; }
     .chat-input:focus { outline:none; border-color:rgba(56,189,248,0.6); }
@@ -1793,13 +1800,13 @@
         <div class="chat-head">
           <div>
             <div class="chat-head-title">💬 사우톡 <span class="chat-live" id="chatLive">🟡 연결 중</span></div>
-            <div class="chat-myrow">내 닉네임 <b id="chatMyNick">사우#0000</b>
+            <div class="chat-myrow"><span id="chatMyNickLabel">내 닉네임</span> <b id="chatMyNick">사우#0000</b>
               <button type="button" class="chat-nick-btn" onclick="openChatNick()">변경</button>
             </div>
           </div>
           <button type="button" class="chat-refresh-btn" onclick="chatReconcile()" aria-label="새로고침">🔄</button>
         </div>
-        <div class="chat-notice">익명 자유채팅 · 대화가 계속 저장되며 비방/욕설/개인정보 공유는 삼가주세요.</div>
+        <div class="chat-notice">익명 자유채팅 · 대화가 계속 저장되며 비방/욕설/개인정보 공유는 삼가주세요. <b style="color:#fcd34d;">👑 관리자</b> 표시는 앱 운영자만 달 수 있어요.</div>
         <div class="chat-list" id="chatList">
           <div class="chat-empty">불러오는 중…</div>
         </div>
@@ -2023,7 +2030,7 @@
         <div class="modal-title">🙋 사우톡 닉네임</div>
         <button type="button" onclick="closeChatNick()" style="background:none;border:none;color:var(--text-sub);font-size:20px;cursor:pointer;">✕</button>
       </div>
-      <div style="font-size:12px;color:var(--text-sub);line-height:1.5;margin-bottom:10px;">로그인 없이 이 기기에만 저장돼요. 1~12자까지 가능하고, 이미 보낸 메시지의 닉네임은 그대로 남아요.</div>
+      <div id="chatNickHint" style="font-size:12px;color:var(--text-sub);line-height:1.5;margin-bottom:10px;">로그인 없이 이 기기에만 저장돼요. 1~12자까지 가능하고, 이미 보낸 메시지의 닉네임은 그대로 남아요.</div>
       <input type="text" id="chatNickInput" class="memo-input" maxlength="12" placeholder="예: 사우#1234" style="width:100%;margin-bottom:10px;font-size:14px;">
       <button type="button" class="btn-save" onclick="saveChatNick()">저장</button>
     </div>
@@ -2038,7 +2045,11 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v46 (최신)</strong><br>
+          <strong style="color:var(--accent);">v46.1 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 👑 <b>관리자 메시지 배지</b> — 운영자가 보낸 사우톡은 금색 <b>👑 관리자</b> 표시와 강조 배경으로 구분<br>• 🚫 <b>사칭 닉네임 차단</b> — 관리자·운영자·admin·매니저·개발자 등이 들어간 닉네임은 저장 불가<br>• ⚠ 닉네임만 관리자로 바꿔도 배지는 절대 붙지 않아요 (관리자 전용 고유 uid만 배지 표시)</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong>v46</strong><br>
           <span style="color:var(--text-sub);">• 💬 <b>사우톡(익명 자유채팅)</b> 탭 추가 — 로그인 없이 닉네임(사우#1234)만으로 대화<br>• 대화가 서버에 <b>영구 저장</b>되고 새 메시지는 실시간으로 도착 (배 안·전파 음영에서는 15초 자동 갱신)<br>• 5초 쿨타임·200자 제한·도배/비속어 필터 · 닉네임 변경 가능</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
@@ -3330,7 +3341,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v46";
+    const APP_BUILD = "v46.1";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
@@ -5524,6 +5535,10 @@
     const CHAT_URL = "https://nwihkriykpberoqedpbl.supabase.co";
     const CHAT_KEY = "sb_publishable_CRaD3qzg9k0SH6TsJmmgew_kL1BzYKB";
     const CHAT_ADMIN_SECRET = "gongsu_admin_0847"; // 관리자 삭제 RPC 전용 (서버 함수에서 검증)
+    const CHAT_ADMIN_UID = "adm_0847_shierz";        // 👑 관리자 전용 고정 uid — 이 uid에만 배지 표시
+    const CHAT_ADMIN_NICK_DEFAULT = "관리자";
+    // 사칭 방지: 일반 사용자는 이 단어가 들어간 닉네임을 쓸 수 없음
+    const CHAT_RESERVED_NICKS = ["관리자", "운영자", "어드민", "admin", "administrator", "매니저", "매니져", "manager", "개발자", "developer", "운영진", "운영팀", "관리팀", "총관리자", "고객센터"];
     const CHAT_LIMIT = 100;
     const CHAT_COOLDOWN_MS = 5000;
     const CHAT_BAD_WORDS = ["시발", "씨발", "ㅅㅂ", "병신", "ㅂㅅ", "좆", "지랄", "개새끼", "fuck", "카지노", "토토", "도박", "작업대출", "대출광고", "선입금"];
@@ -5551,15 +5566,51 @@
       } catch (e) { return "u_anon"; }
     }
 
+    function chatRandomNick() {
+      return "사우#" + String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    /* 닉네임 비교용 정규화: 전각/대소문자/공백·기호·보이지 않는 문자 제거 */
+    function chatNickNorm(v) {
+      const s = String(v == null ? "" : v);
+      let out;
+      try { out = s.normalize("NFKC"); } catch (e) { out = s; }
+      return out.toLowerCase()
+        .replace(/[\u200b-\u200d\ufeff\u00a0]/g, "")
+        .replace(/[\s\-_·.,|/\\()[\]{}<>~!@#$%^&*+=?"':;`]+/g, "");
+    }
+
+    /* 관리자·운영자 등 사칭 가능 단어 포함 여부 */
+    function chatNickReserved(nick) {
+      const n = chatNickNorm(nick);
+      if (!n) return false;
+      return CHAT_RESERVED_NICKS.some((w) => {
+        const key = chatNickNorm(w);
+        return key && n.indexOf(key) >= 0;
+      });
+    }
+
     function chatNick() {
       try {
         let n = localStorage.getItem("gongsu_chat_nick_v1");
-        if (!n) {
-          n = "사우#" + String(Math.floor(1000 + Math.random() * 9000));
+        if (!n || chatNickReserved(n)) { // 예전에 저장된 사칭 닉네임은 자동으로 새 닉네임으로 교체
+          n = chatRandomNick();
           localStorage.setItem("gongsu_chat_nick_v1", n);
         }
         return n;
       } catch (e) { return "사우#0000"; }
+    }
+
+    /* 👑 관리자 모드에서 쓰는 표시 이름 (기본값: 관리자) */
+    function chatAdminNick() {
+      try {
+        let n = String(localStorage.getItem("gongsu_chat_admin_nick_v1") || "").replace(/\s+/g, " ").trim();
+        if (!n) {
+          n = CHAT_ADMIN_NICK_DEFAULT;
+          localStorage.setItem("gongsu_chat_admin_nick_v1", n);
+        }
+        return n.slice(0, 12);
+      } catch (e) { return CHAT_ADMIN_NICK_DEFAULT; }
     }
 
     function chatTime(iso) {
@@ -5586,7 +5637,10 @@
 
     function chatPaintMe() {
       const el = document.getElementById("chatMyNick");
-      if (el) el.textContent = chatNick();
+      const label = document.getElementById("chatMyNickLabel");
+      const admin = isAdminMode();
+      if (label) label.textContent = admin ? "관리자 닉네임" : "내 닉네임";
+      if (el) el.textContent = admin ? chatAdminNick() + " 👑" : chatNick();
     }
 
     function chatRender() {
@@ -5597,20 +5651,38 @@
         return;
       }
       const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 90;
-      const me = chatUid();
       const admin = isAdminMode();
+      const me = admin ? CHAT_ADMIN_UID : chatUid();
+      const adminNickKey = chatNickNorm(CHAT_ADMIN_NICK_DEFAULT);
       const frag = document.createDocumentFragment();
       chatMsgs.forEach((m) => {
+        const uid = String(m.uid || "");
+        // 👑 배지는 관리자 전용 고정 uid 메시지에만 — 닉네임만으로는 절대 붙지 않음
+        const isAdminMsg = uid === CHAT_ADMIN_UID;
         const row = document.createElement("div");
-        row.className = "chat-msg" + (m.uid === me ? " mine" : "");
+        row.className = "chat-msg" + (isAdminMsg ? " admin" : "") + (uid === me ? " mine" : "");
         const meta = document.createElement("div");
         meta.className = "chat-meta";
-        const nick = document.createElement("span");
-        nick.className = "chat-nick";
-        nick.textContent = m.nick;
+        if (isAdminMsg) {
+          const badge = document.createElement("span");
+          badge.className = "chat-admin-badge";
+          badge.textContent = "👑 관리자";
+          meta.appendChild(badge);
+        }
+        const mNick = String(m.nick == null ? "" : m.nick);
+        const showNick = !isAdminMsg || (chatNickNorm(mNick) && chatNickNorm(mNick) !== adminNickKey);
+        if (showNick) {
+          const nick = document.createElement("span");
+          nick.className = "chat-nick";
+          nick.textContent = mNick || "사우";
+          if (!isAdminMsg && chatNickReserved(mNick)) { // 일반 uid가 관리자 닉네임을 쓰는 경우 경고 표시
+            nick.classList.add("chat-nick-warn");
+            nick.title = "관리자 사칭 주의 — 실제 관리자가 아닙니다";
+          }
+          meta.appendChild(nick);
+        }
         const time = document.createElement("span");
         time.textContent = chatTime(m.created_at);
-        meta.appendChild(nick);
         meta.appendChild(time);
         if (admin) {
           const del = document.createElement("button");
@@ -5789,7 +5861,11 @@
       fetch(CHAT_URL + "/rest/v1/chat_messages", {
         method: "POST",
         headers: chatHeaders({ Prefer: "return=representation" }),
-        body: JSON.stringify({ uid: chatUid(), nick: chatNick(), text: text })
+        body: JSON.stringify({
+          uid: isAdminMode() ? CHAT_ADMIN_UID : chatUid(),
+          nick: isAdminMode() ? chatAdminNick() : chatNick(),
+          text: text
+        })
       }).then((res) => {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
@@ -5824,7 +5900,11 @@
 
     function openChatNick() {
       const inp = document.getElementById("chatNickInput");
-      if (inp) inp.value = chatNick();
+      const hint = document.getElementById("chatNickHint");
+      if (inp) inp.value = isAdminMode() ? chatAdminNick() : chatNick();
+      if (hint) hint.innerHTML = isAdminMode()
+        ? "관리자 모드예요. 이 이름과 함께 <b style=\"color:#fcd34d;\">👑 관리자</b> 배지가 자동으로 붙어요."
+        : "로그인 없이 이 기기에만 저장돼요. 1~12자까지 가능하고, 이미 보낸 메시지의 닉네임은 그대로 남아요. <b style=\"color:#fca5a5;\">관리자·운영자·admin</b> 같은 사칭 닉네임은 쓸 수 없어요.";
       const m = document.getElementById("chatNickModal");
       if (m) m.classList.add("open");
     }
@@ -5839,6 +5919,17 @@
       let v = String(inp ? inp.value : "").replace(/\s+/g, " ").trim();
       if (!v) { gsToast("닉네임을 1자 이상 입력해 주세요"); return; }
       if (v.length > 12) v = v.slice(0, 12);
+      if (isAdminMode()) {
+        try { localStorage.setItem("gongsu_chat_admin_nick_v1", v); } catch (e) {}
+        chatPaintMe();
+        closeChatNick();
+        gsToast("관리자 닉네임을 '" + v + "'로 바꿨어요 · 👑 배지가 함께 표시됩니다");
+        return;
+      }
+      if (chatNickReserved(v)) { // 사칭 방지
+        gsToast("사용할 수 없는 닉네임입니다");
+        return;
+      }
       try { localStorage.setItem("gongsu_chat_nick_v1", v); } catch (e) {}
       chatPaintMe();
       closeChatNick();
