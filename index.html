@@ -811,7 +811,7 @@
 
     .main-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
       background: rgba(15, 23, 42, 0.7);
       padding: 4px;
@@ -1230,6 +1230,34 @@
       #toolTabs .sub-btn { font-size: 10px; padding: 8px 1px; }
     }
 
+    /* ── 💬 사우톡 (익명 자유채팅 · Supabase 영구 저장) ───────────── */
+    .chat-shell { display:flex; flex-direction:column; gap:9px; }
+    .chat-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .chat-head-title { font-size:14px; font-weight:800; display:flex; align-items:center; gap:6px; }
+    .chat-live { font-size:10px; font-weight:800; color:var(--text-muted); background:rgba(148,163,184,0.14); border-radius:999px; padding:2px 7px; }
+    .chat-live.on { color:#6ee7b7; background:rgba(16,185,129,0.16); }
+    .chat-myrow { font-size:11px; color:var(--text-sub); margin-top:4px; display:flex; align-items:center; gap:6px; }
+    .chat-myrow b { color:var(--text-main); font-weight:800; }
+    .chat-nick-btn { background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.4); color:#bae6fd; border-radius:7px; padding:2px 7px; font-size:10px; font-weight:800; cursor:pointer; }
+    .chat-refresh-btn { background:rgba(15,23,42,0.9); border:1px solid var(--card-border); color:var(--text-sub); width:32px; height:32px; border-radius:10px; font-size:13px; cursor:pointer; flex-shrink:0; }
+    .chat-notice { font-size:10.5px; line-height:1.45; color:#fcd34d; background:rgba(251,191,36,0.1); border:1px solid rgba(251,191,36,0.26); border-radius:9px; padding:7px 9px; }
+    .chat-list { background:rgba(15,23,42,0.72); border:1px solid var(--card-border); border-radius:14px; padding:10px 10px 8px; height:min(52vh, 430px); min-height:220px; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; display:flex; flex-direction:column; gap:9px; }
+    .chat-empty { margin:auto; text-align:center; color:var(--text-muted); font-size:12px; line-height:1.7; }
+    .chat-msg { display:flex; flex-direction:column; gap:3px; max-width:86%; }
+    .chat-msg.mine { align-self:flex-end; align-items:flex-end; }
+    .chat-meta { display:flex; gap:5px; align-items:center; font-size:10px; color:var(--text-muted); font-weight:700; }
+    .chat-nick { color:#bae6fd; }
+    .chat-msg.mine .chat-nick { color:#6ee7b7; }
+    .chat-bubble { background:rgba(30,41,59,0.95); border:1px solid var(--card-border); border-radius:12px; padding:7px 10px; font-size:13px; line-height:1.45; color:var(--text-main); white-space:pre-wrap; word-break:break-word; }
+    .chat-msg.mine .chat-bubble { background:rgba(16,185,129,0.16); border-color:rgba(16,185,129,0.42); }
+    .chat-del { background:none; border:none; color:#f87171; font-size:10px; font-weight:800; padding:0 2px; cursor:pointer; }
+    .chat-input-row { display:flex; gap:6px; align-items:stretch; }
+    .chat-input { flex:1; resize:none; height:46px; max-height:46px; border-radius:12px; border:1px solid var(--card-border); background:rgba(15,23,42,0.9); color:var(--text-main); font-size:13px; padding:13px 12px; font-family:inherit; line-height:1.35; }
+    .chat-input:focus { outline:none; border-color:rgba(56,189,248,0.6); }
+    .chat-send { min-width:70px; border-radius:12px; border:none; background:var(--accent); color:#04261c; font-size:13px; font-weight:800; cursor:pointer; }
+    .chat-send:disabled { background:rgba(148,163,184,0.28); color:var(--text-muted); }
+    .chat-foot { display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); padding:0 2px; }
+
   </style>
 </head>
 <body>
@@ -1286,6 +1314,7 @@
       <button class="main-tab-btn" id="mainTabMeal" onclick="switchMainTab('meal')">🍽️ 식단·날씨</button>
       <button class="main-tab-btn" id="mainTabBus" onclick="switchMainTab('bus')">🚌 통근버스</button>
       <button class="main-tab-btn" id="mainTabTools" onclick="switchMainTab('tools')">🧰 도구함</button>
+      <button class="main-tab-btn" id="mainTabChat" onclick="switchMainTab('chat')">💬 사우톡</button>
     </div>
 
     <div id="viewGongsu" style="display:flex; flex-direction:column; gap:16px;">
@@ -1758,6 +1787,33 @@
       </div>
     </div>
 
+    <!-- 💬 사우톡: 익명 자유채팅 (Supabase 영구 저장 · 실시간) -->
+    <div id="viewChat" style="display:none; flex-direction:column; gap:12px;">
+      <div class="chat-shell">
+        <div class="chat-head">
+          <div>
+            <div class="chat-head-title">💬 사우톡 <span class="chat-live" id="chatLive">🟡 연결 중</span></div>
+            <div class="chat-myrow">내 닉네임 <b id="chatMyNick">사우#0000</b>
+              <button type="button" class="chat-nick-btn" onclick="openChatNick()">변경</button>
+            </div>
+          </div>
+          <button type="button" class="chat-refresh-btn" onclick="chatReconcile()" aria-label="새로고침">🔄</button>
+        </div>
+        <div class="chat-notice">익명 자유채팅 · 대화가 계속 저장되며 비방/욕설/개인정보 공유는 삼가주세요.</div>
+        <div class="chat-list" id="chatList">
+          <div class="chat-empty">불러오는 중…</div>
+        </div>
+        <div class="chat-input-row">
+          <textarea id="chatInput" class="chat-input" rows="1" maxlength="200" placeholder="사우들과 한마디 (200자)" oninput="chatCount()" onkeydown="chatKey(event)"></textarea>
+          <button type="button" class="chat-send" id="chatSendBtn" onclick="chatSend()">전송</button>
+        </div>
+        <div class="chat-foot">
+          <span id="chatCount">0 / 200</span>
+          <span>5초 쿨타임 · 자동 저장</span>
+        </div>
+      </div>
+    </div>
+
     <div class="pwa-tip">
       💡 <strong>아이폰</strong>은 사파리 공유(↑) 또는 ··· → <strong>[홈 화면에 추가]</strong>, <strong>갤럭시</strong>는 삼성인터넷·크롬에서 <strong>[앱 설치]</strong> 하시면 1초 만에 켜져요!
     </div>
@@ -1869,7 +1925,7 @@
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="forceRefreshApp()">🔄 앱 최신 버전 새로고침</button>
 
-      <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v45)</button>
+      <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v46)</button>
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openSurveyModal()">📊 만족도 조사 남기기 (10초)</button>
 
@@ -1878,7 +1934,7 @@
       <button type="button" id="adminStatsBtn" class="btn-backup" style="display:none; width:100%; margin-bottom:12px; border-color:var(--accent); color:var(--accent);" onclick="openAdminStats()">👑 관리자 통계 보기</button>
 
       <button class="btn-save" onclick="saveSettings()">저장 완료</button>
-      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v45 · 조선소 공수 계산기</div>
+      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v46 · 조선소 공수 계산기</div>
     </div>
   </div>
 
@@ -1960,6 +2016,19 @@
     </div>
   </div>
 
+  <!-- 💬 사우톡 닉네임 변경 Modal -->
+  <div class="modal-overlay" id="chatNickModal">
+    <div class="modal-content" style="max-width:340px;">
+      <div class="modal-header">
+        <div class="modal-title">🙋 사우톡 닉네임</div>
+        <button type="button" onclick="closeChatNick()" style="background:none;border:none;color:var(--text-sub);font-size:20px;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--text-sub);line-height:1.5;margin-bottom:10px;">로그인 없이 이 기기에만 저장돼요. 1~12자까지 가능하고, 이미 보낸 메시지의 닉네임은 그대로 남아요.</div>
+      <input type="text" id="chatNickInput" class="memo-input" maxlength="12" placeholder="예: 사우#1234" style="width:100%;margin-bottom:10px;font-size:14px;">
+      <button type="button" class="btn-save" onclick="saveChatNick()">저장</button>
+    </div>
+  </div>
+
   <!-- Patch Notes Modal -->
   <div class="modal-overlay" id="patchNotesModal">
     <div class="modal-content">
@@ -1969,7 +2038,11 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v45 (최신)</strong><br>
+          <strong style="color:var(--accent);">v46 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 💬 <b>사우톡(익명 자유채팅)</b> 탭 추가 — 로그인 없이 닉네임(사우#1234)만으로 대화<br>• 대화가 서버에 <b>영구 저장</b>되고 새 메시지는 실시간으로 도착 (배 안·전파 음영에서는 15초 자동 갱신)<br>• 5초 쿨타임·200자 제한·도배/비속어 필터 · 닉네임 변경 가능</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong>v45</strong><br>
           <span style="color:var(--text-sub);">• 📊 <b>앱 만족도 조사 팝업</b> — 불만·보통·만족·매우만족 + 개선할 점 한 줄 (10초)<br>• 설정 → <b>[만족도 조사 남기기]</b>로 언제든 다시 참여 가능<br>• 보낸 의견은 관리자 제보함·아침 브리핑에 그대로 모임</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
@@ -2783,16 +2856,21 @@
       const isMeal = tab === "meal";
       const isBus = tab === "bus";
       const isTools = tab === "tools";
+      const isChat = tab === "chat";
       document.getElementById("viewGongsu").style.display = isGongsu ? "flex" : "none";
       document.getElementById("viewMeal").style.display = isMeal ? "flex" : "none";
       document.getElementById("viewBus").style.display = isBus ? "flex" : "none";
       const toolsView = document.getElementById("viewTools");
       if (toolsView) toolsView.style.display = isTools ? "flex" : "none";
+      const chatView = document.getElementById("viewChat");
+      if (chatView) chatView.style.display = isChat ? "flex" : "none";
       document.getElementById("mainTabGongsu").classList.toggle("active", isGongsu);
       document.getElementById("mainTabMeal").classList.toggle("active", isMeal);
       document.getElementById("mainTabBus").classList.toggle("active", isBus);
       const toolsTab = document.getElementById("mainTabTools");
       if (toolsTab) toolsTab.classList.toggle("active", isTools);
+      const chatTab = document.getElementById("mainTabChat");
+      if (chatTab) chatTab.classList.toggle("active", isChat);
       if (isMeal) {
         trackFeatureHit("meal");
         document.getElementById("dayTabs").style.display = "flex";
@@ -2805,6 +2883,9 @@
       } else if (isTools) {
         trackToolsTab();
         initToolsView();
+      } else if (isChat) {
+        trackFeatureHit("chat");
+        chatInit();
       }
     }
 
@@ -3249,7 +3330,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v45";
+    const APP_BUILD = "v46";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
@@ -5434,6 +5515,337 @@
       const hint = document.getElementById("wtHint");
       if (hint) hint.innerText = `단위중량 ${tlFixed(kgPerM, 2)} kg/m ・ 철판 1장 ${tlFixed(plate, 2)} kg`;
     }
+
+    /* ══════════ 💬 사우톡 — 익명 자유채팅 (Supabase 영구 저장 · 실시간) ══════════
+       · 로그인 없음: 브라우저 uid + 닉네임(사우#1234)을 localStorage에 보관
+       · 읽기/쓰기는 REST(공개 publishable 키) → CDN이 막혀도 조회·전송은 그대로 동작
+       · 실시간 구독은 사우톡 탭을 열 때만 SDK를 지연 로딩, 실패하면 15초 자동 갱신으로 대체
+       · 다른 탭(공수·식단·버스·도구함)의 오프라인 동작에는 영향을 주지 않음 */
+    const CHAT_URL = "https://nwihkriykpberoqedpbl.supabase.co";
+    const CHAT_KEY = "sb_publishable_CRaD3qzg9k0SH6TsJmmgew_kL1BzYKB";
+    const CHAT_ADMIN_SECRET = "gongsu_admin_0847"; // 관리자 삭제 RPC 전용 (서버 함수에서 검증)
+    const CHAT_LIMIT = 100;
+    const CHAT_COOLDOWN_MS = 5000;
+    const CHAT_BAD_WORDS = ["시발", "씨발", "ㅅㅂ", "병신", "ㅂㅅ", "좆", "지랄", "개새끼", "fuck", "카지노", "토토", "도박", "작업대출", "대출광고", "선입금"];
+    let chatReady = false;
+    let chatMsgs = [];
+    let chatPollTimer = null;
+    let chatCoolTimer = null;
+    let chatCoolUntil = 0;
+    let chatLastSent = "";
+    let chatSig = "";
+
+    function chatHeaders(extra) {
+      return Object.assign({ apikey: CHAT_KEY, Authorization: "Bearer " + CHAT_KEY, "Content-Type": "application/json" }, extra || {});
+    }
+
+    function chatUid() {
+      try {
+        let v = localStorage.getItem("gongsu_chat_uid_v1");
+        if (!v) {
+          v = "u_" + (window.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : Math.random().toString(36).slice(2) + Date.now().toString(36));
+          localStorage.setItem("gongsu_chat_uid_v1", v);
+        }
+        return v;
+      } catch (e) { return "u_anon"; }
+    }
+
+    function chatNick() {
+      try {
+        let n = localStorage.getItem("gongsu_chat_nick_v1");
+        if (!n) {
+          n = "사우#" + String(Math.floor(1000 + Math.random() * 9000));
+          localStorage.setItem("gongsu_chat_nick_v1", n);
+        }
+        return n;
+      } catch (e) { return "사우#0000"; }
+    }
+
+    function chatTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      const k = new Date(d.getTime() + 9 * 3600 * 1000);
+      const now = new Date(Date.now() + 9 * 3600 * 1000);
+      const hh = String(k.getUTCHours()).padStart(2, "0");
+      const mm = String(k.getUTCMinutes()).padStart(2, "0");
+      const same = k.getUTCFullYear() === now.getUTCFullYear() && k.getUTCMonth() === now.getUTCMonth() && k.getUTCDate() === now.getUTCDate();
+      return same ? hh + ":" + mm : (k.getUTCMonth() + 1) + "/" + k.getUTCDate() + " " + hh + ":" + mm;
+    }
+
+    function chatSetStatus(state) {
+      const el = document.getElementById("chatLive");
+      if (!el) return;
+      if (state === "live") { el.textContent = "🟢 실시간"; el.classList.add("on"); }
+      else if (state === "ok") { el.textContent = "🟢 연결됨"; el.classList.add("on"); }
+      else if (state === "wait") { el.textContent = "🟠 연결 대기"; el.classList.remove("on"); }
+      else { el.textContent = "🟡 연결 중"; el.classList.remove("on"); }
+    }
+
+    function chatPaintMe() {
+      const el = document.getElementById("chatMyNick");
+      if (el) el.textContent = chatNick();
+    }
+
+    function chatRender() {
+      const list = document.getElementById("chatList");
+      if (!list) return;
+      if (!chatMsgs.length) {
+        list.innerHTML = '<div class="chat-empty">아직 대화가 없어요.<br>첫 사우가 되어 인사 남겨보세요 👋</div>';
+        return;
+      }
+      const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 90;
+      const me = chatUid();
+      const admin = isAdminMode();
+      const frag = document.createDocumentFragment();
+      chatMsgs.forEach((m) => {
+        const row = document.createElement("div");
+        row.className = "chat-msg" + (m.uid === me ? " mine" : "");
+        const meta = document.createElement("div");
+        meta.className = "chat-meta";
+        const nick = document.createElement("span");
+        nick.className = "chat-nick";
+        nick.textContent = m.nick;
+        const time = document.createElement("span");
+        time.textContent = chatTime(m.created_at);
+        meta.appendChild(nick);
+        meta.appendChild(time);
+        if (admin) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "chat-del";
+          del.textContent = "삭제";
+          del.onclick = () => chatAdminDelete(m.id, m.nick);
+          meta.appendChild(del);
+        }
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble";
+        bubble.textContent = m.text;
+        row.appendChild(meta);
+        row.appendChild(bubble);
+        frag.appendChild(row);
+      });
+      list.innerHTML = "";
+      list.appendChild(frag);
+      if (nearBottom) list.scrollTop = list.scrollHeight;
+    }
+
+    function chatUpsert(row) {
+      if (!row || row.id == null) return;
+      if (row.is_deleted) { chatDrop(row.id); return; }
+      const i = chatMsgs.findIndex((m) => String(m.id) === String(row.id));
+      if (i >= 0) chatMsgs[i] = Object.assign({}, chatMsgs[i], row);
+      else {
+        chatMsgs.push(row);
+        chatMsgs.sort((a, b) => Number(a.id) - Number(b.id));
+        if (chatMsgs.length > CHAT_LIMIT) chatMsgs = chatMsgs.slice(-CHAT_LIMIT);
+      }
+      chatSig = chatMsgs.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length).join("|");
+      chatRender();
+    }
+
+    function chatDrop(id) {
+      const n = chatMsgs.length;
+      chatMsgs = chatMsgs.filter((m) => String(m.id) !== String(id));
+      if (chatMsgs.length === n) return;
+      chatSig = chatMsgs.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length).join("|");
+      chatRender();
+    }
+
+    function chatApplyRows(rows) {
+      const next = (rows || []).filter((r) => r && !r.is_deleted).sort((a, b) => Number(a.id) - Number(b.id));
+      const sig = next.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length).join("|");
+      if (sig === chatSig) return false;
+      chatSig = sig;
+      chatMsgs = next.slice(-CHAT_LIMIT);
+      chatRender();
+      return true;
+    }
+
+    function chatFetchRows() {
+      const q = "select=id,created_at,uid,nick,text&order=id.desc&limit=" + CHAT_LIMIT;
+      return fetch(CHAT_URL + "/rest/v1/chat_messages?" + q, { headers: chatHeaders(), cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then((rows) => (rows || []).slice().reverse());
+    }
+
+    function chatReconcile() {
+      const list = document.getElementById("chatList");
+      if (list && !chatMsgs.length && !chatSig) list.innerHTML = '<div class="chat-empty">불러오는 중…</div>';
+      return chatFetchRows()
+        .then((rows) => { chatApplyRows(rows); chatSetStatus("ok"); })
+        .catch(() => { chatSetStatus("wait"); });
+    }
+
+    function chatStartPoll() {
+      if (chatPollTimer) return;
+      chatPollTimer = setInterval(() => {
+        try {
+          if (document.hidden) return;
+          const v = document.getElementById("viewChat");
+          if (!v || v.style.display === "none") return;
+          chatReconcile();
+        } catch (e) {}
+      }, 15000);
+    }
+
+    function chatLoadSdk() {
+      if (window.supabase && window.supabase.createClient) return Promise.resolve();
+      if (window.__chatSdkPromise) return window.__chatSdkPromise;
+      window.__chatSdkPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error("sdk load failed"));
+        document.head.appendChild(s);
+      });
+      return window.__chatSdkPromise;
+    }
+
+    function chatInitRealtime() {
+      if (window.__chatChannel) return;
+      chatLoadSdk().then(() => {
+        if (!window.supabase || !window.supabase.createClient) throw new Error("no sdk");
+        const client = window.supabase.createClient(CHAT_URL, CHAT_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+        const ch = client.channel("gongsu_chat_room_v1")
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, (p) => chatUpsert(p && p.new))
+          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "chat_messages" }, (p) => {
+            if (p && p.new && p.new.is_deleted) chatDrop(p.new.id);
+          })
+          .subscribe((status) => {
+            if (status === "SUBSCRIBED") chatSetStatus("live");
+          });
+        window.__chatChannel = ch;
+      }).catch(() => {
+        window.__chatChannel = null; // CDN 차단·오프라인 → 15초 자동 갱신으로 계속 동작
+      });
+    }
+
+    function chatInit() {
+      chatPaintMe();
+      if (chatReady) return;
+      chatReady = true;
+      chatReconcile();
+      chatStartPoll();
+      chatInitRealtime();
+    }
+
+    function chatCount() {
+      const ta = document.getElementById("chatInput");
+      const c = document.getElementById("chatCount");
+      if (!ta || !c) return;
+      c.textContent = (ta.value || "").length + " / 200";
+    }
+
+    function chatKey(e) {
+      const mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+      if (!mobile && e && e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        chatSend();
+      }
+    }
+
+    function chatStartCooldown() {
+      chatCoolUntil = Date.now() + CHAT_COOLDOWN_MS;
+      const btn = document.getElementById("chatSendBtn");
+      clearInterval(chatCoolTimer);
+      const tick = () => {
+        if (!btn) { clearInterval(chatCoolTimer); return; }
+        const left = Math.ceil((chatCoolUntil - Date.now()) / 1000);
+        if (left > 0) { btn.disabled = true; btn.textContent = left + "초"; }
+        else { btn.disabled = false; btn.textContent = "전송"; clearInterval(chatCoolTimer); }
+      };
+      tick();
+      chatCoolTimer = setInterval(tick, 250);
+    }
+
+    function chatSend() {
+      const ta = document.getElementById("chatInput");
+      const btn = document.getElementById("chatSendBtn");
+      if (!ta || !btn) return;
+      const now = Date.now();
+      if (now < chatCoolUntil) { gsToast("잠시만요 · " + Math.ceil((chatCoolUntil - now) / 1000) + "초 후에 보낼 수 있어요"); return; }
+      const text = String(ta.value || "").replace(/\s+/g, " ").trim();
+      if (!text) { gsToast("보낼 내용을 입력해 주세요"); return; }
+      if (text.length > 200) { gsToast("200자까지만 보낼 수 있어요"); return; }
+      if (text === chatLastSent) { gsToast("같은 내용을 연속으로 보내지 않도록 해요"); return; }
+      const low = text.toLowerCase();
+      if (CHAT_BAD_WORDS.some((w) => low.indexOf(w.toLowerCase()) >= 0)) { gsToast("욕설·광고 표현은 보낼 수 없어요. 사우들끼리 기분 좋게!"); return; }
+      const links = (low.match(/https?:\/\/|www\./g) || []).length;
+      if (links > 1) { gsToast("링크는 한 번에 1개까지만 보낼 수 있어요"); return; }
+      btn.disabled = true;
+      btn.textContent = "...";
+      fetch(CHAT_URL + "/rest/v1/chat_messages", {
+        method: "POST",
+        headers: chatHeaders({ Prefer: "return=representation" }),
+        body: JSON.stringify({ uid: chatUid(), nick: chatNick(), text: text })
+      }).then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      }).then((rows) => {
+        if (rows && rows[0]) chatUpsert(rows[0]);
+        ta.value = "";
+        chatCount();
+        chatLastSent = text;
+        chatStartCooldown();
+        const list = document.getElementById("chatList");
+        if (list) setTimeout(() => { list.scrollTop = list.scrollHeight; }, 30);
+      }).catch(() => {
+        btn.disabled = false;
+        btn.textContent = "전송";
+        gsToast("전송이 안 됐어요. 전파 음영(배 안)이면 잠시 후 다시 시도해 주세요");
+      });
+    }
+
+    function chatAdminDelete(id, nick) {
+      if (!isAdminMode()) return;
+      if (!confirm("이 메시지를 삭제(숨김 처리)할까요?\n\n" + (nick || ""))) return;
+      fetch(CHAT_URL + "/rest/v1/rpc/admin_delete_message", {
+        method: "POST",
+        headers: chatHeaders(),
+        body: JSON.stringify({ target_id: id, admin_secret: CHAT_ADMIN_SECRET })
+      }).then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        chatDrop(id);
+        gsToast("메시지를 삭제했어요");
+      }).catch(() => gsToast("삭제가 안 됐어요. 잠시 후 다시 시도해 주세요"));
+    }
+
+    function openChatNick() {
+      const inp = document.getElementById("chatNickInput");
+      if (inp) inp.value = chatNick();
+      const m = document.getElementById("chatNickModal");
+      if (m) m.classList.add("open");
+    }
+
+    function closeChatNick() {
+      const m = document.getElementById("chatNickModal");
+      if (m) m.classList.remove("open");
+    }
+
+    function saveChatNick() {
+      const inp = document.getElementById("chatNickInput");
+      let v = String(inp ? inp.value : "").replace(/\s+/g, " ").trim();
+      if (!v) { gsToast("닉네임을 1자 이상 입력해 주세요"); return; }
+      if (v.length > 12) v = v.slice(0, 12);
+      try { localStorage.setItem("gongsu_chat_nick_v1", v); } catch (e) {}
+      chatPaintMe();
+      closeChatNick();
+      gsToast("닉네임을 '" + v + "'로 바꿨어요");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      try {
+        if (document.hidden || !chatReady) return;
+        const v = document.getElementById("viewChat");
+        if (!v || v.style.display === "none") return;
+        chatReconcile();
+      } catch (e) {}
+    });
 
     renderGearGrid();
     setupModalScrollLock();
