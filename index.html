@@ -824,7 +824,7 @@
       border: none;
       background: transparent;
       color: var(--text-sub);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: -0.2px;
       cursor: pointer;
@@ -1311,9 +1311,9 @@
     <!-- Main Tabs -->
     <div class="main-tabs">
       <button class="main-tab-btn active" id="mainTabGongsu" onclick="switchMainTab('gongsu')">📅 공수</button>
-      <button class="main-tab-btn" id="mainTabMeal" onclick="switchMainTab('meal')">🍽️ 식단·날씨</button>
-      <button class="main-tab-btn" id="mainTabBus" onclick="switchMainTab('bus')">🚌 통근버스</button>
-      <button class="main-tab-btn" id="mainTabTools" onclick="switchMainTab('tools')">🧰 도구함</button>
+      <button class="main-tab-btn" id="mainTabMeal" onclick="switchMainTab('meal')">🍽️ 식단</button>
+      <button class="main-tab-btn" id="mainTabBus" onclick="switchMainTab('bus')">🚌 버스</button>
+      <button class="main-tab-btn" id="mainTabTools" onclick="switchMainTab('tools')">🧰 도구</button>
       <button class="main-tab-btn" id="mainTabChat" onclick="switchMainTab('chat')">💬 사우톡</button>
     </div>
 
@@ -5533,7 +5533,7 @@
     let chatCoolTimer = null;
     let chatCoolUntil = 0;
     let chatLastSent = "";
-    let chatSig = "";
+    let chatSig = "__none__";
 
     function chatHeaders(extra) {
       return Object.assign({ apikey: CHAT_KEY, Authorization: "Bearer " + CHAT_KEY, "Content-Type": "application/json" }, extra || {});
@@ -5677,7 +5677,13 @@
       if (list && !chatMsgs.length && !chatSig) list.innerHTML = '<div class="chat-empty">불러오는 중…</div>';
       return chatFetchRows()
         .then((rows) => { chatApplyRows(rows); chatSetStatus("ok"); })
-        .catch(() => { chatSetStatus("wait"); });
+        .catch(() => {
+          chatSetStatus("wait");
+          const list = document.getElementById("chatList");
+          if (list && !chatMsgs.length && chatSig === "__none__") {
+            list.innerHTML = '<div class="chat-empty">연결하지 못했어요.<br>배 안·전파 음영이면 잠시 후 자동으로 다시 시도합니다.</div>';
+          }
+        });
     }
 
     function chatStartPoll() {
