@@ -9,7 +9,7 @@
    - 외부 API/분석(Tallywire·ntfy·날씨) 요청은 손대지 않음 (오프라인 시 조용히 실패)
    ══════════════════════════════════════════════════════════════ */
 
-var CACHE_NAME = "gongsu-shell-v8";
+var CACHE_NAME = "gongsu-shell-v9";
 var CACHE_PREFIX = "gongsu-shell-";
 var NETWORK_TIMEOUT = 3000;
 
@@ -156,7 +156,8 @@ function cacheFirstShell(event, request, shell) {
 function networkFirst(event, request, shell) {
   var cacheKey = new URL(shell.key, self.location.href).href;
 
-  var networkPromise = fetch(request).then(function (res) {
+  // ?v= 강제 새로고침은 브라우저 HTTP 캐시까지 건너뛰고 진짜 최신 HTML을 받아온다
+  var networkPromise = fetch(request, { cache: "reload" }).then(function (res) {
     if (res && res.ok && (res.type === "basic" || res.type === "default")) {
       return caches.open(CACHE_NAME).then(function (cache) {
         return cache.put(cacheKey, res.clone()).catch(function () {});
