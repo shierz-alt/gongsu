@@ -5534,6 +5534,7 @@
     let chatCoolUntil = 0;
     let chatLastSent = "";
     let chatSig = "__none__";
+    let chatLiveOn = false;
 
     function chatHeaders(extra) {
       return Object.assign({ apikey: CHAT_KEY, Authorization: "Bearer " + CHAT_KEY, "Content-Type": "application/json" }, extra || {});
@@ -5576,6 +5577,7 @@
     function chatSetStatus(state) {
       const el = document.getElementById("chatLive");
       if (!el) return;
+      if (state === "ok" && chatLiveOn) state = "live"; // 실시간 구독 중이면 15초 갱신이 상태 표시를 되돌리지 않게
       if (state === "live") { el.textContent = "🟢 실시간"; el.classList.add("on"); }
       else if (state === "ok") { el.textContent = "🟢 연결됨"; el.classList.add("on"); }
       else if (state === "wait") { el.textContent = "🟠 연결 대기"; el.classList.remove("on"); }
@@ -5721,7 +5723,8 @@
             if (p && p.new && p.new.is_deleted) chatDrop(p.new.id);
           })
           .subscribe((status) => {
-            if (status === "SUBSCRIBED") chatSetStatus("live");
+            chatLiveOn = status === "SUBSCRIBED";
+            chatSetStatus(chatLiveOn ? "live" : "ok");
           });
         window.__chatChannel = ch;
       }).catch(() => {
