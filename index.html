@@ -1932,7 +1932,7 @@
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="forceRefreshApp()">🔄 앱 최신 버전 새로고침</button>
 
-      <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v46)</button>
+      <button type="button" class="btn-backup" id="patchNotesBtn" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v46.1)</button>
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openSurveyModal()">📊 만족도 조사 남기기 (10초)</button>
 
@@ -1941,7 +1941,7 @@
       <button type="button" id="adminStatsBtn" class="btn-backup" style="display:none; width:100%; margin-bottom:12px; border-color:var(--accent); color:var(--accent);" onclick="openAdminStats()">👑 관리자 통계 보기</button>
 
       <button class="btn-save" onclick="saveSettings()">저장 완료</button>
-      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v46 · 조선소 공수 계산기</div>
+      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v46.1 · 조선소 공수 계산기</div>
     </div>
   </div>
 
@@ -3360,6 +3360,11 @@
     function updateAdminUI() {
       const btn = document.getElementById("adminStatsBtn");
       if (btn) btn.style.display = isAdminMode() ? "block" : "none";
+      // 관리자 모드를 켜고 닮을 때 사우톡 닉네임 표시·배지·삭제 버튼이 바로 따라오도록 다시 그림
+      try {
+        if (typeof chatPaintMe === "function") chatPaintMe();
+        if (typeof chatRender === "function" && Array.isArray(chatMsgs) && chatMsgs.length) chatRender();
+      } catch (e) {}
     }
 
     function initAdminFromUrl() {
@@ -3822,6 +3827,10 @@
 
     function initBuildUpdateToast() {
       try {
+        const foot = document.getElementById("appVersionTrigger");
+        if (foot) foot.textContent = APP_BUILD + " · 조선소 공수 계산기";
+        const pn = document.getElementById("patchNotesBtn");
+        if (pn) pn.textContent = "🆕 업데이트 내역 (" + APP_BUILD + ")";
         const seen = localStorage.getItem("gongsu_seen_build");
         if (!seen) {
           localStorage.setItem("gongsu_seen_build", APP_BUILD);
