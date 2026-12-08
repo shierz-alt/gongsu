@@ -5673,8 +5673,6 @@
     }
 
     function chatReconcile() {
-      const list = document.getElementById("chatList");
-      if (list && !chatMsgs.length && !chatSig) list.innerHTML = '<div class="chat-empty">불러오는 중…</div>';
       return chatFetchRows()
         .then((rows) => { chatApplyRows(rows); chatSetStatus("ok"); })
         .catch(() => {
