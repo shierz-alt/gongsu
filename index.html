@@ -837,6 +837,10 @@
       color: #0b1120;
     }
     .weather-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .gear-img-wrap { width:100%; height:104px; background:linear-gradient(100deg,#1e293b 40%,#334155 50%,#1e293b 60%); background-size:200% 100%; animation:gear-shimmer 1.4s linear infinite; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .gear-img-wrap img { opacity:0; transition:opacity .25s ease; }
+    .gear-img-wrap img.loaded { opacity:1; }
+    @keyframes gear-shimmer { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
     .w-box {
       background: rgba(15, 23, 42, 0.65);
       border: 1px solid var(--card-border);
@@ -1932,7 +1936,7 @@
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="forceRefreshApp()">🔄 앱 최신 버전 새로고침</button>
 
-      <button type="button" class="btn-backup" id="patchNotesBtn" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v46.1)</button>
+      <button type="button" class="btn-backup" id="patchNotesBtn" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v46.2)</button>
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openSurveyModal()">📊 만족도 조사 남기기 (10초)</button>
 
@@ -1941,7 +1945,7 @@
       <button type="button" id="adminStatsBtn" class="btn-backup" style="display:none; width:100%; margin-bottom:12px; border-color:var(--accent); color:var(--accent);" onclick="openAdminStats()">👑 관리자 통계 보기</button>
 
       <button class="btn-save" onclick="saveSettings()">저장 완료</button>
-      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v46.1 · 조선소 공수 계산기</div>
+      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v46.2 · 조선소 공수 계산기</div>
     </div>
   </div>
 
@@ -2045,7 +2049,11 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v46.1 (최신)</strong><br>
+          <strong style="color:var(--accent);">v46.2 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 📅 <b>월 이동 날짜 동기화</b> — 이전/다음 달로 넘기면 선택 날짜도 그 달로 따라와요 (없는 날짜는 말일로)<br>• 🙋 <b>만족도 조사</b> — 첫 방문에 바로 뜨지 않고 3번째 방문부터 떠요 (설정에서 언제든 참여 가능)<br>• 💬 <b>사우톡 연결 상태</b> — 글을 불러온 뒤에는 상태가 🟢 연결됨으로 유지 (첫 화면 '불러오는 중…' 남지 않음)<br>• 🧤 <b>방한템 사진</b> — 로딩 전 회색 스켈레톤 표시로 흰 빈 박스 제거<br>• 🌤 <b>날씨·계산기</b> — 지역 값이 같으면 "거제" 한 칸으로 표시 · 파이프 힌트 소수 1자리</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong>v46.1</strong><br>
           <span style="color:var(--text-sub);">• 👑 <b>관리자 메시지 배지</b> — 운영자가 보낸 사우톡은 금색 <b>👑 관리자</b> 표시와 강조 배경으로 구분<br>• 🚫 <b>사칭 닉네임 차단</b> — 관리자·운영자·admin·매니저·개발자 등이 들어간 닉네임은 저장 불가<br>• ⚠ 닉네임만 관리자로 바꿔도 배지는 절대 붙지 않아요 (관리자 전용 고유 uid만 배지 표시)</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
@@ -2703,14 +2711,30 @@
       }
     }
 
+    function syncSelectedDateToViewedMonth() {
+      if (!selectedDateStr) return;
+      const day = Number(selectedDateStr.split("-")[2]) || 1;
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      const clampedDay = Math.min(day, lastDay);
+      selectedDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+    }
+
     function prevMonth() {
+      currentDate.setDate(1);
       currentDate.setMonth(currentDate.getMonth() - 1);
-      renderCalendar();
+      syncSelectedDateToViewedMonth();
+      if (selectedDateStr) selectDate(selectedDateStr);
+      else renderCalendar();
     }
 
     function nextMonth() {
+      currentDate.setDate(1);
       currentDate.setMonth(currentDate.getMonth() + 1);
-      renderCalendar();
+      syncSelectedDateToViewedMonth();
+      if (selectedDateStr) selectDate(selectedDateStr);
+      else renderCalendar();
     }
 
     function onPayModeChange() {
@@ -3046,7 +3070,18 @@
     function renderWeatherList(list, timeText) {
       const grid = document.getElementById("weatherGrid");
       grid.innerHTML = "";
-      list.forEach(({ name, temp, min, max, rain, wind, desc }) => {
+      // 세 지역(옥포·아주·장승포) 값이 반올림 후 똑같으면 한 칸 "거제"로 합침 (값이 다르면 그대로 3칸)
+      const seen = new Set();
+      const shown = [];
+      (list || []).forEach((w) => {
+        const key = [w.temp, w.min, w.max, w.desc].join("|");
+        if (seen.has(key)) return;
+        seen.add(key);
+        shown.push(w);
+      });
+      const displayList = shown.length === 1 ? [{ ...shown[0], name: "거제" }] : shown;
+      grid.style.gridTemplateColumns = displayList.length === 1 ? "1fr" : "";
+      displayList.forEach(({ name, temp, min, max, rain, wind, desc }) => {
         const box = document.createElement("div");
         box.className = "w-box";
         box.innerHTML = `<div class="w-loc">${name}</div><div class="w-temp">${temp}°</div><div class="w-desc">${desc}<br>${min}° / ${max}° · 비 ${rain}%</div><div class="w-wind">바람 ${wind} m/s</div>`;
@@ -3341,7 +3376,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v46.1";
+    const APP_BUILD = "v46.2";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
@@ -3693,6 +3728,8 @@
     const SURVEY_SNOOZE_KEY = "gongsu_survey_v45_snooze_until";
     const SURVEY_NEVER_KEY = "gongsu_survey_v45_never";
     const SURVEY_SNOOZE_DAYS = 3;
+    const SURVEY_VISIT_KEY = "gongsu_survey_visit_count_v46";
+    const SURVEY_MIN_VISITS = 3;
     const SURVEY_LABELS = { bad: "불만", ok: "보통", good: "만족", great: "매우만족" };
     let selectedSurveyRate = "";
     let surveyAutoTries = 0;
@@ -3813,6 +3850,12 @@
 
     function initSurvey() {
       if (surveySuppressed()) return;
+      let visits = 0;
+      try {
+        visits = (Number(localStorage.getItem(SURVEY_VISIT_KEY) || 0) || 0) + 1;
+        localStorage.setItem(SURVEY_VISIT_KEY, String(visits));
+      } catch (e) { visits = SURVEY_MIN_VISITS; }
+      if (visits < SURVEY_MIN_VISITS) return;
       setTimeout(maybeAutoOpenSurvey, 1500);
     }
 
@@ -4530,8 +4573,8 @@
       grid.innerHTML = slice.map(item => `
         <a href="${item.url}" target="_blank" rel="noopener noreferrer"
            style="display:flex; flex-direction:column; background:rgba(15,23,42,0.88); border:1px solid var(--card-border); border-radius:10px; overflow:hidden; text-decoration:none; color:var(--text-main);">
-          <div style="width:100%; height:104px; background:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-            <img src="${item.img}" alt="${item.title}" loading="lazy" style="width:100%; height:100%; object-fit:contain;" />
+          <div class="gear-img-wrap">
+            <img src="${item.img}" alt="${item.title}" loading="lazy" decoding="async" width="212" height="212" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded')" style="width:100%; height:100%; object-fit:contain; aspect-ratio:1/1;" />
           </div>
           <div style="padding:7px 8px; display:flex; flex-direction:column; gap:4px; flex:1; justify-content:space-between;">
             <div style="font-size:11.5px; font-weight:600; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; color:var(--text-main);">${item.title}</div>
@@ -5533,7 +5576,7 @@
       const val = document.getElementById("wtPipe");
       if (val) val.innerText = tlFixed(total, 1);
       const hint = document.getElementById("wtHint");
-      if (hint) hint.innerText = `단위중량 ${tlFixed(kgPerM, 2)} kg/m ・ 철판 1장 ${tlFixed(plate, 2)} kg`;
+      if (hint) hint.innerText = `단위중량 ${tlFixed(kgPerM, 1)} kg/m ・ 철판 1장 ${tlFixed(plate, 1)} kg`;
     }
 
     /* ══════════ 💬 사우톡 — 익명 자유채팅 (Supabase 영구 저장 · 실시간) ══════════
@@ -5559,6 +5602,7 @@
     let chatLastSent = "";
     let chatSig = "__none__";
     let chatLiveOn = false;
+    let chatLoadedOnce = false;
 
     function chatHeaders(extra) {
       return Object.assign({ apikey: CHAT_KEY, Authorization: "Bearer " + CHAT_KEY, "Content-Type": "application/json" }, extra || {});
@@ -5641,6 +5685,7 @@
       if (state === "live") { el.textContent = "🟢 실시간"; el.classList.add("on"); }
       else if (state === "ok") { el.textContent = "🟢 연결됨"; el.classList.add("on"); }
       else if (state === "wait") { el.textContent = "🟠 연결 대기"; el.classList.remove("on"); }
+      else if (chatLoadedOnce) { el.textContent = "🟢 연결됨"; el.classList.add("on"); } // 한 번 불러온 뒤에는 '연결 중'으로 되돌리지 않음
       else { el.textContent = "🟡 연결 중"; el.classList.remove("on"); }
     }
 
@@ -5656,7 +5701,7 @@
       const list = document.getElementById("chatList");
       if (!list) return;
       if (!chatMsgs.length) {
-        list.innerHTML = '<div class="chat-empty">아직 대화가 없어요.<br>첫 사우가 되어 인사 남겨보세요 👋</div>';
+        list.innerHTML = '<div class="chat-empty">아직 글이 없습니다.<br>첫 글을 남겨보세요 👋</div>';
         return;
       }
       const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 90;
@@ -5757,7 +5802,7 @@
 
     function chatReconcile() {
       return chatFetchRows()
-        .then((rows) => { chatApplyRows(rows); chatSetStatus("ok"); })
+        .then((rows) => { chatLoadedOnce = true; chatApplyRows(rows); chatRender(); chatSetStatus("ok"); })
         .catch(() => {
           chatSetStatus("wait");
           const list = document.getElementById("chatList");
