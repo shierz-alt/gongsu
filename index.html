@@ -2050,7 +2050,7 @@
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
           <strong style="color:var(--accent);">v46.2 (최신)</strong><br>
-          <span style="color:var(--text-sub);">• 📅 <b>월 이동 날짜 동기화</b> — 이전/다음 달로 넘기면 선택 날짜도 그 달로 따라와요 (없는 날짜는 말일로)<br>• 🙋 <b>만족도 조사</b> — 첫 방문에 바로 뜨지 않고 3번째 방문부터 떠요 (설정에서 언제든 참여 가능)<br>• 💬 <b>사우톡 연결 상태</b> — 글을 불러온 뒤에는 상태가 🟢 연결됨으로 유지 (첫 화면 '불러오는 중…' 남지 않음)<br>• 🧤 <b>방한템 사진</b> — 로딩 전 회색 스켈레톤 표시로 흰 빈 박스 제거<br>• 🌤 <b>날씨·계산기</b> — 지역 값이 같으면 "거제" 한 칸으로 표시 · 파이프 힌트 소수 1자리</span>
+          <span style="color:var(--text-sub);">• 📅 <b>월 이동 날짜 동기화</b> — 이전/다음 달로 넘기면 선택 날짜도 그 달로 따라와요 (없는 날짜는 말일로)<br>• 🙋 <b>만족도 조사</b> — 첫 방문에 바로 뜨지 않고 3번째 방문부터 떠요 (설정에서 언제든 참여 가능)<br>• 💬 <b>사우톡 연결 상태</b> — 글을 불러온 뒤에는 상태가 🟢 연결됨으로 유지 (첫 화면 '불러오는 중…' 남지 않음)<br>• 🧤 <b>방한템 사진</b> — 로딩 전 회색 스켈레톤 표시로 흰 빈 박스 제거<br>• 🌤 <b>날씨·계산기</b> — 지역 값이 같으면 "거제" 한 칸으로 표시 · 파이프 힌트 소수 1자리<br>• 🧰 <b>도구별 사용량</b> — 관리자 통계에서 배관·용접TIG·단위·수평·배관Pro 중 뭐를 얼마나 쓰는지 확인</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
           <strong>v46.1</strong><br>
@@ -3608,11 +3608,15 @@
     }
 
     // 🧰 도구함 실제 사용: 배관/용접/단위 계산기 입력·계산·Pro 열기 등 액션이 일어났을 때만
-    // 기기당 1회(tools_users) · 기기당 하루 1회(tools_day_YYYYMMDD)
+    // 기기당 1회(tools_users) · 기기당 하루 1회(tools_day_YYYYMMDD) · 도구별 tool_<key>
     let _toolActionReady = true; // initToolsView의 최초 렌더는 사용 액션이 아니므로 초기화 중에는 끈다
     let _toolUserSent = false;   // 한 번의 입력이 여러 함수를 타도 중복 전송되지 않게 하는 메모리 가드
     let _toolDaySentKey = "";
-    function trackToolsRealUse() {
+    // 🧰 도구별 세부 집계: 탭 이름(toolPane_*)과 통계 키를 맞춰 준다 (weld→tig, conv→unit)
+    const TOOL_KEY_ALIAS = { pipe: "pipe", weld: "tig", tig: "tig", conv: "unit", unit: "unit", level: "level", pro: "pro" };
+    const TOOL_KEY_COOLDOWN_MS = 30000; // 같은 도구는 30초에 1회만 → 한 입력이 여러 함수를 타도 중복 집계 안 됨
+    let _toolKeySentAt = {};
+    function trackToolsRealUse(toolKey) {
       if (!_toolActionReady || isAdminMode()) return;
       try {
         if (!_toolUserSent && !localStorage.getItem("gongsu_tw_tools_user_v1")) {
@@ -3630,6 +3634,15 @@
             if (r.ok) localStorage.setItem(dayFlag, todayKey);
             else _toolDaySentKey = "";
           }).catch(() => { _toolDaySentKey = ""; });
+        }
+        // 🔎 어떤 도구를 얼마나 쓰는지 (배관·용접/TIG·단위·수평·배관 Pro)
+        const rawKey = TOOL_KEY_ALIAS[String(toolKey == null ? "" : toolKey)] || "";
+        if (rawKey) {
+          const now = Date.now();
+          if (now - (_toolKeySentAt[rawKey] || 0) >= TOOL_KEY_COOLDOWN_MS) {
+            _toolKeySentAt[rawKey] = now;
+            fetch(statHit(`tool_${rawKey}`)).catch(() => { _toolKeySentAt[rawKey] = 0; });
+          }
         }
       } catch (e) {}
     }
@@ -4140,6 +4153,7 @@
       const {
         users, heavy3Users, todayUsers, yestUsers, views,
         modePwa, modeWeb, tabGongsu, tabMeal, tabBus, tabTools, toolsUsers, toolsToday,
+        toolPipe, toolTig, toolUnit, toolLevel, toolPro,
         hr0, hr1, hr2, hr3, hr4,
         rateGreat, rateGood, rateOk, rateBad, coupangClicks, hourlyUsers, feedbacks
       } = s;
@@ -4161,6 +4175,22 @@
       const hrHtml = hrList.map(([lbl, cnt]) => {
         const pct = Math.round((cnt / maxHr) * 100);
         return `<div class="stat-bar-row"><span style="width:68px;color:var(--text-sub);">${lbl}</span><div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%;"></div></div><span style="width:32px;text-align:right;">${cnt}</span></div>`;
+      }).join("");
+
+      // 🧰 도구별 세부 사용량 (배관·용접/TIG·단위·수평·배관 Pro)
+      const toolList = [
+        ["🔧 배관 계산기", num(toolPipe)],
+        ["🔥 용접·TIG 기준표", num(toolTig)],
+        ["📐 단위·볼트 변환", num(toolUnit)],
+        ["🫧 수평·각도기", num(toolLevel)],
+        ["🧮 배관 Pro", num(toolPro)]
+      ];
+      const toolTotal = toolList.reduce((a, x) => a + x[1], 0);
+      const toolMax = Math.max(1, ...toolList.map(x => x[1]));
+      const toolHtml = toolList.map(([lbl, cnt]) => {
+        const pct = Math.round((cnt / toolMax) * 100);
+        const share = toolTotal > 0 ? Math.round((cnt / toolTotal) * 100) : 0;
+        return `<div class="stat-bar-row"><span style="width:96px;font-size:10.5px;color:var(--text-sub);">${lbl}</span><div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%;"></div></div><span style="width:52px;text-align:right;font-size:10.5px;">${cnt}${toolTotal > 0 ? ` <span style="color:var(--text-muted);">${share}%</span>` : ""}</span></div>`;
       }).join("");
 
       let fbDeletedRaw = [];
@@ -4230,6 +4260,10 @@
         <div class="payslip-row"><span>🍽️ 식단·날씨 조회</span><strong>${fmtCnt(tabMeal)}</strong></div>
         <div class="payslip-row"><span>🚌 통근버스 조회</span><strong>${fmtCnt(tabBus)}</strong></div>
         <div class="payslip-row"><span>🧰 현장 도구함</span><strong style="color:#34d399;">${fmtCnt(tabTools)}</strong></div>
+        <div style="margin:2px 0 8px;padding:7px 9px;background:rgba(15,23,42,0.55);border:1px solid var(--card-border);border-radius:8px;">
+          <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-bottom:4px;">└ 도구별 실사용 (도구당 30초에 1회 집계 · 누적)</div>
+          ${toolHtml}
+        </div>
         <div class="payslip-row"><span>🛒 방한템 링크 클릭</span><strong style="color:#fbbf24;">${fmtCnt(coupangClicks)}</strong></div>
         <div style="font-size:11px;color:var(--text-sub);font-weight:700;margin:10px 0 4px;border-top:1px solid var(--card-border);padding-top:8px;">⏰ 시간대별 접속 분포</div>
         ${hrHtml}
@@ -4251,6 +4285,11 @@
         ["hourlyUsers", "pay_hourly"],
         ["toolsUsers", "tools_users"],
         ["toolsToday", `tools_day_${todayKey}`],
+        ["toolPipe", "tool_pipe"],
+        ["toolTig", "tool_tig"],
+        ["toolUnit", "tool_unit"],
+        ["toolLevel", "tool_level"],
+        ["toolPro", "tool_pro"],
         ["todayUsers", `day_${todayKey}`],
         ["yestUsers", `day_${yestKey}`],
         ["modePwa", "mode_pwa"],
@@ -4920,7 +4959,7 @@
     }
 
     function switchTool(name) {
-      if (name !== "level") trackToolsRealUse(); // 수평·각도기는 '센서 켜기/0점/HOLD' 같은 실제 조작만 집계
+      if (name !== "level") trackToolsRealUse(name); // 수평·각도기는 '센서 켜기/0점/HOLD' 같은 실제 조작만 집계
       ["pipe", "weld", "conv", "level"].forEach((key) => {
         const pane = document.getElementById("toolPane_" + key);
         const tab = document.getElementById("toolTab_" + key);
@@ -5108,7 +5147,7 @@
           if (btn) { btn.disabled = false; btn.innerText = "📡 센서 켜기"; }
           if (state === "granted") {
             lvAttach();
-            trackToolsRealUse();
+            trackToolsRealUse("level");
           } else if (warn) {
             warn.style.display = "block";
             warn.innerText = "센서 권한이 거부됐어요. 아이폰은 설정 > Safari > '모션 및 방향 접근'을 허용한 뒤 다시 눌러 주세요.";
@@ -5123,13 +5162,13 @@
       } else {
         // 권한이 필요 없는 기기(안드로이드 등)는 바로 시작
         lvAttach();
-        trackToolsRealUse();
+        trackToolsRealUse("level");
       }
     }
 
     function lvZeroToggle() {
       if (!lvStarted) return;
-      trackToolsRealUse();
+      trackToolsRealUse("level");
       if (lvZero.on) {
         lvZero.on = false;
         lvZero.base = 0;
@@ -5154,7 +5193,7 @@
 
     function lvHoldToggle() {
       if (!lvStarted) return;
-      trackToolsRealUse();
+      trackToolsRealUse("level");
       if (lvHeld) {
         lvHeld = null;
       } else {
@@ -5199,7 +5238,7 @@
     }
 
     function ptSizeChange() {
-      trackToolsRealUse();
+      trackToolsRealUse("pipe");
       const p = ptPipe();
       const od = document.getElementById("ptOd");
       if (od) od.innerText = `OD ${p.jis.toFixed(1)} mm · ${p.b}B`;
@@ -5210,14 +5249,14 @@
     }
 
     function ptSetAngle(a) {
-      trackToolsRealUse();
+      trackToolsRealUse("pipe");
       const el = document.getElementById("ptAngle");
       if (el) el.value = a;
       ptCalc("angle");
     }
 
     function ptCalc(src) {
-      trackToolsRealUse();
+      trackToolsRealUse("pipe");
       const setEl = document.getElementById("ptSet");
       const trEl = document.getElementById("ptTravel");
       const runEl = document.getElementById("ptRun");
@@ -5261,7 +5300,7 @@
     }
 
     function ptCalcCut(src) {
-      trackToolsRealUse();
+      trackToolsRealUse("pipe");
       const p = ptPipe();
       const kindEl = document.getElementById("ptElbow");
       const kind = kindEl ? kindEl.value : "LR";
@@ -5313,7 +5352,7 @@
       const open = wrap.classList.toggle("open");
       if (btn) btn.innerText = open ? "✕ Pro 계산기 접기" : "🔧 Pro 계산기 열기 (롤링·마이터)";
       if (open) {
-        trackToolsRealUse();
+        trackToolsRealUse("pro");
         const frame = document.getElementById("ptProFrame");
         if (frame && !frame.getAttribute("src")) frame.setAttribute("src", "./pipe.html");
         setTimeout(() => { try { wrap.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} }, 120);
@@ -5364,7 +5403,7 @@
     }
 
     function wdUpdate() {
-      trackToolsRealUse();
+      trackToolsRealUse("tig");
       const sizeSel = document.getElementById("wdSize");
       const schSel = document.getElementById("wdSch");
       const custom = document.getElementById("wdCustom");
@@ -5399,7 +5438,7 @@
     }
 
     function wdCustomChange() {
-      trackToolsRealUse();
+      trackToolsRealUse("tig");
       const schSel = document.getElementById("wdSch");
       if (schSel) schSel.value = "0";
       wdUpdate();
@@ -5463,7 +5502,7 @@
     }
 
     function cvFromInch() {
-      trackToolsRealUse();
+      trackToolsRealUse("unit");
       const inchEl = document.getElementById("cvInch");
       const mmEl = document.getElementById("cvMm");
       const fracEl = document.getElementById("cvFrac");
@@ -5481,7 +5520,7 @@
     }
 
     function cvFromMm() {
-      trackToolsRealUse();
+      trackToolsRealUse("unit");
       const inchEl = document.getElementById("cvInch");
       const mmEl = document.getElementById("cvMm");
       const fracEl = document.getElementById("cvFrac");
@@ -5509,7 +5548,7 @@
     }
 
     function cvSetFrac(frac) {
-      trackToolsRealUse();
+      trackToolsRealUse("unit");
       const inchEl = document.getElementById("cvInch");
       if (!inchEl) return;
       inchEl.value = frac;
@@ -5517,7 +5556,7 @@
     }
 
     function cvFlange() {
-      trackToolsRealUse();
+      trackToolsRealUse("unit");
       const sizeEl = document.getElementById("cvFlgSize");
       const stdEl = document.getElementById("cvFlgStd");
       if (!sizeEl || !stdEl) return;
@@ -5556,7 +5595,7 @@
     }
 
     function wtCalc() {
-      trackToolsRealUse();
+      trackToolsRealUse("pipe");
       const num = (id, dv) => {
         const el = document.getElementById(id);
         const v = el ? parseFloat(el.value) : NaN;
