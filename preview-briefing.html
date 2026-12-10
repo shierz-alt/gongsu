@@ -3538,6 +3538,12 @@
     }
 
     function openBriefing() {
+      /* 다른 팝업(사용법·설정·설문 등)이 떠 있으면 겹치지 않게 먼저 닫음 */
+      try {
+        document.querySelectorAll(".modal-overlay.open").forEach(el => {
+          if (el.id !== "briefingModal") el.classList.remove("open");
+        });
+      } catch (e) {}
       renderBriefingModal();
       const el = document.getElementById("briefingModal");
       if (el) el.classList.add("open");
