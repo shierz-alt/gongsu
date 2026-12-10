@@ -903,33 +903,51 @@
       font-weight: 700;
       text-align: center;
     }
-    /* ── 🧪 미리보기 리본 + ☀️ 오늘의 출근 브리핑 (v46.3 미리보기 전용) ── */
+    /* ── 🧪 미리보기 리본 + ☀️ 오늘의 출근 브리핑 모달 (v46.3 미리보기 전용) ── */
     .preview-ribbon { display:flex; gap:7px; align-items:flex-start; background:rgba(251,191,36,0.10); border:1px dashed rgba(251,191,36,0.45); color:#fcd34d; border-radius:11px; padding:7px 10px; font-size:10.5px; font-weight:700; line-height:1.45; margin-bottom:10px; }
-    .briefing-card { background:linear-gradient(165deg, rgba(56,189,248,0.13), rgba(15,23,42,0.80)); border:1px solid rgba(56,189,248,0.40); border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(2,6,23,0.35); }
-    .briefing-head { display:flex; align-items:center; gap:7px; width:100%; background:none; border:none; padding:10px 11px; cursor:pointer; text-align:left; font-family:inherit; }
-    .briefing-title { font-size:12px; font-weight:900; color:#bae6fd; white-space:nowrap; flex-shrink:0; }
-    .briefing-summary { flex:1; min-width:0; font-size:12px; font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .briefing-badges { display:flex; gap:4px; flex-shrink:0; }
-    .brief-badge { font-size:9.5px; font-weight:900; border-radius:999px; padding:2px 6px; white-space:nowrap; border:1px solid transparent; }
-    .brief-badge.good { color:#6ee7b7; background:rgba(16,185,129,0.15); border-color:rgba(16,185,129,0.42); }
-    .brief-badge.warn { color:#fde68a; background:rgba(251,191,36,0.18); border-color:rgba(251,191,36,0.55); }
-    .brief-badge.danger { color:#fecaca; background:rgba(239,68,68,0.22); border-color:rgba(239,68,68,0.6); }
-    .brief-badge.rain { color:#bae6fd; background:rgba(56,189,248,0.18); border-color:rgba(56,189,248,0.5); }
-    .brief-badge.notice { color:#fcd34d; background:rgba(251,191,36,0.16); border-color:rgba(251,191,36,0.5); }
-    .briefing-cue { font-size:10.5px; font-weight:800; color:var(--accent); white-space:nowrap; flex-shrink:0; }
-    .briefing-body { border-top:1px solid rgba(56,189,248,0.22); padding:10px 11px 12px; display:flex; flex-direction:column; gap:10px; }
-    .briefing-body[hidden] { display: none; }
-    .briefing-sec { display:flex; flex-direction:column; gap:5px; }
-    .briefing-sec-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; font-weight:900; color:var(--text-sub); }
-    .brief-line { font-size:12.5px; line-height:1.5; color:var(--text-main); }
-    .brief-line b { color:#bae6fd; }
-    .brief-sub { font-size:11px; line-height:1.45; color:var(--text-sub); }
-    .brief-link-btn { background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.45); color:#bae6fd; border-radius:8px; padding:4px 8px; font-size:10.5px; font-weight:800; cursor:pointer; white-space:nowrap; font-family:inherit; }
-    .brief-safety { border-radius:9px; padding:6px 9px; font-size:12px; line-height:1.5; }
+    .briefing-reopen-row { display:flex; justify-content:flex-end; margin-bottom:9px; }
+    .briefing-reopen { background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.42); color:#bae6fd; border-radius:999px; padding:6px 12px; font-size:11.5px; font-weight:800; font-family:inherit; cursor:pointer; }
+    .briefing-overlay { z-index: 1000; }
+    .briefing-modal { max-width:400px; gap:14px; background:linear-gradient(180deg, #1e293b 0%, #131c30 100%); border-color:rgba(56,189,248,0.32); padding:18px; }
+    .briefing-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .briefing-top-title { font-size:17px; font-weight:900; color:var(--text-main); letter-spacing:-0.2px; }
+    .briefing-top-date { margin-top:3px; font-size:12px; font-weight:800; color:#7dd3fc; }
+    .briefing-x { background:none; border:none; color:var(--text-sub); font-size:18px; line-height:1; padding:2px; cursor:pointer; }
+    .briefing-block { display:flex; flex-direction:column; gap:8px; }
+    .briefing-label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:900; color:#bae6fd; }
+    .briefing-label .lb-sub { font-size:10.5px; font-weight:700; color:var(--text-sub); }
+    .bw-grid { display:grid; grid-template-columns:1.12fr 1fr; gap:8px; }
+    .bw-tile { background:rgba(15,23,42,0.72); border:1px solid rgba(148,163,184,0.22); border-radius:12px; padding:10px 11px; display:flex; flex-direction:column; gap:3px; justify-content:center; }
+    .bw-tile.big { grid-row:span 2; }
+    .bw-k { font-size:10.5px; font-weight:800; color:var(--text-sub); }
+    .bw-v { font-size:19px; font-weight:900; color:var(--text-main); line-height:1.2; }
+    .bw-v.big { font-size:40px; line-height:1; letter-spacing:-1.5px; }
+    .bw-desc { font-size:13px; font-weight:800; color:#e2e8f0; }
+    .bw-s { font-size:10.5px; font-weight:700; color:var(--text-sub); }
+    .bw-card { border-radius:14px; padding:13px 14px; display:flex; flex-direction:column; gap:8px; border:1px solid rgba(148,163,184,0.28); background:rgba(15,23,42,0.66); }
+    .bw-card.good { border-color:rgba(16,185,129,0.45); background:linear-gradient(160deg, rgba(16,185,129,0.16), rgba(15,23,42,0.74)); }
+    .bw-card.warn { border-color:rgba(251,191,36,0.5); background:linear-gradient(160deg, rgba(251,191,36,0.16), rgba(15,23,42,0.74)); }
+    .bw-card.danger { border-color:rgba(239,68,68,0.55); background:linear-gradient(160deg, rgba(239,68,68,0.18), rgba(15,23,42,0.74)); }
+    .bw-badge { align-self:flex-start; font-size:13px; font-weight:900; border-radius:999px; padding:5px 12px; border:1px solid transparent; }
+    .bw-card.good .bw-badge { color:#6ee7b7; background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.5); }
+    .bw-card.warn .bw-badge { color:#fde68a; background:rgba(251,191,36,0.2); border-color:rgba(251,191,36,0.6); }
+    .bw-card.danger .bw-badge { color:#fecaca; background:rgba(239,68,68,0.24); border-color:rgba(239,68,68,0.65); }
+    .bw-main { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
+    .bw-main-k { font-size:12px; font-weight:800; color:var(--text-sub); }
+    .bw-main-v { font-size:38px; font-weight:900; line-height:1; letter-spacing:-1.5px; color:var(--text-main); }
+    .bw-main-u { font-size:13px; font-weight:800; color:var(--text-sub); }
+    .bw-note { font-size:11px; font-weight:700; color:var(--text-sub); }
+    .brief-safety { border-radius:10px; padding:8px 10px; font-size:12.5px; line-height:1.5; font-weight:700; }
     .brief-safety.info { background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.3); color:var(--text-main); }
     .brief-safety.warn { background:rgba(251,191,36,0.10); border:1px solid rgba(251,191,36,0.30); color:#fcd34d; }
     .brief-safety.danger { background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#fecaca; }
     .brief-safety.notice { background:rgba(56,189,248,0.10); border:1px solid rgba(56,189,248,0.30); color:#bae6fd; }
+    .briefing-safety-list { display:flex; flex-direction:column; gap:6px; }
+    .briefing-actions { display:flex; gap:8px; }
+    .briefing-btn { flex:1; border-radius:12px; padding:13px 10px; font-size:13.5px; font-weight:900; font-family:inherit; cursor:pointer; border:1px solid transparent; }
+    .briefing-btn.ghost { background:rgba(148,163,184,0.12); border-color:var(--card-border); color:var(--text-sub); }
+    .briefing-btn.primary { background:var(--accent); color:#04261f; }
+    .briefing-foot { font-size:10.5px; font-weight:700; color:var(--text-muted); text-align:center; line-height:1.45; }
     .notice-banner {
       display: none;
       background: rgba(245, 158, 11, 0.16);
@@ -1351,6 +1369,11 @@
       </div>
     </div>
 
+    <!-- ☀️ 브리핑 다시 보기 (v46.3 미리보기) -->
+    <div class="briefing-reopen-row">
+      <button type="button" class="briefing-reopen" onclick="openBriefing()">☀️ 브리핑 다시 보기</button>
+    </div>
+
     <div class="notice-banner" id="adminNoticeBanner">
       <span id="adminNoticeText"></span>
       <button type="button" onclick="dismissNoticeBanner()" style="background:none;border:none;color:#fcd34d;font-size:14px;cursor:pointer;padding:0 2px;">✕</button>
@@ -1366,33 +1389,6 @@
     </div>
 
     <div class="toast-banner" id="toastBanner"></div>
-
-    <!-- ☀️ 오늘의 출근 브리핑 (v46.3 미리보기) -->
-    <div class="briefing-card" id="briefingBanner">
-      <button type="button" class="briefing-head" id="briefingToggle" onclick="toggleBriefing()" aria-expanded="false" aria-controls="briefingBody">
-        <span class="briefing-title">☀️ 출근 브리핑</span>
-        <span class="briefing-summary" id="briefingSummary">불러오는 중…</span>
-        <span class="briefing-badges" id="briefingBadges"></span>
-        <span class="briefing-cue" id="briefingCue">열어보기 ▾</span>
-      </button>
-      <div class="briefing-body" id="briefingBody" hidden>
-        <div class="briefing-sec">
-          <div class="briefing-sec-head"><span>🌤️ 오늘 날씨 &amp; 강풍</span><span class="brief-sub" id="briefingWeatherTime"></span></div>
-          <div id="briefingWeather" class="brief-line">—</div>
-        </div>
-        <div class="briefing-sec">
-          <div class="briefing-sec-head">
-            <span>🍱 오늘 식단 <span id="briefingMealSlot" style="color:var(--accent);"></span></span>
-            <button type="button" class="brief-link-btn" onclick="switchMainTab('meal')">식단 탭에서 전체 보기 →</button>
-          </div>
-          <div id="briefingMeal" class="brief-sub">—</div>
-        </div>
-        <div class="briefing-sec">
-          <div class="briefing-sec-head"><span>🦺 안전 공지</span></div>
-          <div id="briefingSafety" style="display:flex; flex-direction:column; gap:5px;">—</div>
-        </div>
-      </div>
-    </div>
 
     <!-- Winter Gear Top Bar -->
     <details style="background:rgba(15,23,42,0.72); border:1px solid var(--card-border); border-radius:12px; padding:9px 12px;">
@@ -1924,6 +1920,50 @@
     </div>
   </div>
 
+  <!-- ☀️ 오늘의 출근 브리핑 모달 (v46.3 미리보기 전용) -->
+  <div class="modal-overlay briefing-overlay" id="briefingModal" onclick="briefingOverlayClick(event)">
+    <div class="modal-content briefing-modal" role="dialog" aria-modal="true" aria-labelledby="briefingModalTitle">
+      <div class="briefing-top">
+        <div>
+          <div class="briefing-top-title" id="briefingModalTitle">☀️ 오늘의 출근 브리핑</div>
+          <div class="briefing-top-date" id="briefingDate">거제 야드</div>
+        </div>
+        <button type="button" class="briefing-x" onclick="closeBriefing()" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="briefing-block">
+        <div class="briefing-label"><span>🌤️ 오늘 날씨</span><span class="lb-sub" id="briefingWeatherTime"></span></div>
+        <div class="bw-grid" id="briefingWeatherGrid">
+          <div class="bw-tile big"><div class="bw-k">지금</div><div class="bw-v big">—</div><div class="bw-desc">불러오는 중…</div></div>
+          <div class="bw-tile"><div class="bw-k">최저 / 최고</div><div class="bw-v">—</div></div>
+          <div class="bw-tile"><div class="bw-k">강수확률</div><div class="bw-v">—</div></div>
+        </div>
+      </div>
+
+      <div class="briefing-block">
+        <div class="briefing-label"><span>💨 바람 · 강풍</span></div>
+        <div class="bw-card good" id="briefingWindCard">
+          <span class="bw-badge">🟢 바람 양호</span>
+          <div class="bw-main"><span class="bw-main-k">오늘 최대</span><span class="bw-main-v">—</span><span class="bw-main-u">km/h</span></div>
+          <div class="bw-note">불러오는 중…</div>
+        </div>
+      </div>
+
+      <div class="briefing-block">
+        <div class="briefing-label"><span>🦺 현장 안전 공지</span></div>
+        <div class="briefing-safety-list" id="briefingSafety">
+          <div class="brief-safety info">불러오는 중…</div>
+        </div>
+      </div>
+
+      <div class="briefing-actions">
+        <button type="button" class="briefing-btn ghost" onclick="closeBriefingToday()">오늘 그만 보기</button>
+        <button type="button" class="briefing-btn primary" onclick="closeBriefing()">확인</button>
+      </div>
+      <div class="briefing-foot">🧪 미리보기 · 실제 앱에서는 하루 한 번만 자동으로 떠요</div>
+    </div>
+  </div>
+
   <!-- PWA Install / In-app Escape Modal (shown every visit when not standalone) -->
   <div class="modal-overlay" id="pwaInstallModal">
     <div class="modal-content" style="max-width:360px; text-align:center;">
@@ -2144,7 +2184,7 @@
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
           <strong style="color:var(--accent);">v46.3 (미리보기)</strong><br>
-          <span style="color:var(--text-sub);">• ☀️ <b>오늘의 출근 브리핑 카드</b> — 공수 화면 맨 위에서 날씨·강풍·오늘 식단·안전 공지를 한 줄로 보고, 탭하면 한 번에 펼쳐요<br>• 🟡 <b>강풍 배지</b> — 오늘 최대 풍속이 25km/h 넘으면 주의, 35km/h 넘으면 경보로 표시<br>• 🍱 <b>식단 바로가기</b> — 브리핑에서 [식단 탭에서 전체 보기]로 바로 이동</span>
+          <span style="color:var(--text-sub);">• ☀️ <b>오늘의 출근 브리핑 팝업</b> — 앱을 켜면 창으로 떠서 오늘 날씨·바람(강풍 여부)·현장 안전 공지를 한눈에 보여줘요<br>• 💨 <b>바람 가독성</b> — 큰 배지(🟢 양호 / 🟡 주의 / 🔴 경보)와 큰 숫자(오늘 최대 km/h)로 바로 읽히게 정리<br>• 🔁 <b>다시 보기</b> — [오늘 그만 보기]를 누르면 그날은 다시 안 뜨고, 상단 [☀️ 브리핑 다시 보기]로 언제든 열 수 있어요</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
           <strong>v46.2</strong><br>
@@ -3346,11 +3386,13 @@
 
     /* ════════════════════════════════════════════
        ☀️ 오늘의 출근 브리핑 (v46.3 미리보기 전용)
-       접힌 1줄: 기온·날씨·오늘 식단 대표 메뉴 / 탭하면 펼침
-       펼친 화면: 날씨&강풍 · 오늘 식단 · 안전 공지
+       앱을 켜면 모달 창으로 뜸 → 🌤️ 날씨 / 💨 바람·강풍 / 🦺 현장 안전 공지
+       · 미리보기: 열자마자 무조건 표시, 닫은 뒤 [☀️ 브리핑 다시 보기]로 재열기
+       · 실제 앱 적용 시: todayStr 기준 하루 1번만 자동 표시 (BRIEFING_SEEN_KEY)
+       · 브리핑 섹션은 🌤️ 날씨 / 💨 바람·강풍 / 🦺 안전 공지 3개만
        ═════════════════════════════════════════ */
-    const BRIEFING_OPEN_KEY = "gongsu_briefing_open_v463";
-    let briefingOpen = false;
+    const BRIEFING_PREVIEW = true;
+    const BRIEFING_SEEN_KEY = "gongsu_briefing_seen_v463";
 
     function briefingKstNow() {
       const now = new Date();
@@ -3367,6 +3409,14 @@
         dayPrefix: `${kst.getFullYear()}-${pad(kst.getMonth() + 1)}-${pad(kst.getDate())}`,
         hourKey: `${kst.getFullYear()}-${pad(kst.getMonth() + 1)}-${pad(kst.getDate())}T${pad(kst.getHours())}`
       };
+    }
+
+    /* 헤더 날짜: "12월 10일 (목) · 거제 야드" */
+    function briefingDateLabel() {
+      const t = briefingToday();
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      const wd = days[briefingKstNow().getDay()] || "";
+      return `${t.month}월 ${t.day}일 (${wd}) · 거제 야드`;
     }
 
     /* 오늘(거제 옥포) 현재 날씨 + 작업시간(06~22시) 최대 풍속·강수 */
@@ -3414,110 +3464,65 @@
       return { cls: "good", text: "🟢 바람 양호" };
     }
 
-    function briefingMealSlot(hour) {
-      if (hour < 9) return "조식";
-      if (hour < 14) return "중식";
-      if (hour < 21) return "석식";
-      return "야식";
-    }
-
-    /* 오늘 날짜 식단 → 지금 시간대 → 대표 코너 타이틀 */
-    function getBriefingMeal() {
-      try {
-        const data = (typeof menuData !== "undefined" && menuData) || DEFAULT_MENU_DATA;
-        const days = (data && data.pulmuone_days) || [];
-        if (!days.length) return null;
-        const t = briefingToday();
-        const need = `${t.month}/${t.day}(`;
-        let matchedToday = false;
-        let day = days.find(d => String(d.date || "").indexOf(need) === 0);
-        if (day) matchedToday = true;
-        if (!day) day = days[0];
-        const meals = (day && day.meals) || {};
-        let slot = briefingMealSlot(t.hour);
-        let items = meals[slot] || [];
-        if (!items.length && (meals["중식"] || []).length) { slot = "중식"; items = meals["중식"]; }
-        if (!items.length) {
-          const alt = Object.keys(meals).find(k => (meals[k] || []).length);
-          if (alt) { slot = alt; items = meals[alt]; }
-        }
-        const corners = (items || [])
-          .filter(it => it && it.title && !/TAKE\s*OUT/i.test(String(it.corner || "")))
-          .map(it => ({ corner: String(it.corner || ""), title: String(it.title || "") }));
-        return {
-          slot,
-          main: corners[0] || null,
-          others: corners.slice(1, 4),
-          matchedToday,
-          dayLabel: (day && day.date) || "-"
-        };
-      } catch (e) { return null; }
-    }
-
     function briefingEsc(s) {
-      return String(s == null ? "" : s).replace(/[&<>\"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+      return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
     }
 
-    function renderBriefingCard() {
-      const summaryEl = document.getElementById("briefingSummary");
-      if (!summaryEl) return;
+    function renderBriefingModal() {
+      const dateEl = document.getElementById("briefingDate");
+      if (!dateEl) return;
       const t = briefingToday();
       const w = getBriefingWeather();
-      const meal = getBriefingMeal();
-      const windBadge = briefingWindBadge(w);
-      const noticeBanner = document.getElementById("adminNoticeBanner");
-      const noticeTextEl = document.getElementById("adminNoticeText");
-      const noticeText = noticeTextEl ? String(noticeTextEl.innerText || "").trim() : "";
-      const hasNotice = !!(noticeBanner && noticeBanner.style.display !== "none" && noticeText);
+      const wind = briefingWindBadge(w);
 
-      /* ── 접힌 1줄 요약 ── */
-      const sumParts = [];
-      if (w) sumParts.push(`${w.temp}° ${w.desc}`.trim());
-      if (meal && meal.main) sumParts.push(`${meal.slot} ${meal.main.title}`);
-      summaryEl.textContent = sumParts.length ? sumParts.join(" · ") : "날씨·식단 불러오는 중…";
+      dateEl.textContent = briefingDateLabel();
 
-      const badges = [];
-      if (w && w.rainy) badges.push({ cls: "rain", text: "☔ 비" });
-      if (windBadge.cls !== "good") badges.push(windBadge);
-      if (hasNotice) badges.push({ cls: "notice", text: "📢 공지" });
-      const badgesEl = document.getElementById("briefingBadges");
-      if (badgesEl) {
-        badgesEl.innerHTML = badges.map(b => `<span class="brief-badge ${b.cls}">${briefingEsc(b.text)}</span>`).join("");
-      }
-
-      /* ── 1) 날씨 & 강풍 ── */
-      const wTime = document.getElementById("briefingWeatherTime");
-      if (wTime) wTime.textContent = w ? `${w.name} · ${String(t.hour).padStart(2, "0")}시 기준` : "";
-      const wBox = document.getElementById("briefingWeather");
-      if (wBox) {
+      /* ── 1) 오늘 날씨 ── */
+      const timeEl = document.getElementById("briefingWeatherTime");
+      if (timeEl) timeEl.textContent = w ? `${w.name} · ${String(t.hour).padStart(2, "0")}시 기준` : "";
+      const grid = document.getElementById("briefingWeatherGrid");
+      if (grid) {
         if (!w) {
-          wBox.innerHTML = `<span class="brief-sub">오늘 시간대 날씨 정보가 아직 없어요. 잠시 후 다시 열어보면 채워져요.</span>`;
+          grid.innerHTML =
+            `<div class="bw-tile big"><div class="bw-k">날씨</div>` +
+            `<div class="bw-desc" style="margin-top:5px;">오늘 시간대 날씨가 아직 없어요.<br>잠시 후 다시 열어보면 채워져요.</div></div>`;
         } else {
-          wBox.innerHTML =
-            `<div><b>${briefingEsc(w.temp)}°</b> ${briefingEsc(w.desc)} · 최저 ${briefingEsc(w.min)}° / 최고 ${briefingEsc(w.max)}° · 지금 강수 ${briefingEsc(w.rain)}% (오늘 최대 ${briefingEsc(w.maxRain)}%)</div>` +
-            `<div style="margin-top:5px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><span class="brief-badge ${windBadge.cls}">${briefingEsc(windBadge.text)}</span><span class="brief-sub">지금 바람 ${briefingEsc(w.wind)}m/s (${briefingEsc(w.windKmh)}km/h) · 오늘 최대 ${briefingEsc(w.maxWind)}m/s (${briefingEsc(w.maxWindKmh)}km/h)</span></div>` +
-            `<div class="brief-sub" style="margin-top:4px;">기준 · 25km/h 이상 🟡 강풍 주의 / 35km/h 이상 🔴 강풍 경보(고소·크레인·낙하물)</div>`;
+          grid.innerHTML =
+            `<div class="bw-tile big"><div class="bw-k">지금</div><div class="bw-v big">${briefingEsc(w.temp)}°</div><div class="bw-desc">${briefingEsc(w.desc)}</div></div>` +
+            `<div class="bw-tile"><div class="bw-k">최저 / 최고</div><div class="bw-v">${briefingEsc(w.min)}° / ${briefingEsc(w.max)}°</div></div>` +
+            `<div class="bw-tile"><div class="bw-k">강수확률</div><div class="bw-v">${w.rainy ? "☔ " : ""}${briefingEsc(w.rain)}%</div><div class="bw-s">오늘 최대 ${briefingEsc(w.maxRain)}%</div></div>`;
         }
       }
 
-      /* ── 2) 오늘 식단 ── */
-      const slotEl = document.getElementById("briefingMealSlot");
-      if (slotEl) slotEl.textContent = meal && meal.slot ? meal.slot : "";
-      const mealBox = document.getElementById("briefingMeal");
-      if (mealBox) {
-        if (meal && meal.main) {
-          mealBox.innerHTML =
-            `<div class="brief-line"><b>${briefingEsc(meal.main.title)}</b> <span class="brief-sub">${briefingEsc(meal.main.corner)}</span></div>` +
-            (meal.others.length ? `<div class="brief-sub" style="margin-top:3px;">다른 코너 · ${meal.others.map(o => briefingEsc(o.title)).join(" · ")}</div>` : "") +
-            (!meal.matchedToday ? `<div class="brief-sub" style="margin-top:3px; color:#fcd34d;">오늘(${briefingEsc(t.month)}/${briefingEsc(t.day)}) 식단이 아직 안 올라와 ${briefingEsc(meal.dayLabel)} 기준으로 보여드려요.</div>` : "");
+      /* ── 2) 바람 · 강풍 (큰 배지 + 큰 숫자) ── */
+      const windCard = document.getElementById("briefingWindCard");
+      if (windCard) {
+        windCard.className = "bw-card " + wind.cls;
+        if (!w) {
+          windCard.innerHTML =
+            `<span class="bw-badge">🟢 바람 양호</span>` +
+            `<div class="bw-note">바람 정보가 아직 없어요. 기상 자료가 들어오면 자동으로 채워져요.</div>`;
         } else {
-          mealBox.innerHTML = `<span class="brief-sub">오늘 식단이 아직 등록되지 않았어요. 주말·휴일이거나 식단 반영 전이에요.</span>`;
+          const note = wind.cls === "danger"
+            ? `지금 ${briefingEsc(w.windKmh)}km/h · 고소·크레인 작업 전 신호수 확인`
+            : (wind.cls === "warn"
+              ? `지금 ${briefingEsc(w.windKmh)}km/h · 35km/h 넘으면 🔴 강풍 경보`
+              : `지금 ${briefingEsc(w.windKmh)}km/h · 25km/h 넘으면 🟡 강풍 주의`);
+          windCard.innerHTML =
+            `<span class="bw-badge">${briefingEsc(wind.text)}</span>` +
+            `<div class="bw-main"><span class="bw-main-k">오늘 최대</span><span class="bw-main-v">${briefingEsc(w.maxWindKmh)}</span><span class="bw-main-u">km/h</span></div>` +
+            `<div class="bw-note">${note}</div>`;
         }
       }
 
-      /* ── 3) 안전 공지 ── */
+      /* ── 3) 현장 안전 공지 ── */
       const safetyBox = document.getElementById("briefingSafety");
       if (safetyBox) {
+        const noticeBanner = document.getElementById("adminNoticeBanner");
+        const noticeTextEl = document.getElementById("adminNoticeText");
+        const noticeText = noticeTextEl ? String(noticeTextEl.innerText || "").trim() : "";
+        const hasNotice = !!(noticeBanner && noticeBanner.style.display !== "none" && noticeText);
+
         const rows = [];
         if (hasNotice) rows.push({ cls: "notice", text: "📢 " + noticeText });
         if (w) {
@@ -3532,24 +3537,42 @@
       }
     }
 
-    function toggleBriefing(force) {
-      const body = document.getElementById("briefingBody");
-      const cue = document.getElementById("briefingCue");
-      const head = document.getElementById("briefingToggle");
-      if (!body) return;
-      briefingOpen = (typeof force === "boolean") ? force : !briefingOpen;
-      body.hidden = !briefingOpen;
-      if (cue) cue.textContent = briefingOpen ? "접기 ▴" : "열어보기 ▾";
-      if (head) head.setAttribute("aria-expanded", briefingOpen ? "true" : "false");
-      try { localStorage.setItem(BRIEFING_OPEN_KEY, briefingOpen ? "1" : "0"); } catch (e) {}
-      if (briefingOpen) renderBriefingCard();
+    function openBriefing() {
+      renderBriefingModal();
+      const el = document.getElementById("briefingModal");
+      if (el) el.classList.add("open");
     }
 
-    function initBriefingCard() {
-      try { briefingOpen = localStorage.getItem(BRIEFING_OPEN_KEY) === "1"; } catch (e) { briefingOpen = false; }
-      toggleBriefing(briefingOpen);
-      renderBriefingCard();
-      setTimeout(renderBriefingCard, 1500);
+    function closeBriefing() {
+      const el = document.getElementById("briefingModal");
+      if (el) el.classList.remove("open");
+    }
+
+    /* [오늘 그만 보기] — 오늘 날짜를 기억해 두고 오늘은 다시 자동으로 띄우지 않음 */
+    function closeBriefingToday() {
+      try { localStorage.setItem(BRIEFING_SEEN_KEY, briefingToday().dayPrefix); } catch (e) {}
+      closeBriefing();
+      if (typeof gsToast === "function") gsToast("오늘은 브리핑을 다시 띄우지 않아요 · ☀️ 버튼으로 언제든 볼 수 있어요");
+    }
+
+    function briefingOverlayClick(e) {
+      if (e && e.target && e.target.id === "briefingModal") closeBriefing();
+    }
+
+    function initBriefing() {
+      renderBriefingModal();
+      setTimeout(() => {
+        if (!BRIEFING_PREVIEW) {
+          let seen = "";
+          try { seen = localStorage.getItem(BRIEFING_SEEN_KEY) || ""; } catch (e) {}
+          if (seen === briefingToday().dayPrefix) return;
+        }
+        /* 사용법·설치 팝업이 먼저 떠 있으면 정리하고 브리핑을 먼저 보여줌 */
+        try { document.querySelectorAll(".modal-overlay.open").forEach(el => el.classList.remove("open")); } catch (e) {}
+        openBriefing();
+      }, BRIEFING_PREVIEW ? 450 : 800);
+      setTimeout(renderBriefingModal, 1600);
+      setTimeout(renderBriefingModal, 4500);
     }
 
     initMenuSync();
@@ -4819,6 +4842,7 @@
 
     function initGuide() {
       try {
+        if (BRIEFING_PREVIEW) return; /* 미리보기: 브리핑 팝업이 먼저 뜨도록 사용법 팝업은 띄우지 않음 */
         if (!isAdminMode() && !localStorage.getItem("gongsu_guide_seen_v1")) {
           setTimeout(openGuideModal, 300);
         }
@@ -6360,7 +6384,7 @@
     loadRemoteNotice();
     initPwaSupport();
     initSurvey();
-    initBriefingCard();
+    initBriefing();
   </script>
 </body>
 </html>
