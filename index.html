@@ -3070,16 +3070,12 @@
     function renderWeatherList(list, timeText) {
       const grid = document.getElementById("weatherGrid");
       grid.innerHTML = "";
-      // 세 지역(옥포·아주·장승포) 값이 반올림 후 똑같으면 한 칸 "거제"로 합침 (값이 다르면 그대로 3칸)
-      const seen = new Set();
-      const shown = [];
-      (list || []).forEach((w) => {
-        const key = [w.temp, w.min, w.max, w.desc].join("|");
-        if (seen.has(key)) return;
-        seen.add(key);
-        shown.push(w);
-      });
-      const displayList = shown.length === 1 ? [{ ...shown[0], name: "거제" }] : shown;
+      // 세 지역(옥포·아주·장승포) 값이 반올림 후 '모두' 똑같을 때만 한 칸 "거제"로 합침.
+      // 한 곳이라도 다르면 지역별 3칸을 그대로 보여줌(일부만 같다고 칸을 지우지 않음)
+      const items = Array.isArray(list) ? list : [];
+      const weatherKey = (w) => [w.temp, w.min, w.max, w.desc].join("|");
+      const allSame = items.length > 0 && items.every((w) => weatherKey(w) === weatherKey(items[0]));
+      const displayList = allSame ? [{ ...items[0], name: "거제" }] : items;
       grid.style.gridTemplateColumns = displayList.length === 1 ? "1fr" : "";
       displayList.forEach(({ name, temp, min, max, rain, wind, desc }) => {
         const box = document.createElement("div");
