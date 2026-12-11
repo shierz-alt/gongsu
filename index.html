@@ -1269,6 +1269,92 @@
     .chat-send:disabled { background:rgba(148,163,184,0.28); color:var(--text-muted); }
     .chat-foot { display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); padding:0 2px; }
 
+    /* ══════════ 사우톡 활성화 3종 (v46.3) ══════════
+       ① 새 글 점 + 최근 글 1줄 미리보기   ② 말풍선 👍 공감   ③ 오늘의 한줄 투표 */
+
+    /* ①-1 상단 탭 '새 글' 빨간 점 */
+    #mainTabChat { position: relative; }
+    .tab-newdot {
+      display: none; position: absolute; top: 4px; right: 6px;
+      width: 8px; height: 8px; border-radius: 50%; background: #ef4444;
+      box-shadow: 0 0 0 2px rgba(15,23,42,0.95), 0 0 7px rgba(239,68,68,0.85);
+    }
+    .tab-newdot.on { display: block; animation: tabDotPulse 1.5s ease-in-out infinite; }
+    @keyframes tabDotPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.7); opacity: 0.55; } }
+
+    /* ①-2 최근 글 1줄 미리보기 배너 */
+    .chat-peek {
+      display: none; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 11px;
+      border: 1px solid rgba(56,189,248,0.32);
+      background: linear-gradient(100deg, rgba(56,189,248,0.14), rgba(168,85,247,0.10));
+      cursor: pointer;
+    }
+    .chat-peek.on { display: flex; }
+    .chat-peek-ic { font-size: 12px; line-height: 1; flex-shrink: 0; }
+    .chat-peek-nick { font-size: 11px; font-weight: 800; color: #7dd3fc; white-space: nowrap; flex-shrink: 0; }
+    .chat-peek-text {
+      flex: 1; min-width: 0; font-size: 11.5px; font-weight: 600; color: var(--text-main);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .chat-peek-go { font-size: 11px; font-weight: 800; color: var(--accent); white-space: nowrap; flex-shrink: 0; }
+
+    /* ② 말풍선 👍 공감 */
+    .chat-like {
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;
+      padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.32);
+      background: rgba(15,23,42,0.72); color: var(--text-sub); font-size: 11px; font-weight: 800;
+      cursor: pointer; transition: transform .12s ease, border-color .15s ease, background .15s ease, color .15s ease;
+    }
+    .chat-msg.mine .chat-like { align-self: flex-end; }
+    .chat-like b { font-variant-numeric: tabular-nums; font-weight: 900; }
+    .chat-like.liked { border-color: rgba(56,189,248,0.72); background: rgba(56,189,248,0.16); color: #bae6fd; }
+    .chat-like:active { transform: scale(0.94); }
+    .chat-like.pop { animation: likePop .28s ease; }
+    @keyframes likePop { 0% { transform: scale(1); } 45% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+    /* ③ 오늘의 한줄 투표 */
+    .vote-card {
+      border-radius: 13px; border: 1px solid rgba(168,85,247,0.38);
+      background: linear-gradient(160deg, rgba(168,85,247,0.16), rgba(30,41,59,0.92));
+      padding: 9px 11px 10px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .vote-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .vote-kicker { font-size: 10.5px; font-weight: 900; color: #d8b4fe; }
+    .vote-total { font-size: 10px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .vote-q { font-size: 12.5px; font-weight: 800; color: var(--text-main); line-height: 1.35; }
+    .vote-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .vote-opt {
+      position: relative; overflow: hidden; border-radius: 10px; border: 1px solid var(--card-border);
+      background: rgba(15,23,42,0.82); color: var(--text-sub); padding: 9px 6px; font-size: 11.5px;
+      font-weight: 800; cursor: pointer; text-align: center; line-height: 1.3;
+      transition: border-color .18s ease, background .18s ease, color .18s ease;
+    }
+    .vote-opt:active { transform: scale(0.985); }
+    .vote-opt .vote-fill {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+      background: linear-gradient(90deg, rgba(56,189,248,0.32), rgba(168,85,247,0.24));
+      transition: width .45s cubic-bezier(.2,.8,.2,1);
+    }
+    .vote-opt .vote-label, .vote-opt .vote-pct { position: relative; }
+    .vote-opt .vote-pct {
+      display: none; font-size: 10.5px; font-weight: 900; color: #bae6fd;
+      margin-left: 4px; font-variant-numeric: tabular-nums;
+    }
+    .vote-card.done .vote-opt { color: var(--text-sub); }
+    .vote-card.done .vote-opt .vote-pct { display: inline; }
+    .vote-card.done .vote-opt.mine {
+      border-color: rgba(56,189,248,0.8); background: rgba(56,189,248,0.12); color: #e0f2fe;
+    }
+    .vote-card.done .vote-opt.mine .vote-pct { color: #7dd3fc; }
+    .vote-foot { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 700; color: var(--text-muted); }
+
+    /* 투표 카드 + 말풍선이 한 화면(iPhone 390×844)에 함께 보이도록 목록 높이만 조정 */
+    .chat-list { height: min(30vh, 252px); }
+    @media (max-width: 350px) {
+      .vote-q { font-size: 11.5px; }
+      .vote-opt { font-size: 11px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1325,7 +1411,15 @@
       <button class="main-tab-btn" id="mainTabMeal" onclick="switchMainTab('meal')">🍽️ 식단</button>
       <button class="main-tab-btn" id="mainTabBus" onclick="switchMainTab('bus')">🚌 버스</button>
       <button class="main-tab-btn" id="mainTabTools" onclick="switchMainTab('tools')">🧰 도구</button>
-      <button class="main-tab-btn" id="mainTabChat" onclick="switchMainTab('chat')">💬 사우톡</button>
+      <button class="main-tab-btn" id="mainTabChat" onclick="switchMainTab('chat')">💬 사우톡<span class="tab-newdot" id="chatTabDot" aria-label="새 글"></span></button>
+    </div>
+
+    <!-- ①-2 최근 사우 글 1줄 미리보기 배너 (탭하면 사우톡으로 이동) -->
+    <div class="chat-peek" id="chatPeek" onclick="switchMainTab('chat')" role="button" tabindex="0">
+      <span class="chat-peek-ic">💬</span>
+      <span class="chat-peek-nick" id="chatPeekNick">사우톡</span>
+      <span class="chat-peek-text" id="chatPeekText">최근 글을 불러오는 중…</span>
+      <span class="chat-peek-go">보기 ›</span>
     </div>
 
     <div id="viewGongsu" style="display:flex; flex-direction:column; gap:16px;">
@@ -1811,6 +1905,20 @@
           <button type="button" class="chat-refresh-btn" onclick="chatReconcile()" aria-label="새로고침">🔄</button>
         </div>
         <div class="chat-notice">익명 자유채팅 · 대화가 계속 저장되며 비방/욕설/개인정보 공유는 삼가주세요. <b style="color:#fcd34d;">👑 관리자</b> 표시는 앱 운영자만 달 수 있어요.</div>
+
+        <!-- ③ 오늘의 한줄 투표 (사우 전체 집계 · Supabase poll_votes) -->
+        <div class="vote-card" id="chatVote">
+          <div class="vote-head">
+            <span class="vote-kicker">📊 오늘의 한줄 투표</span>
+            <span class="vote-total" id="voteTotal">불러오는 중…</span>
+          </div>
+          <div class="vote-q">이번 주 토요일(12/13) 특근 하시나요?</div>
+          <div class="vote-opts">
+            <button type="button" class="vote-opt" data-vote="yes" onclick="votePick('yes')"><i class="vote-fill"></i><span class="vote-label">⭕ 특근 해요</span><span class="vote-pct">0%</span></button>
+            <button type="button" class="vote-opt" data-vote="no" onclick="votePick('no')"><i class="vote-fill"></i><span class="vote-label">❌ 토요일 쉬어요</span><span class="vote-pct">0%</span></button>
+          </div>
+          <div class="vote-foot"><span>탭 한 번이면 바로 반영</span><span>익명 · 사우 전체 집계</span></div>
+        </div>
         <div class="chat-list" id="chatList">
           <div class="chat-empty">불러오는 중…</div>
         </div>
@@ -1936,7 +2044,7 @@
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="forceRefreshApp()">🔄 앱 최신 버전 새로고침</button>
 
-      <button type="button" class="btn-backup" id="patchNotesBtn" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v46.2)</button>
+      <button type="button" class="btn-backup" id="patchNotesBtn" style="width:100%; margin-bottom:10px;" onclick="openPatchNotes()">🆕 업데이트 내역 (v46.3)</button>
 
       <button type="button" class="btn-backup" style="width:100%; margin-bottom:10px;" onclick="openSurveyModal()">📊 만족도 조사 남기기 (10초)</button>
 
@@ -1945,7 +2053,7 @@
       <button type="button" id="adminStatsBtn" class="btn-backup" style="display:none; width:100%; margin-bottom:12px; border-color:var(--accent); color:var(--accent);" onclick="openAdminStats()">👑 관리자 통계 보기</button>
 
       <button class="btn-save" onclick="saveSettings()">저장 완료</button>
-      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v46.2 · 조선소 공수 계산기</div>
+      <div id="appVersionTrigger" onclick="handleVersionTap()" style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px; user-select:none; cursor:default;">v46.3 · 조선소 공수 계산기</div>
     </div>
   </div>
 
@@ -2049,7 +2157,11 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v46.2 (최신)</strong><br>
+          <strong style="color:var(--accent);">v46.3 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 🔴 <b>새 글 알림 점</b> — 💬 사우톡 탭에 새 글이 올라오면 빨간 점이 뜨고, 사우톡을 열면 사라져요<br>• 💬 <b>최근 글 1줄 미리보기</b> — 탭 위에 가장 최근 사우 글 한 줄이 보이고, 탭하면 바로 사우톡으로 이동<br>• 👍 <b>말풍선 공감 버튼</b> — 사우 글에 공감을 누르면 사우 전원에게 같은 숫자로 보여요 (다시 누르면 취소)<br>• 📊 <b>오늘의 한줄 투표</b> — “이번 주 토요일(12/13) 특근 하시나요?” 탭 한 번으로 참여, 사우 전체 집계가 퍼센트로 보여요</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong style="color:var(--accent);">v46.2</strong><br>
           <span style="color:var(--text-sub);">• 📅 <b>월 이동 날짜 동기화</b> — 이전/다음 달로 넘기면 선택 날짜도 그 달로 따라와요 (없는 날짜는 말일로)<br>• 🙋 <b>만족도 조사</b> — 첫 방문에 바로 뜨지 않고 3번째 방문부터 떠요 (설정에서 언제든 참여 가능)<br>• 💬 <b>사우톡 연결 상태</b> — 글을 불러온 뒤에는 상태가 🟢 연결됨으로 유지 (첫 화면 '불러오는 중…' 남지 않음)<br>• 🧤 <b>방한템 사진</b> — 로딩 전 회색 스켈레톤 표시로 흰 빈 박스 제거<br>• 🌤 <b>날씨·계산기</b> — 지역 값이 같으면 "거제" 한 칸으로 표시 · 파이프 힌트 소수 1자리</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
@@ -3372,7 +3484,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v46.2";
+    const APP_BUILD = "v46.3";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
@@ -5737,6 +5849,7 @@
       if (!list) return;
       if (!chatMsgs.length) {
         list.innerHTML = '<div class="chat-empty">아직 글이 없습니다.<br>첫 글을 남겨보세요 👋</div>';
+        chatPeekPaint();
         return;
       }
       const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 90;
@@ -5784,13 +5897,31 @@
         const bubble = document.createElement("div");
         bubble.className = "chat-bubble";
         bubble.textContent = m.text;
+
+        // ② 말풍선 하단 👍 공감 버튼 (chat_likes 서버 집계)
+        const likeMine = chatLikeMine(m.id);
+        const like = document.createElement("button");
+        like.type = "button";
+        like.className = "chat-like" + (likeMine ? " liked" : "");
+        like.setAttribute("aria-pressed", likeMine ? "true" : "false");
+        like.setAttribute("aria-label", "공감 " + chatLikeCount(m.id));
+        const likeIco = document.createElement("span");
+        likeIco.textContent = "👍";
+        const likeNum = document.createElement("b");
+        likeNum.textContent = chatLikeCount(m.id);
+        like.appendChild(likeIco);
+        like.appendChild(likeNum);
+        like.onclick = () => chatToggleLike(m.id, like);
+
         row.appendChild(meta);
         row.appendChild(bubble);
+        row.appendChild(like);
         frag.appendChild(row);
       });
       list.innerHTML = "";
       list.appendChild(frag);
       if (nearBottom) list.scrollTop = list.scrollHeight;
+      chatPeekPaint();
     }
 
     function chatUpsert(row) {
@@ -5837,7 +5968,7 @@
 
     function chatReconcile() {
       return chatFetchRows()
-        .then((rows) => { chatLoadedOnce = true; chatApplyRows(rows); chatRender(); chatSetStatus("ok"); })
+        .then((rows) => { chatLoadedOnce = true; chatApplyRows(rows); chatRender(); chatSetStatus("ok"); return chatRefreshSocial(); })
         .catch(() => {
           chatSetStatus("wait");
           const list = document.getElementById("chatList");
@@ -5891,6 +6022,228 @@
       }).catch(() => {
         window.__chatChannel = null; // CDN 차단·오프라인 → 15초 자동 갱신으로 계속 동작
       });
+    }
+
+    /* ══════════ 사우톡 활성화 3종 (v46.3) ══════════
+       ① 새 글 점 + 최근 글 1줄 미리보기   ② 말풍선 👍 공감   ③ 오늘의 한줄 투표
+       · 모두 실서버(chat_messages / chat_likes / poll_votes)와 연동된다 */
+    const CHAT_SEEN_KEY = "gongsu_chat_lastseen_v1";
+    const CHAT_PEEK_LIMIT = 20;
+    const VOTE_POLL_ID = "2026w50_sat_work";
+    const VOTE_OPTS = [{ k: "yes" }, { k: "no" }];
+    let chatLikes = {};        // { [message_id]: { n, mine } }
+    let voteData = { counts: { yes: 0, no: 0 }, total: 0, mine: "", ready: false };
+
+    function chatMyUid() { return isAdminMode() ? CHAT_ADMIN_UID : chatUid(); }
+
+    /* ── ① 새 글 점 · 최근 글 1줄 미리보기 ───────────────────────── */
+    function chatSeenId() { try { return Number(localStorage.getItem(CHAT_SEEN_KEY) || 0) || 0; } catch (e) { return 0; } }
+    function chatSetSeen(id) { try { localStorage.setItem(CHAT_SEEN_KEY, String(Number(id) || 0)); } catch (e) {} }
+
+    /* 배너에 띄울 글: 가장 최신 일반 사우 글 → 없으면 최신 글 */
+    function chatPeekRow() {
+      const me = chatMyUid();
+      const rows = (chatMsgs || []).filter((m) => m && String(m.text || "").trim());
+      const general = rows.filter((m) => String(m.uid || "") !== CHAT_ADMIN_UID && String(m.uid || "") !== me);
+      const pick = general.length ? general : rows;
+      return pick.slice().sort((a, b) => Number(b.id) - Number(a.id))[0] || null;
+    }
+
+    function chatPeekUnread() {
+      const me = chatMyUid();
+      const seen = chatSeenId();
+      return (chatMsgs || []).some((m) => m && Number(m.id) > seen && String(m.uid || "") !== me);
+    }
+
+    function chatPeekPaint() {
+      const bar = document.getElementById("chatPeek");
+      const dot = document.getElementById("chatTabDot");
+      const view = document.getElementById("viewChat");
+      // 사우톡을 보고 있으면 지금까지 올라온 글은 다 읽은 것으로 처리
+      const watching = !!view && view.style.display !== "none" && !document.hidden;
+      const row = chatPeekRow();
+      if (watching && chatMsgs.length) {
+        chatSetSeen(chatMsgs.reduce((mx, m) => Math.max(mx, Number(m.id) || 0), 0));
+      }
+      const unread = watching ? false : chatPeekUnread();
+      if (dot) dot.classList.toggle("on", unread);
+      if (!bar) return;
+      if (!row) { bar.classList.remove("on"); return; }
+      const nick = document.getElementById("chatPeekNick");
+      const text = document.getElementById("chatPeekText");
+      if (nick) nick.textContent = (String(row.nick || "사우").trim() || "사우") + ":";
+      if (text) text.textContent = String(row.text || "").replace(/\s+/g, " ");
+      bar.classList.add("on");
+    }
+
+    /* 앱을 열면 사우톡 탭을 안 열어도 최신 20건만 가볍게 읽어 배너·빨간 점을 채운다 */
+    function chatPeekBoot() {
+      chatPeekPaint();
+      voteFetch().then(voteRender).catch(() => voteRender());
+      const q = "select=id,created_at,uid,nick,text&order=id.desc&limit=" + CHAT_PEEK_LIMIT;
+      return fetch(CHAT_URL + "/rest/v1/chat_messages?" + q, { headers: chatHeaders(), cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then((rows) => {
+          if (!rows || !rows.length) return;
+          if (!chatMsgs.length) {            // 사우톡 탭을 아직 안 열었을 때만 채운다
+            chatMsgs = rows.slice().reverse();
+            chatSig = chatMsgs.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length).join("|");
+          }
+          chatPeekPaint();
+        })
+        .catch(() => {});
+    }
+
+    /* ── ② 말풍선 👍 공감 (chat_likes) ────────────────────────────── */
+    function chatLikeCount(mid) { const v = chatLikes[String(mid)]; return v ? v.n : 0; }
+    function chatLikeMine(mid) { const v = chatLikes[String(mid)]; return !!(v && v.mine); }
+    function chatLikesSig() {
+      return Object.keys(chatLikes).sort().map((k) => k + ":" + chatLikes[k].n + ":" + (chatLikes[k].mine ? 1 : 0)).join("|");
+    }
+
+    function chatFetchLikes() {
+      const ids = (chatMsgs || []).map((m) => Number(m.id)).filter((n) => n > 0);
+      if (!ids.length) { chatLikes = {}; return Promise.resolve(); }
+      const me = chatMyUid();
+      const q = "select=message_id,uid&message_id=in.(" + ids.join(",") + ")";
+      return fetch(CHAT_URL + "/rest/v1/chat_likes?" + q, { headers: chatHeaders(), cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then((rows) => {
+          const next = {};
+          (rows || []).forEach((r) => {
+            const k = String(r.message_id);
+            if (!next[k]) next[k] = { n: 0, mine: false };
+            next[k].n += 1;
+            if (String(r.uid) === me) next[k].mine = true;
+          });
+          chatLikes = next;
+        });
+    }
+
+    function chatToggleLike(mid, btn) {
+      const key = String(mid);
+      const before = chatLikes[key] || { n: 0, mine: false };
+      const mine = !before.mine;
+      const n = Math.max(0, before.n + (mine ? 1 : -1));
+      chatLikes[key] = { n: n, mine: mine };        // 낙관적 반영
+      if (btn) {
+        btn.classList.toggle("liked", mine);
+        btn.setAttribute("aria-pressed", mine ? "true" : "false");
+        btn.setAttribute("aria-label", "공감 " + n);
+        const num = btn.querySelector("b");
+        if (num) num.textContent = n;
+        btn.classList.remove("pop");
+        void btn.offsetWidth;
+        btn.classList.add("pop");
+      }
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+      const me = chatMyUid();
+      const req = mine
+        ? fetch(CHAT_URL + "/rest/v1/chat_likes", {
+            method: "POST",
+            headers: chatHeaders({ Prefer: "return=minimal" }),
+            body: JSON.stringify({ message_id: Number(mid), uid: me })
+          })
+        : fetch(CHAT_URL + "/rest/v1/chat_likes?message_id=eq." + encodeURIComponent(key) + "&uid=eq." + encodeURIComponent(me), {
+            method: "DELETE",
+            headers: chatHeaders()
+          });
+      return req.then((res) => {
+        if (!res.ok && res.status !== 409) throw new Error("HTTP " + res.status);
+      }).catch(() => {
+        chatLikes[key] = before;                    // 실패하면 서버 기준으로 되돌린다
+        gsToast("공감이 저장되지 않았어요. 잠시 후 다시 시도해 주세요");
+        chatRender();
+      });
+    }
+
+    /* ── ③ 오늘의 한줄 투표 (poll_votes) ─────────────────────────── */
+    function voteRender() {
+      const box = document.getElementById("chatVote");
+      if (!box) return;
+      const total = voteData.total || 0;
+      const done = !!voteData.mine;
+      box.classList.toggle("done", done);
+      const totalEl = document.getElementById("voteTotal");
+      if (totalEl) totalEl.textContent = voteData.ready ? total + "명 참여" : "불러오는 중…";
+      VOTE_OPTS.forEach((o) => {
+        const btn = box.querySelector('[data-vote="' + o.k + '"]');
+        if (!btn) return;
+        const n = voteData.counts[o.k] || 0;
+        const pct = total ? Math.round((n / total) * 100) : 0;
+        const fill = btn.querySelector(".vote-fill");
+        const pctEl = btn.querySelector(".vote-pct");
+        if (fill) fill.style.width = (done ? pct : 0) + "%";
+        if (pctEl) pctEl.textContent = pct + "%";
+        btn.classList.toggle("mine", voteData.mine === o.k);
+        btn.setAttribute("aria-pressed", voteData.mine === o.k ? "true" : "false");
+      });
+    }
+
+    function voteFetch() {
+      const me = chatMyUid();
+      const q = "select=uid,option_key&poll_id=eq." + encodeURIComponent(VOTE_POLL_ID);
+      return fetch(CHAT_URL + "/rest/v1/poll_votes?" + q, { headers: chatHeaders(), cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then((rows) => {
+          const counts = { yes: 0, no: 0 };
+          let mine = "";
+          let total = 0;
+          (rows || []).forEach((r) => {
+            const k = String(r.option_key || "");
+            counts[k] = (counts[k] || 0) + 1;
+            total += 1;
+            if (String(r.uid) === me) mine = k;
+          });
+          voteData = { counts: counts, total: total, mine: mine, ready: true };
+        });
+    }
+
+    function votePick(k) {
+      const prev = voteData.mine;
+      if (prev === k) { gsToast("이미 이쪽에 투표했어요 · 반대쪽을 누르면 바뀝니다"); return; }
+      const before = { counts: Object.assign({}, voteData.counts), total: voteData.total, mine: prev, ready: voteData.ready };
+      const counts = Object.assign({}, voteData.counts);
+      if (prev && counts[prev]) counts[prev] = Math.max(0, counts[prev] - 1);
+      counts[k] = (counts[k] || 0) + 1;
+      voteData = { counts: counts, total: Math.max(0, voteData.total + (prev ? 0 : 1)), mine: k, ready: true };
+      voteRender();                                 // 낙관적 반영
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+      const me = chatMyUid();
+      return fetch(CHAT_URL + "/rest/v1/poll_votes?on_conflict=poll_id,uid", {
+        method: "POST",
+        headers: chatHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify([{ poll_id: VOTE_POLL_ID, uid: me, option_key: k }])
+      }).then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        gsToast(prev ? "투표를 바꿨어요 · 사우 전체 집계에 반영됐어요" : "투표 완료! 사우 전체 집계에 반영됐어요");
+      }).catch(() => {
+        voteData = before;
+        voteRender();
+        gsToast("투표가 저장되지 않았어요. 잠시 후 다시 시도해 주세요");
+      });
+    }
+
+    /* 사우톡을 여는 동안 공감·투표 집계를 함께 갱신 (실패해도 채팅은 그대로) */
+    function chatRefreshSocial() {
+      const likeSig = chatLikesSig();
+      const voteSig = JSON.stringify(voteData);
+      return Promise.all([
+        chatFetchLikes().catch(() => {}),
+        voteFetch().catch(() => {})
+      ]).then(() => {
+        if (chatLikesSig() !== likeSig) chatRender();
+        if (JSON.stringify(voteData) !== voteSig) voteRender();
+      }).catch(() => {});
     }
 
     function chatInit() {
@@ -6034,6 +6387,7 @@
       } catch (e) {}
     });
 
+    chatPeekBoot();
     renderGearGrid();
     setupModalScrollLock();
     initAdminFromUrl();
