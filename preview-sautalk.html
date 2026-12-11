@@ -6162,7 +6162,11 @@
       if (links > 1) { gsToast("링크는 한 번에 1개까지만 보낼 수 있어요"); return; }
 
       // 미리보기: Supabase에는 저장하지 않고 이 브라우저(미리보기 전용)에만 쌓인다
-      chatMsgs.push({ id: Date.now(), created_at: new Date().toISOString(), uid: chatUid(), nick: chatNick(), text: text, local: true });
+      const mine = { id: Date.now(), created_at: new Date().toISOString(), uid: chatUid(), nick: chatNick(), text: text, local: true };
+      chatMsgs.push(mine);
+      const kept = pvRead(PV_LOCAL_KEY, []);
+      kept.push(mine);
+      pvWrite(PV_LOCAL_KEY, kept.slice(-20));
       chatMsgs.sort((a, b) => Number(a.id) - Number(b.id));
       chatSig = chatMsgs.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length).join("|");
       chatRender();
@@ -6233,6 +6237,7 @@
     const PV_READ_KEY = "read_id";
     const PV_LIKE_KEY = "likes";
     const PV_VOTE_KEY = "vote";
+    const PV_LOCAL_KEY = "local_msgs";   // 미리보기에서 내가 남긴 글(새로고침해도 이 브라우저에 남음)
     const PV_LIKE_SEED = { 11: 2, 12: 3, 13: 5 };   // 실제 글 기반 초기 공감 수(관리자 글 5, 사우#1339 글 3)
     const PV_VOTE = {
       id: "sat_1213",
@@ -6273,7 +6278,10 @@
       const bar = document.getElementById("chatPeek");
       const dot = document.getElementById("chatTabDot");
       const row = pvPeekRow();
-      const unread = pvUnread();
+      const chatView = document.getElementById("viewChat");
+      const watching = !!chatView && chatView.style.display !== "none";   // 사우톡을 보고 있으면 읽은 것
+      if (watching && row) pvWrite(PV_READ_KEY, Number(row.id) || 0);
+      const unread = watching ? false : pvUnread();
       if (dot) dot.classList.toggle("on", unread);
       if (!bar) return;
       if (!row) { bar.classList.remove("on"); return; }
@@ -6373,9 +6381,10 @@
     function pvBoot() {
       pvRenderVote();
       pvPaintPeek();
+      const mineKept = pvRead(PV_LOCAL_KEY, []);
       chatFetchRows()
-        .then((rows) => { chatApplyRows(rows && rows.length ? rows : PV_FALLBACK_ROWS); })
-        .catch(() => { chatApplyRows(PV_FALLBACK_ROWS); })
+        .then((rows) => { chatApplyRows((rows && rows.length ? rows : PV_FALLBACK_ROWS).concat(mineKept)); })
+        .catch(() => { chatApplyRows(PV_FALLBACK_ROWS.concat(mineKept)); })
         .then(() => {
           chatLoadedOnce = true;
           chatSetStatus("ok");
