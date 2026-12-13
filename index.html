@@ -1269,8 +1269,8 @@
     .chat-send:disabled { background:rgba(148,163,184,0.28); color:var(--text-muted); }
     .chat-foot { display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); padding:0 2px; }
 
-    /* ══════════ 사우톡 활성화 3종 (v46.3) ══════════
-       ① 새 글 점 + 최근 글 1줄 미리보기   ② 말풍선 👍 공감   ③ 오늘의 한줄 투표 */
+    /* ══════════ 사우톡 활성화 2종 (v46.3) ══════════
+       ① 새 글 점 + 최근 글 1줄 미리보기   ② 말풍선 👍 공감 */
 
     /* ①-1 상단 탭 '새 글' 빨간 점 */
     #mainTabChat { position: relative; }
@@ -1311,49 +1311,6 @@
     .chat-like:active { transform: scale(0.94); }
     .chat-like.pop { animation: likePop .28s ease; }
     @keyframes likePop { 0% { transform: scale(1); } 45% { transform: scale(1.2); } 100% { transform: scale(1); } }
-
-    /* ③ 오늘의 한줄 투표 */
-    .vote-card {
-      border-radius: 13px; border: 1px solid rgba(168,85,247,0.38);
-      background: linear-gradient(160deg, rgba(168,85,247,0.16), rgba(30,41,59,0.92));
-      padding: 9px 11px 10px; display: flex; flex-direction: column; gap: 7px;
-    }
-    .vote-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .vote-kicker { font-size: 10.5px; font-weight: 900; color: #d8b4fe; }
-    .vote-total { font-size: 10px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-    .vote-q { font-size: 12.5px; font-weight: 800; color: var(--text-main); line-height: 1.35; }
-    .vote-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .vote-opt {
-      position: relative; overflow: hidden; border-radius: 10px; border: 1px solid var(--card-border);
-      background: rgba(15,23,42,0.82); color: var(--text-sub); padding: 9px 6px; font-size: 11.5px;
-      font-weight: 800; cursor: pointer; text-align: center; line-height: 1.3;
-      transition: border-color .18s ease, background .18s ease, color .18s ease;
-    }
-    .vote-opt:active { transform: scale(0.985); }
-    .vote-opt .vote-fill {
-      position: absolute; left: 0; top: 0; bottom: 0; width: 0;
-      background: linear-gradient(90deg, rgba(56,189,248,0.32), rgba(168,85,247,0.24));
-      transition: width .45s cubic-bezier(.2,.8,.2,1);
-    }
-    .vote-opt .vote-label, .vote-opt .vote-pct { position: relative; }
-    .vote-opt .vote-pct {
-      display: none; font-size: 10.5px; font-weight: 900; color: #bae6fd;
-      margin-left: 4px; font-variant-numeric: tabular-nums;
-    }
-    .vote-card.done .vote-opt { color: var(--text-sub); }
-    .vote-card.done .vote-opt .vote-pct { display: inline; }
-    .vote-card.done .vote-opt.mine {
-      border-color: rgba(56,189,248,0.8); background: rgba(56,189,248,0.12); color: #e0f2fe;
-    }
-    .vote-card.done .vote-opt.mine .vote-pct { color: #7dd3fc; }
-    .vote-foot { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 700; color: var(--text-muted); }
-
-    /* 투표 카드 + 말풍선이 한 화면(iPhone 390×844)에 함께 보이도록 목록 높이만 조정 */
-    .chat-list { height: min(30vh, 252px); }
-    @media (max-width: 350px) {
-      .vote-q { font-size: 11.5px; }
-      .vote-opt { font-size: 11px; }
-    }
 
   </style>
 </head>
@@ -1906,19 +1863,6 @@
         </div>
         <div class="chat-notice">익명 자유채팅 · 대화가 계속 저장되며 비방/욕설/개인정보 공유는 삼가주세요. <b style="color:#fcd34d;">👑 관리자</b> 표시는 앱 운영자만 달 수 있어요.</div>
 
-        <!-- ③ 오늘의 한줄 투표 (사우 전체 집계 · Supabase poll_votes) -->
-        <div class="vote-card" id="chatVote">
-          <div class="vote-head">
-            <span class="vote-kicker">📊 오늘의 한줄 투표</span>
-            <span class="vote-total" id="voteTotal">불러오는 중…</span>
-          </div>
-          <div class="vote-q">이번 주 토요일(12/13) 특근 하시나요?</div>
-          <div class="vote-opts">
-            <button type="button" class="vote-opt" data-vote="yes" onclick="votePick('yes')"><i class="vote-fill"></i><span class="vote-label">⭕ 특근 해요</span><span class="vote-pct">0%</span></button>
-            <button type="button" class="vote-opt" data-vote="no" onclick="votePick('no')"><i class="vote-fill"></i><span class="vote-label">❌ 토요일 쉬어요</span><span class="vote-pct">0%</span></button>
-          </div>
-          <div class="vote-foot"><span>탭 한 번이면 바로 반영</span><span>익명 · 사우 전체 집계</span></div>
-        </div>
         <div class="chat-list" id="chatList">
           <div class="chat-empty">불러오는 중…</div>
         </div>
@@ -2158,7 +2102,7 @@
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
           <strong style="color:var(--accent);">v46.3 (최신)</strong><br>
-          <span style="color:var(--text-sub);">• 🔴 <b>새 글 알림 점</b> — 💬 사우톡 탭에 새 글이 올라오면 빨간 점이 뜨고, 사우톡을 열면 사라져요<br>• 💬 <b>최근 글 1줄 미리보기</b> — 탭 위에 가장 최근 사우 글 한 줄이 보이고, 탭하면 바로 사우톡으로 이동<br>• 👍 <b>말풍선 공감 버튼</b> — 사우 글에 공감을 누르면 사우 전원에게 같은 숫자로 보여요 (다시 누르면 취소)<br>• 📊 <b>오늘의 한줄 투표</b> — “이번 주 토요일(12/13) 특근 하시나요?” 탭 한 번으로 참여, 사우 전체 집계가 퍼센트로 보여요</span>
+          <span style="color:var(--text-sub);">• 🔴 <b>새 글 알림 점</b> — 💬 사우톡 탭에 새 글이 올라오면 빨간 점이 뜨고, 사우톡을 열면 사라져요<br>• 💬 <b>최근 글 1줄 미리보기</b> — 탭 위에 가장 최근 사우 글 한 줄이 보이고, 탭하면 바로 사우톡으로 이동<br>• 👍 <b>말풍선 공감 버튼</b> — 사우 글에 공감을 누르면 사우 전원에게 같은 숫자로 보여요 (다시 누르면 취소)</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
           <strong style="color:var(--accent);">v46.2</strong><br>
@@ -6024,15 +5968,12 @@
       });
     }
 
-    /* ══════════ 사우톡 활성화 3종 (v46.3) ══════════
-       ① 새 글 점 + 최근 글 1줄 미리보기   ② 말풍선 👍 공감   ③ 오늘의 한줄 투표
-       · 모두 실서버(chat_messages / chat_likes / poll_votes)와 연동된다 */
+    /* ══════════ 사우톡 활성화 2종 (v46.3) ══════════
+       ① 새 글 점 + 최근 글 1줄 미리보기   ② 말풍선 👍 공감
+       · 모두 실서버(chat_messages / chat_likes)와 연동된다 */
     const CHAT_SEEN_KEY = "gongsu_chat_lastseen_v1";
     const CHAT_PEEK_LIMIT = 20;
-    const VOTE_POLL_ID = "2026w50_sat_work";
-    const VOTE_OPTS = [{ k: "yes" }, { k: "no" }];
     let chatLikes = {};        // { [message_id]: { n, mine } }
-    let voteData = { counts: { yes: 0, no: 0 }, total: 0, mine: "", ready: false };
 
     function chatMyUid() { return isAdminMode() ? CHAT_ADMIN_UID : chatUid(); }
 
@@ -6079,7 +6020,6 @@
     /* 앱을 열면 사우톡 탭을 안 열어도 최신 20건만 가볍게 읽어 배너·빨간 점을 채운다 */
     function chatPeekBoot() {
       chatPeekPaint();
-      voteFetch().then(voteRender).catch(() => voteRender());
       const q = "select=id,created_at,uid,nick,text&order=id.desc&limit=" + CHAT_PEEK_LIMIT;
       return fetch(CHAT_URL + "/rest/v1/chat_messages?" + q, { headers: chatHeaders(), cache: "no-store" })
         .then((res) => {
@@ -6163,86 +6103,11 @@
       });
     }
 
-    /* ── ③ 오늘의 한줄 투표 (poll_votes) ─────────────────────────── */
-    function voteRender() {
-      const box = document.getElementById("chatVote");
-      if (!box) return;
-      const total = voteData.total || 0;
-      const done = !!voteData.mine;
-      box.classList.toggle("done", done);
-      const totalEl = document.getElementById("voteTotal");
-      if (totalEl) totalEl.textContent = voteData.ready ? total + "명 참여" : "불러오는 중…";
-      VOTE_OPTS.forEach((o) => {
-        const btn = box.querySelector('[data-vote="' + o.k + '"]');
-        if (!btn) return;
-        const n = voteData.counts[o.k] || 0;
-        const pct = total ? Math.round((n / total) * 100) : 0;
-        const fill = btn.querySelector(".vote-fill");
-        const pctEl = btn.querySelector(".vote-pct");
-        if (fill) fill.style.width = (done ? pct : 0) + "%";
-        if (pctEl) pctEl.textContent = pct + "%";
-        btn.classList.toggle("mine", voteData.mine === o.k);
-        btn.setAttribute("aria-pressed", voteData.mine === o.k ? "true" : "false");
-      });
-    }
-
-    function voteFetch() {
-      const me = chatMyUid();
-      const q = "select=uid,option_key&poll_id=eq." + encodeURIComponent(VOTE_POLL_ID);
-      return fetch(CHAT_URL + "/rest/v1/poll_votes?" + q, { headers: chatHeaders(), cache: "no-store" })
-        .then((res) => {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.json();
-        })
-        .then((rows) => {
-          const counts = { yes: 0, no: 0 };
-          let mine = "";
-          let total = 0;
-          (rows || []).forEach((r) => {
-            const k = String(r.option_key || "");
-            counts[k] = (counts[k] || 0) + 1;
-            total += 1;
-            if (String(r.uid) === me) mine = k;
-          });
-          voteData = { counts: counts, total: total, mine: mine, ready: true };
-        });
-    }
-
-    function votePick(k) {
-      const prev = voteData.mine;
-      if (prev === k) { gsToast("이미 이쪽에 투표했어요 · 반대쪽을 누르면 바뀝니다"); return; }
-      const before = { counts: Object.assign({}, voteData.counts), total: voteData.total, mine: prev, ready: voteData.ready };
-      const counts = Object.assign({}, voteData.counts);
-      if (prev && counts[prev]) counts[prev] = Math.max(0, counts[prev] - 1);
-      counts[k] = (counts[k] || 0) + 1;
-      voteData = { counts: counts, total: Math.max(0, voteData.total + (prev ? 0 : 1)), mine: k, ready: true };
-      voteRender();                                 // 낙관적 반영
-      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
-      const me = chatMyUid();
-      return fetch(CHAT_URL + "/rest/v1/poll_votes?on_conflict=poll_id,uid", {
-        method: "POST",
-        headers: chatHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
-        body: JSON.stringify([{ poll_id: VOTE_POLL_ID, uid: me, option_key: k }])
-      }).then((res) => {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        gsToast(prev ? "투표를 바꿨어요 · 사우 전체 집계에 반영됐어요" : "투표 완료! 사우 전체 집계에 반영됐어요");
-      }).catch(() => {
-        voteData = before;
-        voteRender();
-        gsToast("투표가 저장되지 않았어요. 잠시 후 다시 시도해 주세요");
-      });
-    }
-
-    /* 사우톡을 여는 동안 공감·투표 집계를 함께 갱신 (실패해도 채팅은 그대로) */
+    /* 사우톡을 여는 동안 공감 집계를 갱신 (실패해도 채팅은 그대로) */
     function chatRefreshSocial() {
       const likeSig = chatLikesSig();
-      const voteSig = JSON.stringify(voteData);
-      return Promise.all([
-        chatFetchLikes().catch(() => {}),
-        voteFetch().catch(() => {})
-      ]).then(() => {
+      return chatFetchLikes().catch(() => {}).then(() => {
         if (chatLikesSig() !== likeSig) chatRender();
-        if (JSON.stringify(voteData) !== voteSig) voteRender();
       }).catch(() => {});
     }
 
