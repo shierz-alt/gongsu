@@ -2609,7 +2609,27 @@
       saveExtraItems();
       refreshPayslipAfterExtra();
     }
-    function addExtraBannerHint() {}
+    /* 첫 방문에 근무 기록이 비어 있으면 미리보기용 예시 공수를 한 번만 채운다.
+       (preview_ 로 격리된 저장소에만 쓰므로 실제 앱 기록에는 영향 없음) */
+    function seedPreviewDemoIfEmpty() {
+      try {
+        if (localStorage.getItem("preview_seed_v1")) return;
+        localStorage.setItem("preview_seed_v1", "1");
+        const hasAny = Object.keys(gongsuData || {}).some((k) => Number(gongsuData[k]) > 0)
+          || Object.keys(hoursData || {}).some((k) => Number(hoursData[k]) > 0);
+        if (hasAny) return;
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        for (let d = 1; d <= now.getDate(); d++) {
+          if (new Date(y, m - 1, d).getDay() === 0) continue;   // 일요일 휴무
+          gongsuData[`${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`] = 1.0;
+        }
+        saveGongsu();
+        taxMode = "3.3";
+        try { localStorage.setItem("shipyard_tax_mode", "3.3"); } catch (e) {}
+      } catch (e) {}
+    }
 
 
     function loadData() {
@@ -2661,6 +2681,7 @@
           gongsuData = {};
           saveGongsu();
         }
+        seedPreviewDemoIfEmpty();
       } catch (e) {
         console.error(e);
       }
@@ -6691,6 +6712,9 @@
     // 미리보기: 서비스워커 등록·자동 업데이트 리로드·설문 팝업 비활성
     // initPwaSupport();
     // initSurvey();
+
+    // 미리보기: 사용법 팝업이 자동으로 뜨지 않게
+    // initGuide();
   </script>
 </body>
 </html>
