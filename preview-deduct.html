@@ -1322,15 +1322,17 @@
       margin-top: -2px;
     }
     .preview-banner {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 900;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: calc(env(safe-area-inset-top, 0px) + 7px) 14px 7px;
-      background: rgba(120, 53, 15, 0.92);
+      background: rgba(120, 53, 15, 0.94);
       border-bottom: 1px solid rgba(251, 191, 36, 0.45);
       color: #fde68a;
       font-size: 11.5px;
@@ -1338,6 +1340,7 @@
       letter-spacing: -0.2px;
       backdrop-filter: blur(6px);
     }
+    body { padding-top: calc(env(safe-area-inset-top, 0px) + 52px); }
     .preview-banner-sub {
       font-size: 10.5px;
       font-weight: 700;
@@ -6705,16 +6708,13 @@
     setupModalScrollLock();
     initAdminFromUrl();
     trackUsage();
-    initGuide();
+    // initGuide();  // 미리보기: 사용법 팝업이 자동으로 뜨지 않게
     initBuildUpdateToast();
     getDeviceId();
     loadRemoteNotice();
     // 미리보기: 서비스워커 등록·자동 업데이트 리로드·설문 팝업 비활성
     // initPwaSupport();
     // initSurvey();
-
-    // 미리보기: 사용법 팝업이 자동으로 뜨지 않게
-    // initGuide();
   </script>
 </body>
 </html>
