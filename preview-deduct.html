@@ -1529,8 +1529,25 @@
         Object.defineProperty(window, "localStorage", { configurable: true, get: function () { return shim; } });
       } catch (e) {}
 
-      var origFetch = window.fetch ? window.fetch.bind(window) : null;
-      window.fetch = function (input, init) {
+      // 미리보기 자체 검증용: 첫 스크립트부터 발생한 스크립트/리소스 오류 수집
+      window.__previewErrors = [];
+      window.addEventListener("error", function (e) {
+        try {
+          var t = e && e.target;
+          var msg = (t && t !== window && (t.src || t.href || t.tagName))
+            ? ("resource: " + (t.src || t.href || t.tagName))
+            : (e.message || "error");
+          window.__previewErrors.push(String(msg));
+        } catch (err) {}
+      }, true);
+      window.addEventListener("unhandledrejection", function (e) {
+        try {
+          var r = e && e.reason;
+          window.__previewErrors.push("unhandledrejection: " + ((r && (r.message || r)) || "unknown"));
+        } catch (err) {}
+      });
+
+      var origFetch = window.fetch ? window.fetch.bind(window) : null;      window.fetch = function (input, init) {
         var url = typeof input === "string" ? input : ((input && input.url) || "");
         var method = String(((init && init.method) || (input && input.method) || "GET")).toUpperCase();
         if (url.indexOf("tallywire.cronpulse.workers.dev") !== -1) {
