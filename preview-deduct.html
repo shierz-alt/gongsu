@@ -1341,6 +1341,14 @@
       backdrop-filter: blur(6px);
     }
     body { padding-top: calc(env(safe-area-inset-top, 0px) + 52px); }
+    /* 요약 카드: 기타 공제/수당 줄이 길어져도 왼쪽 숫자가 찌그러지지 않게 */
+    .summary-label, .summary-gongsu { white-space: nowrap; }
+    .meal-deduct-sub {
+      text-align: right;
+      line-height: 1.55;
+      word-break: keep-all;
+      padding-top: 2px;
+    }
     .preview-banner-sub {
       font-size: 10.5px;
       font-weight: 700;
@@ -1650,9 +1658,9 @@
         <div class="pay-box">
           <div class="pay-box-label">이번 달 예상 월급</div>
           <div class="pay-box-val" id="totalPay">0원</div>
-          <div class="meal-deduct-sub" id="mealDeductInfo" style="display:none;"></div>
         </div>
       </div>
+      <div class="meal-deduct-sub" id="mealDeductInfo" style="display:none;"></div>
     </div>
 
     <!-- Month Nav -->
