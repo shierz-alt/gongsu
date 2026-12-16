@@ -2587,7 +2587,11 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v46.5 (최신)</strong><br>
+          <strong style="color:var(--accent);">v46.6 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 💬 <b>사우톡 미리보기 배너</b> — 이제 내 글·관리자 글 포함해 가장 최근 글이 바로 표시돼요</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong>v46.5</strong><br>
           <span style="color:var(--text-sub);">• 📷 <b>사우톡 사진 올리기</b> — 사우톡에서 식단·일상 사진을 하루 3장까지 올릴 수 있고, 사진을 탭하면 크게 볼 수 있어요</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
@@ -4118,7 +4122,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v46.5";
+    const APP_BUILD = "v46.6";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
@@ -6702,13 +6706,10 @@
     function chatSeenId() { try { return Number(localStorage.getItem(CHAT_SEEN_KEY) || 0) || 0; } catch (e) { return 0; } }
     function chatSetSeen(id) { try { localStorage.setItem(CHAT_SEEN_KEY, String(Number(id) || 0)); } catch (e) {} }
 
-    /* 배너에 띄울 글: 가장 최신 일반 사우 글 → 없으면 최신 글 */
+    /* 배너에 띄울 글: 본인·관리자 글 포함해 텍스트나 사진이 있는 가장 최신 글 1건 (v46.6) */
     function chatPeekRow() {
-      const me = chatMyUid();
       const rows = (chatMsgs || []).filter((m) => m && (String(m.text || "").trim() || m.image_url));
-      const general = rows.filter((m) => String(m.uid || "") !== CHAT_ADMIN_UID && String(m.uid || "") !== me);
-      const pick = general.length ? general : rows;
-      return pick.slice().sort((a, b) => Number(b.id) - Number(a.id))[0] || null;
+      return rows.slice().sort((a, b) => Number(b.id) - Number(a.id))[0] || null;
     }
 
     function chatPeekUnread() {
