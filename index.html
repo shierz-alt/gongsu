@@ -1269,6 +1269,110 @@
     .chat-send:disabled { background:rgba(148,163,184,0.28); color:var(--text-muted); }
     .chat-foot { display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); padding:0 2px; }
 
+    /* ══════════ 사우톡 사진 올리기 (v46.5) ══════════ */
+    /* 사진 안내 + 하루 3장 카운터 */
+    .photo-guide {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 9px; border-radius: 9px;
+      background: rgba(244,63,94,0.10); border: 1px solid rgba(244,63,94,0.28);
+    }
+    .photo-guide-ban { font-size: 10.5px; font-weight: 800; color: #fda4af; line-height: 1.35; }
+    .photo-guide-count {
+      flex-shrink: 0; font-size: 10px; font-weight: 900; color: #bae6fd;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 999px; padding: 2px 7px; font-variant-numeric: tabular-nums;
+    }
+    .photo-guide-count.full { color: #fca5a5; background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.4); }
+
+    /* 사진 첨부 버튼 */
+    .chat-photo-btn {
+      flex-shrink: 0; width: 46px; height: 46px; border-radius: 12px;
+      border: 1px solid rgba(56,189,248,0.4); background: rgba(56,189,248,0.12);
+      color: var(--text-main); font-size: 19px; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .12s ease, opacity .15s ease;
+    }
+    .chat-photo-btn:active { transform: scale(0.95); }
+    .chat-photo-btn:disabled { opacity: 0.4; border-color: var(--card-border); background: rgba(15,23,42,0.7); cursor: not-allowed; }
+
+    /* 말풍선 안 사진 (탭하면 크게 보기) */
+    .chat-bubble.chat-bubble-photo { padding: 4px; background: rgba(30,41,59,0.95); }
+    .chat-msg.mine .chat-bubble.chat-bubble-photo { background: rgba(16,185,129,0.16); }
+    .chat-photo-wrap {
+      display: block; padding: 0; margin: 0; border: none; background: none;
+      cursor: zoom-in; border-radius: 10px; overflow: hidden; line-height: 0;
+    }
+    .chat-photo-wrap:active { opacity: 0.88; }
+    .chat-photo {
+      display: block; max-width: 200px; width: auto; height: auto; max-height: 260px;
+      border-radius: 10px; object-fit: cover; background: #0f172a;
+    }
+    .chat-photo-cap { padding: 5px 6px 3px; font-size: 13px; line-height: 1.45; color: var(--text-main); white-space: pre-wrap; word-break: break-word; }
+
+    /* 사진 올리기 바텀시트 */
+    .photo-sheet {
+      max-width: 480px; display: flex; flex-direction: column; gap: 10px;
+      border-radius: 20px 20px 0 0; padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+      animation: sheetUp 0.2s ease;
+    }
+    .photo-sheet-warn {
+      font-size: 10.5px; font-weight: 800; color: #fda4af; text-align: center; line-height: 1.4;
+      background: rgba(244,63,94,0.10); border: 1px solid rgba(244,63,94,0.28); border-radius: 9px; padding: 6px 8px;
+    }
+    .photo-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .photo-cmp-card { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .photo-cmp-btn {
+      display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; overflow: hidden;
+      border: 1px solid var(--card-border); border-radius: 12px; background: #0b1120; cursor: zoom-in;
+    }
+    .photo-cmp-card.comp .photo-cmp-btn { border-color: rgba(56,189,248,0.55); }
+    .photo-cmp-btn img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .photo-cmp-card figcaption { display: flex; align-items: center; gap: 4px; font-size: 9.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+    .photo-cmp-card figcaption b { font-size: 10px; font-weight: 900; color: var(--text-main); flex-shrink: 0; }
+    .photo-cmp-card.comp figcaption b { color: #7dd3fc; }
+    .photo-cmp-card figcaption span { overflow: hidden; text-overflow: ellipsis; }
+    .photo-stats { display: flex; flex-direction: column; gap: 4px; background: rgba(15,23,42,0.72); border: 1px solid var(--card-border); border-radius: 11px; padding: 8px 10px; }
+    .photo-stat-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-sub); }
+    .photo-stat-row span { flex-shrink: 0; font-weight: 700; }
+    .photo-stat-row b { font-weight: 800; color: var(--text-main); text-align: right; font-variant-numeric: tabular-nums; word-break: keep-all; }
+    .photo-stat-row.save b { color: #6ee7b7; }
+    .photo-caption-input {
+      width: 100%; height: 42px; border-radius: 11px; border: 1px solid var(--card-border);
+      background: rgba(15,23,42,0.9); color: var(--text-main); font-size: 12.5px; padding: 0 12px; font-family: inherit;
+    }
+    .photo-caption-input:focus { outline: none; border-color: rgba(56,189,248,0.6); }
+    .photo-sheet-actions { display: grid; grid-template-columns: 0.85fr 1.4fr; gap: 8px; }
+    .photo-btn { border-radius: 12px; padding: 12px 8px; font-size: 13.5px; font-weight: 800; cursor: pointer; border: 1px solid var(--card-border); font-family: inherit; }
+    .photo-btn.ghost { background: rgba(148,163,184,0.12); color: var(--text-sub); }
+    .photo-btn.send { background: var(--accent); color: #04261c; border: none; }
+    .photo-btn.send:disabled { opacity: 0.6; }
+    .photo-sheet-foot { font-size: 10px; color: var(--text-muted); text-align: center; line-height: 1.45; }
+
+    /* 사진 크게 보기 모달 */
+    .photo-viewer-overlay {
+      background: rgba(2,6,23,0.94); backdrop-filter: blur(8px);
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    }
+    .photo-viewer-box {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; width: 100%; max-width: 440px; max-height: 100%; min-height: 0;
+    }
+    .photo-viewer-img {
+      display: block; max-width: 100%; max-height: calc(100dvh - 150px); width: auto; height: auto;
+      object-fit: contain; border-radius: 14px; border: 1px solid var(--card-border);
+      background: #0b1120; box-shadow: 0 10px 40px rgba(0,0,0,0.55);
+    }
+    .photo-viewer-close {
+      position: absolute; top: 0; right: 0; z-index: 2; width: 38px; height: 38px;
+      border-radius: 50%; border: 1px solid rgba(148,163,184,0.45);
+      background: rgba(15,23,42,0.88); color: #f8fafc; font-size: 15px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .photo-viewer-cap {
+      font-size: 11.5px; color: var(--text-sub); text-align: center; line-height: 1.5;
+      white-space: pre-line; max-width: 100%; word-break: break-word; padding: 0 6px;
+    }
+
     /* ══════════ 사우톡 활성화 2종 (v46.3) ══════════
        ① 새 글 점 + 최근 글 1줄 미리보기   ② 말풍선 👍 공감 */
 
@@ -2159,14 +2263,20 @@
           <button type="button" class="chat-refresh-btn" onclick="chatReconcile()" aria-label="새로고침">🔄</button>
         </div>
         <div class="chat-notice">익명 자유채팅 · 대화가 계속 저장되며 비방/욕설/개인정보 공유는 삼가주세요. <b style="color:#fcd34d;">👑 관리자</b> 표시는 앱 운영자만 달 수 있어요.</div>
+        <div class="photo-guide">
+          <span class="photo-guide-ban">🚫 현장 보안 구역 촬영 금지 · 식단/일상 사진만 올려주세요</span>
+          <span class="photo-guide-count" id="chatPhotoCount">오늘 0 / 3장</span>
+        </div>
 
         <div class="chat-list" id="chatList">
           <div class="chat-empty">불러오는 중…</div>
         </div>
         <div class="chat-input-row">
+          <button type="button" class="chat-photo-btn" id="chatPhotoBtn" onclick="chatPhotoPickClick()" aria-label="사진 첨부">📷</button>
           <textarea id="chatInput" class="chat-input" rows="1" maxlength="200" placeholder="사우들과 한마디 (200자)" oninput="chatCount()" onkeydown="chatKey(event)"></textarea>
           <button type="button" class="chat-send" id="chatSendBtn" onclick="chatSend()">전송</button>
         </div>
+        <input type="file" id="chatPhotoInput" accept="image/*" hidden onchange="chatPhotoFileChosen(this)">
         <div class="chat-foot">
           <span id="chatCount">0 / 200</span>
           <span>5초 쿨타임 · 자동 저장</span>
@@ -2409,6 +2519,52 @@
     </div>
   </div>
 
+  <!-- 📷 사우톡 사진 올리기 바텀시트 -->
+  <div class="modal-overlay sheet-overlay" id="chatPhotoSheet" onclick="if(event.target===this)chatPhotoCancel()">
+    <div class="modal-content photo-sheet" role="dialog" aria-modal="true" aria-labelledby="chatPhotoSheetTitle">
+      <div class="extra-sheet-grab" aria-hidden="true"></div>
+      <div class="extra-sheet-head">
+        <div class="extra-sheet-title" id="chatPhotoSheetTitle">📷 사진 올리기</div>
+        <button type="button" class="extra-sheet-close" onclick="chatPhotoCancel()" aria-label="닫기">✕</button>
+      </div>
+      <div class="photo-sheet-warn">🚫 현장 보안 구역 촬영 금지 · 식단/일상 사진만 올려주세요</div>
+      <div class="photo-compare">
+        <figure class="photo-cmp-card">
+          <button type="button" class="photo-cmp-btn" onclick="chatPhotoOpenPreview('orig')" aria-label="원본 크게 보기">
+            <img id="chatPhotoOrigImg" alt="원본 사진">
+          </button>
+          <figcaption><b>원본</b><span id="chatPhotoOrigMeta">—</span></figcaption>
+        </figure>
+        <figure class="photo-cmp-card comp">
+          <button type="button" class="photo-cmp-btn" onclick="chatPhotoOpenPreview('comp')" aria-label="압축본 크게 보기">
+            <img id="chatPhotoCompImg" alt="압축본 사진">
+          </button>
+          <figcaption><b>압축본</b><span id="chatPhotoCompMeta">—</span></figcaption>
+        </figure>
+      </div>
+      <div class="photo-stats" id="chatPhotoStats">
+        <div class="photo-stat-row"><span>원본</span><b id="chatPhotoStatOrig">—</b></div>
+        <div class="photo-stat-row"><span>압축</span><b id="chatPhotoStatComp">—</b></div>
+        <div class="photo-stat-row save"><span>절감</span><b id="chatPhotoStatSave">—</b></div>
+      </div>
+      <input id="chatPhotoCaption" class="photo-caption-input" type="text" maxlength="200" placeholder="한 줄 설명 (선택 · 예: 오늘 점심)" enterkeyhint="done">
+      <div class="photo-sheet-actions">
+        <button type="button" class="photo-btn ghost" onclick="chatPhotoCancel()">취소</button>
+        <button type="button" class="photo-btn send" id="chatPhotoSendBtn" onclick="chatPhotoSend()">이 사진 올리기</button>
+      </div>
+      <div class="photo-sheet-foot" id="chatPhotoSheetFoot">올리면 오늘 1 / 3장 사용 · 사진은 사우톡에 올라가요</div>
+    </div>
+  </div>
+
+  <!-- 📷 사우톡 사진 크게 보기 모달 -->
+  <div class="modal-overlay photo-viewer-overlay" id="chatPhotoViewer" onclick="if(event.target===this)chatPhotoCloseViewer()">
+    <div class="photo-viewer-box" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+      <button type="button" class="photo-viewer-close" onclick="chatPhotoCloseViewer()" aria-label="닫기">✕</button>
+      <img id="chatPhotoViewerImg" class="photo-viewer-img" src="" alt="사진 크게 보기">
+      <div class="photo-viewer-cap" id="chatPhotoViewerCap"></div>
+    </div>
+  </div>
+
   <!-- 💬 사우톡 닉네임 변경 Modal -->
   <div class="modal-overlay" id="chatNickModal">
     <div class="modal-content" style="max-width:340px;">
@@ -2431,7 +2587,11 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v46.4 (최신)</strong><br>
+          <strong style="color:var(--accent);">v46.5 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 📷 <b>사우톡 사진 올리기</b> — 사우톡에서 식단·일상 사진을 하루 3장까지 올릴 수 있고, 사진을 탭하면 크게 볼 수 있어요</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong>v46.4</strong><br>
           <span style="color:var(--text-sub);">• 🧾 <b>수당 / 공제 입력</b> — 공수 화면의 <b>[수당 / 공제]</b> 버튼에서 명찰비·옷수선·가불 같은 공제나 교육수당 같은 수당을 달마다 넣고 지울 수 있어요<br>• 넣은 금액은 이 달 <b>예상 월급</b>과 <b>급여 명세서</b>에 바로 반영돼요</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
@@ -3958,7 +4118,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v46.4";
+    const APP_BUILD = "v46.5";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
@@ -6214,6 +6374,7 @@
     const CHAT_RESERVED_NICKS = ["관리자", "운영자", "어드민", "admin", "administrator", "매니저", "매니져", "manager", "개발자", "developer", "운영진", "운영팀", "관리팀", "총관리자", "고객센터"];
     const CHAT_LIMIT = 100;
     const CHAT_COOLDOWN_MS = 5000;
+    const CHAT_PHOTO_PLACEHOLDER = "📷 사진"; // 사진만 올릴 때 chat_messages.text NOT NULL 제약 충족용(화면에는 숨김)
     const CHAT_BAD_WORDS = ["시발", "씨발", "ㅅㅂ", "병신", "ㅂㅅ", "좆", "지랄", "개새끼", "fuck", "카지노", "토토", "도박", "작업대출", "대출광고", "선입금"];
     let chatReady = false;
     let chatMsgs = [];
@@ -6335,6 +6496,8 @@
         const uid = String(m.uid || "");
         // 👑 배지는 관리자 전용 고정 uid 메시지에만 — 닉네임만으로는 절대 붙지 않음
         const isAdminMsg = uid === CHAT_ADMIN_UID;
+        const hasImg = !!m.image_url;
+        const msgText = String(m.text == null ? "" : m.text);
         const row = document.createElement("div");
         row.className = "chat-msg" + (isAdminMsg ? " admin" : "") + (uid === me ? " mine" : "");
         const meta = document.createElement("div");
@@ -6368,9 +6531,39 @@
           del.onclick = () => chatAdminDelete(m.id, m.nick);
           meta.appendChild(del);
         }
-        const bubble = document.createElement("div");
-        bubble.className = "chat-bubble";
-        bubble.textContent = m.text;
+        row.appendChild(meta);
+
+        if (hasImg) {
+          const pbtn = document.createElement("button");
+          pbtn.type = "button";
+          pbtn.className = "chat-photo-wrap";
+          pbtn.setAttribute("aria-label", "사진 크게 보기");
+          pbtn.onclick = () => chatPhotoOpen(m.id);
+          const pimg = document.createElement("img");
+          pimg.className = "chat-photo";
+          pimg.src = m.image_url;
+          pimg.loading = "lazy";
+          pimg.alt = (msgText && msgText !== CHAT_PHOTO_PLACEHOLDER) ? msgText.slice(0, 60) : "사우톡 사진";
+          pbtn.appendChild(pimg);
+          const capText = msgText === CHAT_PHOTO_PLACEHOLDER ? "" : msgText;
+          if (capText.trim()) {
+            const wrap = document.createElement("div");
+            wrap.className = "chat-bubble chat-bubble-photo";
+            wrap.appendChild(pbtn);
+            const cap = document.createElement("div");
+            cap.className = "chat-photo-cap";
+            cap.textContent = capText;
+            wrap.appendChild(cap);
+            row.appendChild(wrap);
+          } else {
+            row.appendChild(pbtn);
+          }
+        } else {
+          const bubble = document.createElement("div");
+          bubble.className = "chat-bubble";
+          bubble.textContent = msgText;
+          row.appendChild(bubble);
+        }
 
         // ② 말풍선 하단 👍 공감 버튼 (chat_likes 서버 집계)
         const likeMine = chatLikeMine(m.id);
@@ -6387,8 +6580,6 @@
         like.appendChild(likeNum);
         like.onclick = () => chatToggleLike(m.id, like);
 
-        row.appendChild(meta);
-        row.appendChild(bubble);
         row.appendChild(like);
         frag.appendChild(row);
       });
@@ -6408,7 +6599,7 @@
         chatMsgs.sort((a, b) => Number(a.id) - Number(b.id));
         if (chatMsgs.length > CHAT_LIMIT) chatMsgs = chatMsgs.slice(-CHAT_LIMIT);
       }
-      chatSig = chatMsgs.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length).join("|");
+      chatSig = chatMsgs.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length + ":" + String(m.image_url || "").length).join("|");
       chatRender();
     }
 
@@ -6416,13 +6607,13 @@
       const n = chatMsgs.length;
       chatMsgs = chatMsgs.filter((m) => String(m.id) !== String(id));
       if (chatMsgs.length === n) return;
-      chatSig = chatMsgs.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length).join("|");
+      chatSig = chatMsgs.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length + ":" + String(m.image_url || "").length).join("|");
       chatRender();
     }
 
     function chatApplyRows(rows) {
       const next = (rows || []).filter((r) => r && !r.is_deleted).sort((a, b) => Number(a.id) - Number(b.id));
-      const sig = next.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length).join("|");
+      const sig = next.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length + ":" + String(m.image_url || "").length).join("|");
       if (sig === chatSig) return false;
       chatSig = sig;
       chatMsgs = next.slice(-CHAT_LIMIT);
@@ -6431,7 +6622,7 @@
     }
 
     function chatFetchRows() {
-      const q = "select=id,created_at,uid,nick,text&order=id.desc&limit=" + CHAT_LIMIT;
+      const q = "select=id,created_at,uid,nick,text,image_url&order=id.desc&limit=" + CHAT_LIMIT;
       return fetch(CHAT_URL + "/rest/v1/chat_messages?" + q, { headers: chatHeaders(), cache: "no-store" })
         .then((res) => {
           if (!res.ok) throw new Error("HTTP " + res.status);
@@ -6514,7 +6705,7 @@
     /* 배너에 띄울 글: 가장 최신 일반 사우 글 → 없으면 최신 글 */
     function chatPeekRow() {
       const me = chatMyUid();
-      const rows = (chatMsgs || []).filter((m) => m && String(m.text || "").trim());
+      const rows = (chatMsgs || []).filter((m) => m && (String(m.text || "").trim() || m.image_url));
       const general = rows.filter((m) => String(m.uid || "") !== CHAT_ADMIN_UID && String(m.uid || "") !== me);
       const pick = general.length ? general : rows;
       return pick.slice().sort((a, b) => Number(b.id) - Number(a.id))[0] || null;
@@ -6543,14 +6734,18 @@
       const nick = document.getElementById("chatPeekNick");
       const text = document.getElementById("chatPeekText");
       if (nick) nick.textContent = (String(row.nick || "사우").trim() || "사우") + ":";
-      if (text) text.textContent = String(row.text || "").replace(/\s+/g, " ");
+      if (text) {
+        const t = String(row.text || "").replace(/\s+/g, " ").trim();
+        if (row.image_url) text.textContent = (t && t !== CHAT_PHOTO_PLACEHOLDER) ? "📷 " + t : CHAT_PHOTO_PLACEHOLDER;
+        else text.textContent = t;
+      }
       bar.classList.add("on");
     }
 
     /* 앱을 열면 사우톡 탭을 안 열어도 최신 20건만 가볍게 읽어 배너·빨간 점을 채운다 */
     function chatPeekBoot() {
       chatPeekPaint();
-      const q = "select=id,created_at,uid,nick,text&order=id.desc&limit=" + CHAT_PEEK_LIMIT;
+      const q = "select=id,created_at,uid,nick,text,image_url&order=id.desc&limit=" + CHAT_PEEK_LIMIT;
       return fetch(CHAT_URL + "/rest/v1/chat_messages?" + q, { headers: chatHeaders(), cache: "no-store" })
         .then((res) => {
           if (!res.ok) throw new Error("HTTP " + res.status);
@@ -6560,7 +6755,7 @@
           if (!rows || !rows.length) return;
           if (!chatMsgs.length) {            // 사우톡 탭을 아직 안 열었을 때만 채운다
             chatMsgs = rows.slice().reverse();
-            chatSig = chatMsgs.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length).join("|");
+            chatSig = chatMsgs.map((m) => m.id + ":" + m.nick + ":" + String(m.text).length + ":" + String(m.image_url || "").length).join("|");
           }
           chatPeekPaint();
         })
@@ -6643,6 +6838,7 @@
 
     function chatInit() {
       chatPaintMe();
+      chatPhotoPaintCount();
       if (chatReady) return;
       chatReady = true;
       chatReconcile();
@@ -6772,6 +6968,303 @@
       closeChatNick();
       gsToast("닉네임을 '" + v + "'로 바꿨어요");
     }
+
+    /* ══════════ 사우톡 사진 올리기 (v46.5) ══════════
+       · 선택한 사진은 최대 1280px로 줄이고 WebP q0.82 (미지원 시 JPEG 폴백) → ~250KB 목표
+       · Supabase Storage chat-photos 버킷 chat/{uid}/{ts}.{ext} 업로드
+       · 공개 URL을 chat_messages.image_url에 INSERT (사진만 올리면 text='📷 사진')
+       · 1인 하루 3장 제한 (localStorage · 날짜·uid 기준) */
+    const CHAT_PHOTO_DAY_KEY = "gongsu_chat_photo_day_v1";
+    const CHAT_PHOTO_MAX_DIM = 1280;
+    const CHAT_PHOTO_TARGET = 250 * 1024;
+    const CHAT_PHOTO_DAILY_LIMIT = 3;
+    const CHAT_PHOTO_BUCKET = "chat-photos";
+    let chatPhotoPending = null;
+
+    function chatPhotoFmtBytes(n) {
+      if (!isFinite(n) || n < 0) return "—";
+      if (n < 1024) return n + "B";
+      if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10 * 1024 ? 1 : 0) + "KB";
+      return (n / (1024 * 1024)).toFixed(1) + "MB";
+    }
+    function chatPhotoTodayKey() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function chatPhotoDay() {
+      const t = chatPhotoTodayKey();
+      const uid = chatMyUid();
+      let v = null;
+      try { v = JSON.parse(localStorage.getItem(CHAT_PHOTO_DAY_KEY) || "null"); } catch (e) { v = null; }
+      if (!v || v.d !== t || v.uid !== uid || typeof v.n !== "number") return { d: t, uid: uid, n: 0 };
+      return v;
+    }
+    function chatPhotoDailyCount() { return chatPhotoDay().n || 0; }
+    function chatPhotoDailySet(n) {
+      try {
+        localStorage.setItem(CHAT_PHOTO_DAY_KEY, JSON.stringify({ d: chatPhotoTodayKey(), uid: chatMyUid(), n: n }));
+      } catch (e) {}
+      chatPhotoPaintCount();
+    }
+    function chatPhotoPaintCount() {
+      const n = chatPhotoDailyCount();
+      const el = document.getElementById("chatPhotoCount");
+      if (el) {
+        el.textContent = n >= CHAT_PHOTO_DAILY_LIMIT ? "오늘 " + n + "/" + CHAT_PHOTO_DAILY_LIMIT + "장 · 내일 다시" : "오늘 " + n + " / " + CHAT_PHOTO_DAILY_LIMIT + "장";
+        el.classList.toggle("full", n >= CHAT_PHOTO_DAILY_LIMIT);
+      }
+      const btn = document.getElementById("chatPhotoBtn");
+      if (btn) {
+        btn.disabled = n >= CHAT_PHOTO_DAILY_LIMIT;
+        btn.setAttribute("aria-label", n >= CHAT_PHOTO_DAILY_LIMIT ? "오늘 사진 3장을 모두 사용했어요" : "사진 첨부 (오늘 " + n + "/3장 사용)");
+      }
+      const foot = document.getElementById("chatPhotoSheetFoot");
+      if (foot && chatPhotoPending) {
+        const after = Math.min(CHAT_PHOTO_DAILY_LIMIT, n + 1);
+        foot.textContent = (after >= CHAT_PHOTO_DAILY_LIMIT
+          ? "올리면 오늘 " + after + " / " + CHAT_PHOTO_DAILY_LIMIT + "장 (마지막 1장)"
+          : "올리면 오늘 " + after + " / " + CHAT_PHOTO_DAILY_LIMIT + "장 사용") + " · 사진은 사우톡에 올라가요";
+      }
+    }
+
+    /* ── 사진 선택 · 1280px 리사이즈 · WebP/JPEG 압축 ─────────────── */
+    function chatPhotoPickClick() {
+      if (chatPhotoDailyCount() >= CHAT_PHOTO_DAILY_LIMIT) {
+        gsToast("오늘 사진은 3장까지예요 · 내일 다시 올려주세요");
+        return;
+      }
+      const inp = document.getElementById("chatPhotoInput");
+      if (inp) { inp.value = ""; inp.click(); }
+    }
+    function chatPhotoLoadImg(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => resolve({ img: img, url: url });
+        img.onerror = () => { try { URL.revokeObjectURL(url); } catch (e) {} reject(new Error("decode failed")); };
+        img.src = url;
+      });
+    }
+    function chatPhotoCanvasBlob(canvas, mime, q) {
+      return new Promise((resolve) => {
+        try { canvas.toBlob((b) => resolve(b || null), mime, q); }
+        catch (e) { resolve(null); }
+      });
+    }
+    async function chatPhotoEncodeCanvas(canvas) {
+      let mime = "image/webp";
+      let q = 0.82;
+      let blob = await chatPhotoCanvasBlob(canvas, mime, q);
+      if (!blob || blob.type !== "image/webp") {   // WebP 인코딩 미지원(iOS 구버전 등) → JPEG 폴백
+        mime = "image/jpeg";
+        q = 0.82;
+        blob = await chatPhotoCanvasBlob(canvas, mime, q);
+      }
+      if (!blob) throw new Error("encode failed");
+      let guard = 0;
+      while (blob.size > CHAT_PHOTO_TARGET && q > 0.5 && guard < 6) {
+        q = Math.max(0.5, Math.round((q - 0.08) * 100) / 100);
+        const nb = await chatPhotoCanvasBlob(canvas, mime, q);
+        if (!nb || nb.type !== mime) break;
+        blob = nb;
+        guard++;
+      }
+      return { blob: blob, mime: blob.type || mime, q: Math.round(q * 100) };
+    }
+    async function chatPhotoCompress(file) {
+      const loaded = await chatPhotoLoadImg(file);
+      const img = loaded.img;
+      const origUrl = loaded.url;
+      const ow = img.naturalWidth || img.width;
+      const oh = img.naturalHeight || img.height;
+      if (!ow || !oh) { try { URL.revokeObjectURL(origUrl); } catch (e) {} throw new Error("empty image"); }
+      const scale = Math.min(1, CHAT_PHOTO_MAX_DIM / Math.max(ow, oh));
+      const w = Math.max(1, Math.round(ow * scale));
+      const h = Math.max(1, Math.round(oh * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("canvas unavailable");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, w, h);
+      const enc = await chatPhotoEncodeCanvas(canvas);
+      const compUrl = URL.createObjectURL(enc.blob);
+      return {
+        origUrl: origUrl, compUrl: compUrl,
+        origW: ow, origH: oh, w: w, h: h,
+        origBytes: file.size || 0, compBytes: enc.blob.size,
+        mime: enc.mime, quality: enc.q, blob: enc.blob
+      };
+    }
+    async function chatPhotoFileChosen(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (!/^image\//i.test(file.type || "")) { gsToast("이미지 파일만 올릴 수 있어요"); input.value = ""; return; }
+      if (chatPhotoDailyCount() >= CHAT_PHOTO_DAILY_LIMIT) {
+        gsToast("오늘 사진은 3장까지예요 · 내일 다시 올려주세요");
+        input.value = "";
+        return;
+      }
+      if (chatPhotoPending) chatPhotoCancel(true);
+      try {
+        const info = await chatPhotoCompress(file);
+        chatPhotoPending = info;
+        chatPhotoRenderSheet();
+        const sheet = document.getElementById("chatPhotoSheet");
+        if (sheet) sheet.classList.add("open");
+      } catch (e) {
+        gsToast("사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요");
+      } finally {
+        try { input.value = ""; } catch (e) {}
+      }
+    }
+    function chatPhotoRenderSheet() {
+      const p = chatPhotoPending;
+      if (!p) return;
+      const oi = document.getElementById("chatPhotoOrigImg");
+      const ci = document.getElementById("chatPhotoCompImg");
+      if (oi) oi.src = p.origUrl;
+      if (ci) ci.src = p.compUrl;
+      const fmt = p.mime === "image/webp" ? "WebP" : "JPEG";
+      const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setText("chatPhotoOrigMeta", p.origW + "×" + p.origH + " · " + chatPhotoFmtBytes(p.origBytes));
+      setText("chatPhotoCompMeta", p.w + "×" + p.h + " · " + chatPhotoFmtBytes(p.compBytes));
+      setText("chatPhotoStatOrig", chatPhotoFmtBytes(p.origBytes) + " · " + p.origW + "×" + p.origH);
+      setText("chatPhotoStatComp", chatPhotoFmtBytes(p.compBytes) + " · " + p.w + "×" + p.h + " · " + fmt + " 품질 " + p.quality + "%");
+      const saved = p.origBytes > 0 ? Math.max(0, Math.round((1 - p.compBytes / p.origBytes) * 100)) : 0;
+      setText("chatPhotoStatSave", saved + "% 절약" + (p.origBytes > p.compBytes ? " · " + chatPhotoFmtBytes(p.origBytes - p.compBytes) + " 감소" : ""));
+      const cap = document.getElementById("chatPhotoCaption");
+      if (cap) cap.value = String((document.getElementById("chatInput") || {}).value || "").trim();
+      chatPhotoPaintCount();
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    }
+    function chatPhotoCancel(silent) {
+      const sheet = document.getElementById("chatPhotoSheet");
+      if (sheet) sheet.classList.remove("open");
+      if (chatPhotoPending) {
+        try { URL.revokeObjectURL(chatPhotoPending.origUrl); } catch (e) {}
+        try { URL.revokeObjectURL(chatPhotoPending.compUrl); } catch (e) {}
+      }
+      chatPhotoPending = null;
+      const cap = document.getElementById("chatPhotoCaption");
+      if (cap) cap.value = "";
+      if (!silent) gsToast("사진 선택을 취소했어요");
+    }
+    async function chatPhotoUpload(blob, mime) {
+      const ext = mime === "image/webp" ? "webp" : "jpg";
+      const path = "chat/" + encodeURIComponent(chatMyUid()) + "/" + Date.now() + "." + ext;
+      const res = await fetch(CHAT_URL + "/storage/v1/object/" + CHAT_PHOTO_BUCKET + "/" + path, {
+        method: "POST",
+        headers: {
+          apikey: CHAT_KEY,
+          Authorization: "Bearer " + CHAT_KEY,
+          "Content-Type": mime || "image/webp"
+        },
+        body: blob
+      });
+      if (!res.ok) throw new Error("storage HTTP " + res.status);
+      return { path: path, url: CHAT_URL + "/storage/v1/object/public/" + CHAT_PHOTO_BUCKET + "/" + path };
+    }
+    async function chatPhotoSend() {
+      const p = chatPhotoPending;
+      if (!p) return;
+      if (chatPhotoDailyCount() >= CHAT_PHOTO_DAILY_LIMIT) {
+        gsToast("오늘 사진은 3장까지예요 · 내일 다시 올려주세요");
+        chatPhotoCancel(true);
+        return;
+      }
+      const capEl = document.getElementById("chatPhotoCaption");
+      const caption = String(capEl ? capEl.value : "").replace(/\s+/g, " ").trim().slice(0, 200);
+      if (caption) {
+        const low = caption.toLowerCase();
+        if (CHAT_BAD_WORDS.some((w) => low.indexOf(w.toLowerCase()) >= 0)) {
+          gsToast("욕설·광고 표현은 쓸 수 없어요. 사우들끼리 기분 좋게!");
+          return;
+        }
+        const links = (low.match(/https?:\/\/|www\./g) || []).length;
+        if (links > 1) { gsToast("링크는 한 번에 1개까지만 보낼 수 있어요"); return; }
+      }
+      const btn = document.getElementById("chatPhotoSendBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "올리는 중…"; }
+      try {
+        const uploaded = await chatPhotoUpload(p.blob, p.mime);
+        const dbText = caption || CHAT_PHOTO_PLACEHOLDER;
+        const res = await fetch(CHAT_URL + "/rest/v1/chat_messages", {
+          method: "POST",
+          headers: chatHeaders({ Prefer: "return=representation" }),
+          body: JSON.stringify({
+            uid: isAdminMode() ? CHAT_ADMIN_UID : chatUid(),
+            nick: isAdminMode() ? chatAdminNick() : chatNick(),
+            text: dbText,
+            image_url: uploaded.url
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const rows = await res.json();
+        if (rows && rows[0]) chatUpsert(rows[0]);
+        chatPhotoDailySet(chatPhotoDailyCount() + 1);
+        chatPhotoCancel(true);
+        const ta = document.getElementById("chatInput");
+        if (ta) { ta.value = ""; chatCount(); }
+        chatLastSent = dbText;
+        chatStartCooldown();
+        const list = document.getElementById("chatList");
+        if (list) setTimeout(() => { list.scrollTop = list.scrollHeight; }, 40);
+        gsToast("사진을 올렸어요");
+      } catch (e) {
+        gsToast("사진을 올리지 못했어요. 잠시 후 다시 시도해 주세요");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "이 사진 올리기"; }
+      }
+    }
+
+    /* ── 사진 크게 보기 모달 ──────────────────────────────────── */
+    function chatPhotoCaptionText(m) {
+      const parts = [];
+      if (m.nick) parts.push(String(m.nick));
+      if (m.created_at) parts.push(chatTime(m.created_at));
+      const line1 = parts.join(" · ");
+      const raw = String(m.text || "").trim();
+      const line2 = raw === CHAT_PHOTO_PLACEHOLDER ? "" : raw;
+      return line2 ? line1 + "\n" + line2 : line1;
+    }
+    function chatPhotoShowViewer(url, cap) {
+      const img = document.getElementById("chatPhotoViewerImg");
+      const capEl = document.getElementById("chatPhotoViewerCap");
+      if (!img) return;
+      img.src = url;
+      if (capEl) capEl.textContent = cap || "";
+      const modal = document.getElementById("chatPhotoViewer");
+      if (modal) modal.classList.add("open");
+    }
+    function chatPhotoOpen(msgId) {
+      const m = (chatMsgs || []).find((x) => String(x.id) === String(msgId));
+      if (!m || !m.image_url) return;
+      chatPhotoShowViewer(m.image_url, chatPhotoCaptionText(m));
+    }
+    function chatPhotoOpenPreview(which) {
+      const p = chatPhotoPending;
+      if (!p) return;
+      if (which === "orig") {
+        chatPhotoShowViewer(p.origUrl, "원본 · " + p.origW + "×" + p.origH + " · " + chatPhotoFmtBytes(p.origBytes));
+      } else {
+        const fmt = p.mime === "image/webp" ? "WebP" : "JPEG";
+        chatPhotoShowViewer(p.compUrl, "압축본 · " + p.w + "×" + p.h + " · " + chatPhotoFmtBytes(p.compBytes) + " " + fmt + " 품질 " + p.quality + "%");
+      }
+    }
+    function chatPhotoCloseViewer() {
+      const modal = document.getElementById("chatPhotoViewer");
+      if (modal) modal.classList.remove("open");
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const v = document.getElementById("chatPhotoViewer");
+      if (v && v.classList.contains("open")) { chatPhotoCloseViewer(); return; }
+      const s = document.getElementById("chatPhotoSheet");
+      if (s && s.classList.contains("open")) chatPhotoCancel(true);
+    });
 
     document.addEventListener("visibilitychange", () => {
       try {
