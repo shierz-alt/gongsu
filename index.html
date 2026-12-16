@@ -1312,7 +1312,297 @@
     .chat-like.pop { animation: likePop .28s ease; }
     @keyframes likePop { 0% { transform: scale(1); } 45% { transform: scale(1.2); } 100% { transform: scale(1); } }
 
+
+    /* ══════════ 기타 공제 / 기타 수당 (수당 / 공제 버튼 · 입력 시트) ══════════ */
+    .payslip-note {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      padding: 4px 0 6px;
+      margin-top: -2px;
+    }
+    /* 요약 카드: 기타 공제/수당 줄이 길어져도 왼쪽 숫자가 찌그러지지 않게 */
+    .summary-label, .summary-gongsu { white-space: nowrap; }
+    .meal-deduct-sub {
+      text-align: right;
+      line-height: 1.55;
+      word-break: keep-all;
+      padding-top: 2px;
+    }
+    /* 메인 공수 화면: 평소엔 한 줄 버튼만 (공수 입력 카드 바로 아래) */
+    .extra-launch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      color: var(--text-main);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .extra-launch:active {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .extra-launch-ic { font-size: 15px; line-height: 1; flex-shrink: 0; }
+    .extra-launch-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+    .extra-launch-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .extra-badge {
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 999px;
+      padding: 3px 8px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .extra-badge.up {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .extra-badge.down {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.13);
+      border-color: rgba(239, 68, 68, 0.32);
+    }
+    .extra-badge.none {
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.1);
+      border-color: var(--card-border);
+      font-weight: 700;
+    }
+    .extra-launch-go {
+      flex-shrink: 0;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--text-muted);
+      margin-left: 1px;
+    }
+    .extra-month { font-size: 11px; font-weight: 700; color: var(--text-sub); }
+
+    /* 버튼을 누르면 올라오는 입력 시트 (바텀시트형 모달) */
+    .modal-overlay.sheet-overlay {
+      align-items: flex-end;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 0 0;
+    }
+    .extra-sheet {
+      max-width: 480px;
+      gap: 10px;
+      border-radius: 20px 20px 0 0;
+      padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+      animation: sheetUp 0.2s ease;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(16px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .extra-sheet-grab {
+      width: 38px;
+      height: 4px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.4);
+      margin: 2px auto 0;
+    }
+    .extra-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .extra-sheet-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      color: var(--text-main);
+      min-width: 0;
+    }
+    .extra-sheet-close {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .extra-sheet-close:active { background: rgba(148, 163, 184, 0.28); }
+    .extra-sheet-sum {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .extra-sheet-sum:empty { display: none; }
+    .extra-sheet-sum .up { color: #6ee7b7; }
+    .extra-sheet-sum .down { color: #fca5a5; }
+    .extra-sheet-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .extra-seg {
+      display: flex;
+      gap: 6px;
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 3px;
+      margin-bottom: 8px;
+    }
+    .extra-seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .extra-seg-btn.active.deduct { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .extra-seg-btn.active.allowance { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .extra-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .extra-chip {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .extra-chip:active { background: rgba(56, 189, 248, 0.28); }
+    .extra-form { display: flex; flex-direction: column; gap: 6px; }
+    .extra-form-row { display: flex; gap: 6px; }
+    .extra-input {
+      width: 100%;
+      min-width: 0;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 16px; /* iOS에서 포커스 시 화면 확대 방지 */
+      font-weight: 700;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .extra-input::placeholder { color: var(--text-muted); font-weight: 600; }
+    .extra-input:focus { border-color: var(--accent); }
+    .extra-amount { flex: 1; text-align: right; }
+    .extra-add-btn {
+      flex-shrink: 0;
+      background: var(--accent);
+      color: #04121f;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .extra-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .extra-list:empty { display: none; }
+    .extra-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 8px 9px;
+      font-size: 12.5px;
+    }
+    .extra-item.deduct { border-left: 3px solid var(--danger); }
+    .extra-item.allowance { border-left: 3px solid var(--success); }
+    .extra-item-badge {
+      font-size: 11px;
+      font-weight: 900;
+      width: 15px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .extra-item.deduct .extra-item-badge { color: #fca5a5; }
+    .extra-item.allowance .extra-item-badge { color: #6ee7b7; }
+    .extra-item-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .extra-item-amt { font-weight: 800; white-space: nowrap; font-size: 12px; }
+    .extra-item.deduct .extra-item-amt { color: #fca5a5; }
+    .extra-item.allowance .extra-item-amt { color: #6ee7b7; }
+    .extra-del {
+      flex-shrink: 0;
+      background: rgba(148, 163, 184, 0.14);
+      border: none;
+      color: var(--text-sub);
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .extra-del:active { background: rgba(239, 68, 68, 0.3); color: #fff; }
+    .extra-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      line-height: 1.55;
+      padding: 8px 0 2px;
+    }
+    .extra-sheet .btn-save {
+      flex-shrink: 0;
+      padding: 12px;
+      font-size: 14px;
+    }
+    @media (max-height: 700px) {
+      .extra-sheet { gap: 8px; }
+      .extra-chips { margin-bottom: 6px; }
+    }
   </style>
+
 </head>
 <body>
   <div class="container">
@@ -1396,9 +1686,9 @@
         <div class="pay-box">
           <div class="pay-box-label">이번 달 예상 월급</div>
           <div class="pay-box-val" id="totalPay">0원</div>
-          <div class="meal-deduct-sub" id="mealDeductInfo" style="display:none;"></div>
         </div>
       </div>
+      <div class="meal-deduct-sub" id="mealDeductInfo" style="display:none;"></div>
     </div>
 
     <!-- Month Nav -->
@@ -1466,6 +1756,13 @@
       </div>
     </div>
 
+    <!-- 🧾 수당 / 공제 — 평소엔 한 줄 버튼, 누르면 입력 시트가 올라온다 -->
+    <button type="button" class="extra-launch" id="extraOpenBtn" onclick="openExtraSheet()" aria-haspopup="dialog" aria-controls="extraSheetModal">
+      <span class="extra-launch-ic" aria-hidden="true">🧾</span>
+      <span class="extra-launch-label">수당 / 공제</span>
+      <span class="extra-launch-badges" id="extraLaunchBadges"><span class="extra-badge none">내역 없음</span></span>
+      <span class="extra-launch-go" aria-hidden="true">›</span>
+    </button>
     <!-- Bottom Goal Gauge, D-day & Payslip -->
     <div class="quick-bar" style="padding: 14px 16px;">
       <div class="goal-head">
@@ -1904,7 +2201,40 @@
       </div>
       <div style="font-size:12px; color:var(--text-sub); margin-bottom:12px;" id="payslipSub">정산 기간 안내</div>
       <div class="payslip-box" id="payslipBody"></div>
+      <div class="payslip-note" style="text-align:center; padding:8px 0 4px;">기타 수당·공제는 공수 화면의 '수당 / 공제' 버튼에서 추가·삭제할 수 있어요.</div>
       <button class="btn-save" onclick="closePayslip()">확인</button>
+    </div>
+  </div>
+
+  <!-- 🧾 수당 / 공제 입력 시트 -->
+  <div class="modal-overlay sheet-overlay" id="extraSheetModal" onclick="if(event.target===this)closeExtraSheet()">
+    <div class="modal-content extra-sheet" role="dialog" aria-modal="true" aria-labelledby="extraSheetTitle">
+      <div class="extra-sheet-grab" aria-hidden="true"></div>
+      <div class="extra-sheet-head">
+        <div class="extra-sheet-title" id="extraSheetTitle">🧾 수당 / 공제 <span class="extra-month" id="extraMonthLabel"></span></div>
+        <button type="button" class="extra-sheet-close" onclick="closeExtraSheet()" aria-label="닫기">✕</button>
+      </div>
+      <div class="extra-sheet-sum" id="extraSumLabel"></div>
+      <div class="extra-seg">
+        <button type="button" class="extra-seg-btn deduct active" id="extraSegDeduct" onclick="setExtraType('deduct')">공제 (−)</button>
+        <button type="button" class="extra-seg-btn allowance" id="extraSegAllow" onclick="setExtraType('allowance')">수당 (+)</button>
+      </div>
+      <div class="extra-chips" id="extraChips">
+        <button type="button" class="extra-chip" onclick="pickExtraChip('명찰비', 2860, 'deduct')">명찰비</button>
+        <button type="button" class="extra-chip" onclick="pickExtraChip('옷수선·피복', 5000, 'deduct')">옷수선·피복</button>
+        <button type="button" class="extra-chip" onclick="pickExtraChip('가불', 100000, 'deduct')">가불</button>
+        <button type="button" class="extra-chip" onclick="pickExtraChip('교육수당', 50000, 'allowance')">교육수당</button>
+      </div>
+      <div class="extra-form">
+        <input id="extraNameInput" class="extra-input" type="text" placeholder="항목명 (예: 명찰비)" maxlength="20" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();addExtraItem();}">
+        <div class="extra-form-row">
+          <input id="extraAmountInput" class="extra-input extra-amount" type="number" inputmode="numeric" placeholder="금액 (원)" min="0" step="10" onkeydown="if(event.key==='Enter'){event.preventDefault();addExtraItem();}">
+          <button type="button" class="extra-add-btn" onclick="addExtraItem()">추가</button>
+        </div>
+      </div>
+      <div id="extraListBox" class="extra-list"></div>
+      <div class="extra-sheet-note">여기서 넣은 금액은 이 달 예상 실수령액·급여 명세서에 바로 반영돼요.</div>
+      <button type="button" class="btn-save" onclick="closeExtraSheet()">닫기</button>
     </div>
   </div>
 
@@ -2101,7 +2431,11 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v46.3 (최신)</strong><br>
+          <strong style="color:var(--accent);">v46.4 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 🧾 <b>수당 / 공제 입력</b> — 공수 화면의 <b>[수당 / 공제]</b> 버튼에서 명찰비·옷수선·가불 같은 공제나 교육수당 같은 수당을 달마다 넣고 지울 수 있어요<br>• 넣은 금액은 이 달 <b>예상 월급</b>과 <b>급여 명세서</b>에 바로 반영돼요</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong>v46.3</strong><br>
           <span style="color:var(--text-sub);">• 🔴 <b>새 글 알림 점</b> — 💬 사우톡 탭에 새 글이 올라오면 빨간 점이 뜨고, 사우톡을 열면 사라져요<br>• 💬 <b>최근 글 1줄 미리보기</b> — 탭 위에 가장 최근 사우 글 한 줄이 보이고, 탭하면 바로 사우톡으로 이동<br>• 👍 <b>말풍선 공감 버튼</b> — 사우 글에 공감을 누르면 사우 전원에게 같은 숫자로 보여요 (다시 누르면 취소)</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
@@ -2213,6 +2547,171 @@
     let breakfastData = {};
     let memoData = {};
 
+    /* ══════════ 월별 기타 공제 / 기타 수당 ══════════
+       저장 키: shipyard_extra_items (다른 기록 키 shipyard_gongsu·shipyard_hours 와 같은 규칙)
+       { "YYYY-MM": [ { id, name, type: "deduct" | "allowance", amount } ] } */
+    let extraItems = {};
+    let extraType = "deduct";
+    let payslipYM = null;
+    let payslipIsPayday = false;
+
+    function loadExtraItems() {
+      try {
+        const raw = localStorage.getItem("shipyard_extra_items");
+        const parsed = raw ? JSON.parse(raw) : {};
+        extraItems = (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        extraItems = {};
+      }
+    }
+    function saveExtraItems() {
+      try { localStorage.setItem("shipyard_extra_items", JSON.stringify(extraItems)); } catch (e) {}
+    }
+    function extraMonthKey(y, m) { return `${y}-${String(m).padStart(2, "0")}`; }
+    /* 편집 대상 = 메인 화면에서 보고 있는 달 (달력·요약 카드와 같은 달) */
+    function extraEditYM() {
+      return { y: currentDate.getFullYear(), m: currentDate.getMonth() + 1 };
+    }
+    function extraItemsFor(y, m) {
+      const list = extraItems[extraMonthKey(y, m)];
+      return Array.isArray(list) ? list : [];
+    }
+    function extraTotals(y, m) {
+      const list = extraItemsFor(y, m);
+      let allowance = 0, deduct = 0;
+      list.forEach((it) => {
+        const amt = Math.round(Number(it.amount) || 0);
+        if (it.type === "allowance") allowance += amt;
+        else deduct += amt;
+      });
+      return { list, allowance, deduct };
+    }
+    function prevEsc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+      ));
+    }
+    function setExtraType(t) {
+      extraType = t === "allowance" ? "allowance" : "deduct";
+      paintExtraSeg();
+    }
+    function paintExtraSeg() {
+      const d = document.getElementById("extraSegDeduct");
+      const a = document.getElementById("extraSegAllow");
+      if (!d || !a) return;
+      d.className = "extra-seg-btn deduct" + (extraType === "deduct" ? " active" : "");
+      a.className = "extra-seg-btn allowance" + (extraType === "allowance" ? " active" : "");
+    }
+    function pickExtraChip(name, amount, type) {
+      setExtraType(type);
+      const n = document.getElementById("extraNameInput");
+      const amt = document.getElementById("extraAmountInput");
+      if (n) n.value = name;
+      if (amt) amt.value = String(amount);
+      if (amt) amt.focus();
+    }
+    /* 메인 한 줄 버튼의 요약 배지 + 시트 안 내용(합계·목록)을 같은 달 기준으로 같이 갱신 */
+    function renderExtraUI(y, m) {
+      const t = extraTotals(y, m);
+      const label = document.getElementById("extraMonthLabel");
+      if (label) label.textContent = `· ${y}년 ${m}월`;
+      paintExtraSeg();
+
+      const sumEl = document.getElementById("extraSumLabel");
+      if (sumEl) {
+        const up = t.allowance > 0 ? `<span class="up">수당 +${fmtWon(t.allowance)}</span>` : "";
+        const down = t.deduct > 0 ? `<span class="down">공제 -${fmtWon(t.deduct)}</span>` : "";
+        sumEl.innerHTML = (up && down)
+          ? `${up}<span>·</span>${down}`
+          : (up || down || "");
+      }
+
+      const badges = document.getElementById("extraLaunchBadges");
+      if (badges) {
+        const parts = [];
+        if (t.allowance > 0) parts.push(`<span class="extra-badge up">+${fmtWon(t.allowance)}</span>`);
+        if (t.deduct > 0) parts.push(`<span class="extra-badge down">-${fmtWon(t.deduct)}</span>`);
+        badges.innerHTML = parts.length ? parts.join("") : `<span class="extra-badge none">내역 없음</span>`;
+      }
+
+      const box = document.getElementById("extraListBox");
+      if (!box) return;
+      const list = t.list;
+      if (!list.length) {
+        box.innerHTML = `<div class="extra-empty">이 달에 등록된 수당·공제가 없어요.<br>위 칩을 누르거나 직접 입력해 추가해 보세요.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((it) => {
+        const isAllow = it.type === "allowance";
+        return `
+          <div class="extra-item ${isAllow ? "allowance" : "deduct"}">
+            <span class="extra-item-badge">${isAllow ? "+" : "−"}</span>
+            <span class="extra-item-name">${prevEsc(it.name)}</span>
+            <span class="extra-item-amt">${isAllow ? "+" : "-"} ${fmtWon(it.amount)}</span>
+            <button type="button" class="extra-del" onclick="removeExtraItem('${prevEsc(it.id)}')" aria-label="삭제">✕</button>
+          </div>`;
+      }).join("");
+    }
+    function openExtraSheet() {
+      const ym = extraEditYM();
+      renderExtraUI(ym.y, ym.m);
+      const modal = document.getElementById("extraSheetModal");
+      if (modal) modal.classList.add("open");
+    }
+    function closeExtraSheet() {
+      const modal = document.getElementById("extraSheetModal");
+      if (modal) modal.classList.remove("open");
+    }
+    /* 시트에서 추가·삭제하면 요약 카드·명세서 숫자를 바로 다시 계산한다 */
+    function refreshAfterExtra() {
+      updateSummary();              // 내부에서 renderExtraUI까지 갱신
+      const modal = document.getElementById("payslipModal");
+      if (modal && modal.classList.contains("open") && payslipYM) {
+        openPayslip(payslipYM.y, payslipYM.m, payslipIsPayday);
+      }
+    }
+    function addExtraItem() {
+      const ym = extraEditYM();
+      const nameEl = document.getElementById("extraNameInput");
+      const amtEl = document.getElementById("extraAmountInput");
+      if (!nameEl || !amtEl) return;
+      const name = String(nameEl.value || "").trim();
+      const amount = Math.round(Math.abs(Number(String(amtEl.value).replace(/[^0-9]/g, ""))) || 0);
+      if (!name) {
+        try { gsToast("항목명을 입력해 주세요"); } catch (e) {}
+        nameEl.focus();
+        return;
+      }
+      if (!amount) {
+        try { gsToast("금액을 입력해 주세요"); } catch (e) {}
+        amtEl.focus();
+        return;
+      }
+      const key = extraMonthKey(ym.y, ym.m);
+      if (!Array.isArray(extraItems[key])) extraItems[key] = [];
+      extraItems[key].push({
+        id: "ex" + Date.now() + Math.floor(Math.random() * 1000),
+        name: name.slice(0, 20),
+        type: extraType === "allowance" ? "allowance" : "deduct",
+        amount: amount
+      });
+      saveExtraItems();
+      nameEl.value = "";
+      amtEl.value = "";
+      refreshAfterExtra();
+      try { gsToast(`${extraType === "allowance" ? "수당" : "공제"} '${name.slice(0, 20)}' ${fmtWon(amount)} 추가`); } catch (e) {}
+      try { nameEl.focus(); } catch (e) {}
+    }
+    function removeExtraItem(id) {
+      const ym = extraEditYM();
+      const key = extraMonthKey(ym.y, ym.m);
+      const list = extraItems[key];
+      if (!Array.isArray(list)) return;
+      extraItems[key] = list.filter((it) => String(it.id) !== String(id));
+      if (!extraItems[key].length) delete extraItems[key];
+      saveExtraItems();
+      refreshAfterExtra();
+    }
     function loadData() {
       try {
         const savedPayMode = localStorage.getItem("shipyard_pay_mode");
@@ -2262,6 +2761,7 @@
           gongsuData = {};
           saveGongsu();
         }
+        loadExtraItems();
       } catch (e) {
         console.error(e);
       }
@@ -2411,12 +2911,17 @@
       const deductParts = [];
       if (mealCount > 0) deductParts.push(`🍚 아침 ${mealCount}회 (-${fmtWon(st.mealDeduct)})`);
       if (st.taxDeduct > 0) deductParts.push(`${st.taxLabel} (-${fmtWon(st.taxDeduct)})`);
+      if (st.extraAllowance > 0) deductParts.push(`🧾 기타 수당 (+${fmtWon(st.extraAllowance)})`);
+      if (st.extraDeduct > 0) deductParts.push(`🧾 기타 공제 (-${fmtWon(st.extraDeduct)})`);
       if (deductParts.length) {
         mealInfoEl.style.display = "block";
         mealInfoEl.innerText = deductParts.join(" · ");
       } else {
         mealInfoEl.style.display = "none";
       }
+
+      // 메인 화면의 수당/공제 버튼 배지·시트 내용도 같은 달 기준으로 다시 그림
+      renderExtraUI(year, month);
 
       // Goal Gauge + D-day
       const curTarget = payMode === "hourly" ? targetHours : targetGongsu;
@@ -2492,13 +2997,16 @@
         if (k.startsWith(prefix) && v) mealCount += 1;
       });
       total = Math.round(total * 100) / 100;
-      const gross = total * unitRate;
+      const extra = extraTotals(year, month);          // 월별 기타 수당/공제
+      const grossBase = total * unitRate;
       const mealDeduct = mealCount * 500;
+      const gross = grossBase + extra.allowance;        // 기타 수당은 세금 계산 대상에 합산
       const taxRate = taxMode === "3.3" ? 0.033 : (taxMode === "4ins" ? 0.094 : 0);
       const taxLabel = taxMode === "3.3" ? "3.3% 세금" : (taxMode === "4ins" ? "4대보험(~9.4%)" : "");
       const taxDeduct = Math.round(gross * taxRate);
-      const net = Math.max(0, gross - mealDeduct - taxDeduct);
-      return { total, days, mealCount, gross, mealDeduct, taxDeduct, taxLabel, net };
+      const net = Math.max(0, gross - mealDeduct - taxDeduct - extra.deduct); // 기타 공제는 세후 차감
+      return { total, days, mealCount, gross, grossBase, mealDeduct, taxDeduct, taxLabel, net,
+               extraList: extra.list, extraAllowance: extra.allowance, extraDeduct: extra.deduct };
     }
 
     function openPayslip(targetYear, targetMonth, isPayday) {
@@ -2524,12 +3032,34 @@
       const totalVal = isH ? `${s.total}시간` : `${s.total}공수`;
       const rateFormula = isH ? `${s.total}시간 × ${fmtWon(hourlyWage)}` : `${s.total} × ${fmtWon(wagePerGongsu)}`;
 
+      payslipYM = { y, m };
+      payslipIsPayday = !!isPayday;
+
+      const allowRows = s.extraList
+        .filter((it) => it.type === "allowance")
+        .map((it) => `<div class="payslip-row"><span>➕ ${prevEsc(it.name)}</span><span style="color:var(--success); font-weight:700;">+ ${fmtWon(it.amount)}</span></div>`)
+        .join("");
+      const deductRows = s.extraList
+        .filter((it) => it.type !== "allowance")
+        .map((it) => `<div class="payslip-row"><span>🧾 ${prevEsc(it.name)}</span><span style="color:var(--danger);">- ${fmtWon(it.amount)}</span></div>`)
+        .join("");
+      const allowanceNote = s.extraAllowance > 0
+        ? `<div class="payslip-note">기타 수당은 총 급여에 합산되어 세금 계산에 포함됩니다.</div>`
+        : "";
+      const deductNote = s.extraDeduct > 0
+        ? `<div class="payslip-note">기타 공제(명찰비·피복·가불 등)는 세후 실수령액에서 차감됩니다.</div>`
+        : "";
+
       document.getElementById("payslipBody").innerHTML = `
         <div class="payslip-row"><span>근무 일수</span><strong>${s.days}일</strong></div>
         <div class="payslip-row"><span>${totalLabel}</span><strong>${totalVal}</strong></div>
-        <div class="payslip-row"><span>총 급여 (${rateFormula})</span><strong>${fmtWon(s.gross)}</strong></div>
+        <div class="payslip-row"><span>총 급여 (${rateFormula})</span><strong>${fmtWon(s.grossBase)}</strong></div>
+        ${allowRows}
+        ${allowanceNote}
         <div class="payslip-row"><span>🍚 아침식대 공제 (${s.mealCount}회)</span><span style="color:var(--danger);">- ${fmtWon(s.mealDeduct)}</span></div>
         ${taxRow}
+        ${deductRows}
+        ${deductNote}
         <div class="payslip-row total"><span>예상 실수령액</span><span>${fmtWon(s.net)}</span></div>
       `;
       document.getElementById("payslipModal").classList.add("open");
@@ -3428,7 +3958,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v46.3";
+    const APP_BUILD = "v46.4";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
