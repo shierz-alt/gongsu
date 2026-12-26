@@ -1705,10 +1705,68 @@
       .extra-sheet { gap: 8px; }
       .extra-chips { margin-bottom: 6px; }
     }
+
+    /* ══════════ 🕯️ 추모 모드 (MEMORIAL_MODE 로 켜고 끔) ══════════ */
+    .memorial-ribbon { display: none; }
+    body.memorial-on .memorial-ribbon {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 850;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: calc(env(safe-area-inset-top, 0px) + 32px);
+      padding: env(safe-area-inset-top, 0px) 12px 0;
+      box-sizing: border-box;
+      background: #14161a;
+      border-bottom: 1px solid #2b2f36;
+      color: #e5e7eb;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -0.25px;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .memorial-ribbon-ic { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.95; }
+    .memorial-ribbon-text { overflow: hidden; text-overflow: ellipsis; }
+    body.memorial-on { padding-top: calc(env(safe-area-inset-top, 0px) + 18px + 32px); }
+    body.memorial-on #gearBar { display: none; }
+    @media (max-width: 359px) {
+      body.memorial-on .memorial-ribbon { font-size: 10.5px; padding-left: 8px; padding-right: 8px; gap: 4px; }
+    }
+
+    /* 💬 사우톡 상단 고정 안내 1줄 (MEMORIAL_MODE) */
+    .chat-mourning-guide { display: none; }
+    body.memorial-on .chat-mourning-guide {
+      position: sticky;
+      top: calc(env(safe-area-inset-top, 0px) + 32px);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      background: #1b2028;
+      border: 1px solid #343b45;
+      border-radius: 10px;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.25px;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .chat-mourning-ic { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.9; }
   </style>
 
 </head>
 <body>
+  <!-- 🕯️ 추모 리본 (MEMORIAL_MODE = true 일 때만 표시) -->
+  <div class="memorial-ribbon" id="memorialRibbon" role="note" aria-label="삼가 고인의 명복을 빕니다. 모두 안전하게 작업하세요.">
+    <svg class="memorial-ribbon-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 14.1c-2.5-1.5-4.1-4.3-3.5-6.9.6-2.6 3.5-4 3.5-4s2.9 1.4 3.5 4c.6 2.6-1 5.4-3.5 6.9z" stroke="#cbd5e1" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 14.1 8.7 20.9h3.1l.2-3.5.2 3.5h3.1z" fill="#cbd5e1"/></svg>
+    <span class="memorial-ribbon-text">삼가 고인의 명복을 빕니다 · 모두 안전하게 작업하세요</span>
+  </div>
   <div class="container">
     <div class="header">
       <div>
@@ -1738,7 +1796,7 @@
     <div class="toast-banner" id="toastBanner"></div>
 
     <!-- Winter Gear Top Bar -->
-    <details style="background:rgba(15,23,42,0.72); border:1px solid var(--card-border); border-radius:12px; padding:9px 12px;">
+    <details id="gearBar" style="background:rgba(15,23,42,0.72); border:1px solid var(--card-border); border-radius:12px; padding:9px 12px;">
       <summary style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; list-style:none; font-size:13px; font-weight:700; color:var(--text-main);">
         <span>🧤 겨울 야드 방한템 추천 <span id="gearCountBadge" style="font-size:11px; color:var(--text-sub); font-weight:500;">(사진·가격 보기 30종 · 5페이지)</span></span>
         <span style="font-size:11px; color:var(--accent); font-weight:700; white-space:nowrap;">열어보기 ▾</span>
@@ -2252,6 +2310,11 @@
 
     <!-- 💬 사우톡: 익명 자유채팅 (Supabase 영구 저장 · 실시간) -->
     <div id="viewChat" style="display:none; flex-direction:column; gap:12px;">
+      <!-- 🕯️ 사우톡 상단 고정 안내 (MEMORIAL_MODE = true 일 때만 표시) -->
+      <div class="chat-mourning-guide" id="chatMourningGuide" role="note">
+        <svg class="chat-mourning-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 13.4c-2-1.2-3.3-3.5-2.8-5.6.5-2.1 2.8-3.2 2.8-3.2s2.3 1.1 2.8 3.2c.5 2.1-.8 4.4-2.8 5.6z" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 13.4 9.4 19.2h2.4l.2-2.8.2 2.8h2.4z" fill="#94a3b8"/></svg>
+        <span>고인을 애도하며 확인되지 않은 사고 내용·비방은 삼가 주세요.</span>
+      </div>
       <div class="chat-shell">
         <div class="chat-head">
           <div>
@@ -2587,7 +2650,11 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v46.6 (최신)</strong><br>
+          <strong style="color:var(--accent);">v46.7 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 상단 추모 배너 및 사우톡 안전 안내 문구 추가</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong>v46.6</strong><br>
           <span style="color:var(--text-sub);">• 💬 <b>사우톡 미리보기 배너</b> — 이제 내 글·관리자 글 포함해 가장 최근 글이 바로 표시돼요</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
@@ -2689,6 +2756,15 @@
   </div>
 
   <script>
+    /* ══════════ 🕯️ 추모 기간 모드 스위치 ══════════
+       true  → 상단 추모 리본 표시 · 방한템 바 숨김 · 사우톡 상단 안내 바 표시
+       false → 기존 화면 그대로 (리본·안내 숨김, 방한템 바 그대로 표시)
+       ※ 추모 기간이 끝나면 이 값만 false 로 바꾸면 됩니다. */
+    const MEMORIAL_MODE = true;
+    function applyMemorialMode() {
+      try { document.body.classList.toggle("memorial-on", !!MEMORIAL_MODE); } catch (e) {}
+    }
+
     function getTodayStr() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -4122,7 +4198,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v46.6";
+    const APP_BUILD = "v46.7";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
@@ -7276,6 +7352,7 @@
       } catch (e) {}
     });
 
+    applyMemorialMode();
     chatPeekBoot();
     renderGearGrid();
     setupModalScrollLock();
