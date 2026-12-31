@@ -2756,7 +2756,7 @@
        true  → 상단 추모 리본 표시 · 방한템 바 숨김 · 사우톡 상단 안내 바 표시
        false → 기존 화면 그대로 (리본·안내 숨김, 방한템 바 그대로 표시)
        ※ 추모 기간이 끝나면 이 값만 false 로 바꾸면 됩니다. */
-    const MEMORIAL_MODE = true;
+    const MEMORIAL_MODE = false;
     function applyMemorialMode() {
       try { document.body.classList.toggle("memorial-on", !!MEMORIAL_MODE); } catch (e) {}
     }
