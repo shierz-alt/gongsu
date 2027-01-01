@@ -2652,8 +2652,12 @@
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; line-height:1.5; color:var(--text-main); margin-bottom:14px;">
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
-          <strong style="color:var(--accent);">v46.6 (최신)</strong><br>
-          <span style="color:var(--text-sub);">• 💬 <b>사우톡 미리보기 배너</b> — 이제 내 글·관리자 글 포함해 가장 최근 글이 바로 표시돼요</span>
+          <strong style="color:var(--accent);">v46.7 (최신)</strong><br>
+          <span style="color:var(--text-sub);">• 🚌 <b>일요일 통근버스 시간표</b> — 통근버스 탭에 <b>일요 출근(44건)</b>·<b>일요 퇴근(35건, 야간자퇴근 포함)</b> 시간표가 추가됐어요<br>• 📅 일요일에 앱을 열면 통근버스가 자동으로 <b>일요일 탭</b>에서 열려요</span>
+        </div>
+        <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
+          <strong>v46.6</strong><br>
+          <span style="color:var(--text-sub);">• 💬 <b>사우톡 미리보기 배너</b> — 이제 가장 최근 글이 바로 표시돼요</span>
         </div>
         <div style="background:rgba(15,23,42,0.7); border:1px solid var(--card-border); border-radius:10px; padding:10px 12px;">
           <strong>v46.5</strong><br>
@@ -4197,7 +4201,7 @@
     checkPayday();
 
     // Admin & Usage Analytics
-    const APP_BUILD = "v46.6";
+    const APP_BUILD = "v46.7";
     // 통계 백엔드: Tallywire (Cloudflare Workers · 무인증 · CORS 허용 · 600 hits/min)
     const STATS_BASE = "https://tallywire.cronpulse.workers.dev";
     const STATS_NS = "shierz_gongsu_prod";
@@ -4733,6 +4737,29 @@
       if (el) el.style.display = "none";
     }
 
+    /* ntfy.sh는 2026-12-16 밤부터 다른 웹사이트(브라우저)에서 보내는 발행을 403으로 막는다.
+       앱 안 fetch로는 보낼 수 없어서, 실패하면 주소를 복사해 Safari 주소창에서 열도록 안내한다. */
+    function ntfyPublishUrl(topic, body) {
+      return `https://ntfy.sh/${topic}/publish?message=${encodeURIComponent(body)}`;
+    }
+
+    async function showNtfyManualPublish(topic, body, doneText) {
+      const url = ntfyPublishUrl(topic, body);
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        }
+      } catch (e) {}
+      prompt(
+        "앱에서 바로 보내지 못했어요.\n공지 서버(ntfy.sh)가 다른 앱에서 보내는 글을 막고 있어요.\n\n" +
+        (copied ? "주소를 복사해 뒀어요. " : "아래 주소를 복사해 ") +
+        "Safari 주소창에 붙여넣고 열면 " + doneText + "\n(적용 확인은 앱으로 돌아와 새로고침)",
+        url
+      );
+    }
+
     async function loadRemoteNotice() {
       try {
         const res = await fetch(`https://ntfy.sh/${NOTICE_TOPIC}/json?poll=1`);
@@ -4809,7 +4836,12 @@
         if (!res.ok) throw new Error("http " + res.status);
         alert(`💌 '${label}' 님께 개별 답장 배너를 보냈습니다!`);
       } catch (e) {
-        alert("답장 전송 중 오류가 발생했어요.");
+        try {
+          const payload = { msg: msg.trim() };
+          if (isNickKey && targetVal) payload.target = targetVal;
+          if (devId) payload.targetId = devId;
+          await showNtfyManualPublish(NOTICE_TOPIC, "@reply:" + JSON.stringify(payload), "답장 배너가 바로 전송됩니다.");
+        } catch (e2) { alert("답장 전송 중 오류가 발생했어요."); }
       }
     }
 
@@ -4830,22 +4862,30 @@
       const msg = (inp ? inp.value : "").trim();
       if (!msg) { alert("공지 내용을 입력해 주세요."); return; }
       try {
-        await fetch(`https://ntfy.sh/${NOTICE_TOPIC}`, { method: "POST", body: msg });
+        const res = await fetch(`https://ntfy.sh/${NOTICE_TOPIC}`, { method: "POST", body: msg });
+        if (!res.ok) throw new Error("http " + res.status);
         localStorage.removeItem("gongsu_dismissed_notice");
         alert("📢 상단 긴급 공지가 등록되었습니다!");
         loadRemoteNotice();
-      } catch (e) { alert("공지 등록 중 오류가 발생했어요."); }
+      } catch (e) {
+        try { await showNtfyManualPublish(NOTICE_TOPIC, msg, "공지가 바로 등록됩니다."); }
+        catch (e2) { alert("공지 등록 중 오류가 발생했어요."); }
+      }
     }
 
     async function clearAdminNotice() {
       try {
-        await fetch(`https://ntfy.sh/${NOTICE_TOPIC}`, { method: "POST", body: "__CLEAR__" });
+        const res = await fetch(`https://ntfy.sh/${NOTICE_TOPIC}`, { method: "POST", body: "__CLEAR__" });
+        if (!res.ok) throw new Error("http " + res.status);
         const banner = document.getElementById("adminNoticeBanner");
         if (banner) banner.style.display = "none";
         const inp = document.getElementById("adminNoticeInput");
         if (inp) inp.value = "";
         alert("공지가 내려졌습니다.");
-      } catch (e) {}
+      } catch (e) {
+        try { await showNtfyManualPublish(NOTICE_TOPIC, "__CLEAR__", "공지가 바로 내려갑니다."); }
+        catch (e2) {}
+      }
     }
 
     async function fetchAdminFeedbacks(outerSignal) {
