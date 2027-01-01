@@ -892,6 +892,7 @@
     .corner-name { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
     .corner-main { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
     .corner-detail { font-size: 12px; color: var(--text-sub); line-height: 1.5; }
+    .corner-detail.pending-detail { color: var(--text-muted); font-weight: 500; }
     .toast-banner {
       display: none;
       background: rgba(16, 185, 129, 0.18);
@@ -3812,15 +3813,19 @@
         const isFav = favMenus.includes(favKey);
         const div = document.createElement("div");
         div.className = "corner-card" + (isFav ? " fav-card" : "");
-        const mainText = currentVendor === "pulmuone" ? item.title : (item.items[0] || "");
-        const detailText = currentVendor === "pulmuone" ? item.detail : item.items.join(" · ");
+        const mainText = currentVendor === "pulmuone" ? (item.title || "") : (item.items[0] || "");
+        const detailText = currentVendor === "pulmuone" ? (item.detail || "") : item.items.join(" · ");
+        const pendingDetail = currentVendor === "pulmuone" && String(mainText).trim() !== "" && String(detailText).trim() === "";
+        const detailHtml = pendingDetail
+          ? `<div class="corner-detail pending-detail">세부 반찬 업데이트 전</div>`
+          : `<div class="corner-detail">${detailText}</div>`;
         div.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
             <div class="corner-name">${isFav ? "⭐ " : ""}${item.corner}</div>
             <button type="button" class="fav-star-btn" title="즐겨찾기">${isFav ? "⭐" : "☆"}</button>
           </div>
           <div class="corner-main">${mainText}</div>
-          <div class="corner-detail">${detailText}</div>
+          ${detailHtml}
         `;
         div.querySelector(".fav-star-btn").onclick = () => toggleFavMenu(favKey);
         box.appendChild(div);
